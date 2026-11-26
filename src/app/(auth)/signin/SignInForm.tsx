@@ -11,8 +11,11 @@ import { Label } from "@/components/ui/label";
 
 export default function SignInForm() {
   const router = useRouter();
-  const [email, setEmail] = useState("admin@servicehub.com");
-  const [password, setPassword] = useState("admin123");
+  // Development convenience only: prefill the seeded demo account (never in production builds).
+  const prefill = process.env.NODE_ENV !== "production";
+  const backend = process.env.NEXT_PUBLIC_ADMIN_BACKEND_AUTH === "true";
+  const [email, setEmail] = useState(prefill ? "admin@servicehub.com" : "");
+  const [password, setPassword] = useState(prefill ? (backend ? "Admin@12345" : "admin123") : "");
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
 

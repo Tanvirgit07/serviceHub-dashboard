@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Ban, CheckCircle2, ChevronLeft, Clock, Hash, Mail, MapPin, MessageSquare, Phone, Plus, Trash2, X } from "lucide-react";
+import { Ban, CheckCircle2, ChevronLeft, Clock, Hash, Loader2, Mail, MapPin, MessageSquare, Phone, Plus, Trash2, X } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { AdminPage, DetailList, EmptyState, Panel, StatCard, StatusBadge, money, shortDate } from "@/components/admin/ui";
 import { DataTable, type Column } from "@/components/admin/DataTable";
@@ -13,25 +14,36 @@ import { Input } from "@/components/ui/input";
 import { Users, ShoppingBag, Wallet, CalendarClock } from "lucide-react";
 import { getCustomer, getService, ordersOfCustomer, type Order, type UserStatus } from "@/data/adminData";
 import { usePatches, usePersistedState } from "@/data/adminUsersStore";
+import { USE_BACKEND_USERS } from "@/lib/backend";
+import { toCustomer, toLiveOrders, type LiveOrder } from "@/features/customers/adapter";
+import { useCustomerDetail, useDeleteCustomer, useSetCustomerStatus } from "@/features/customers/hooks";
 
 const COVER = "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1800&auto=format&fit=crop";
 
 export default function CustomerDetail({ id }: { id: string }) {
-  const base = getCustomer(id);
+  const router = useRouter();
+  // Backend mode (NEXT_PUBLIC_ADMIN_BACKEND_USERS=true) reads the API; otherwise dummy data + local patches.
+  const liveQ = useCustomerDetail(id);
+  const statusMutation = useSetCustomerStatus();
+  const deleteMutation = useDeleteCustomer();
+  const base = USE_BACKEND_USERS ? (liveQ.data ? toCustomer(liveQ.data) : undefined) : getCustomer(id);
   const { patches, patch } = usePatches<{ status: UserStatus | "DELETED" }>("sh_customer_patches_v1");
   const [notes, setNotes] = usePersistedState<string[]>(`sh_customer_notes_${id}`, ["Prefers morning slots.", "Called support about a late arrival (resolved)."]);
   const [draft, setDraft] = useState("");
   const [dialog, setDialog] = useState<null | "suspend" | "activate" | "delete">(null);
 
+  if (USE_BACKEND_USERS && liveQ.isLoading) {
+    return <AdminPage><div className="flex items-center justify-center gap-3 py-32 text-muted-foreground"><Loader2 className="h-6 w-6 animate-spin" />Loading customer…</div></AdminPage>;
+  }
   if (!base) return <AdminPage><EmptyState icon={Users} title="Customer not found" description="This customer does not exist or was removed." /><Button asChild variant="outline"><Link href="/customers">Back to customers</Link></Button></AdminPage>;
 
   const status = (patches[id]?.status ?? base.status) as UserStatus | "DELETED";
-  const orders = ordersOfCustomer(id);
+  const orders: LiveOrder[] | Order[] = USE_BACKEND_USERS && liveQ.data ? toLiveOrders(liveQ.data) : ordersOfCustomer(id);
   const completed = orders.filter((o) => o.status === "COMPLETED").length;
 
   const cols: Column<Order>[] = [
     { key: "n", header: "Order", value: (r) => r.number, sortable: true, render: (r) => <span className="whitespace-nowrap font-semibold text-primary">{r.number}</span> },
-    { key: "s", header: "Service", render: (r) => <span className="line-clamp-1 text-muted-foreground">{getService(r.serviceId)?.title}</span> },
+    { key: "s", header: "Service", render: (r) => <span className="line-clamp-1 text-muted-foreground">{(r as LiveOrder).serviceTitle ?? getService(r.serviceId)?.title}</span> },
     { key: "d", header: "Date", value: (r) => r.createdAt, sortable: true, render: (r) => shortDate(r.createdAt) },
     { key: "a", header: "Amount", value: (r) => r.amount, align: "right", sortable: true, render: (r) => money(r.amount) },
     { key: "st", header: "Status", render: (r) => <StatusBadge status={r.status} /> },
@@ -48,10 +60,12 @@ export default function CustomerDetail({ id }: { id: string }) {
     { t: "Last active on the platform", d: base.lastActive },
   ].sort((a, b) => b.d.localeCompare(a.d));
 
-  const addresses = [
-    { label: "Home", line: `House ${base.orders + 10}, Road 11, Banani, ${base.city}` },
-    { label: "Office", line: `Level 7, Gulshan Avenue, ${base.city}` },
-  ];
+  const addresses = USE_BACKEND_USERS
+    ? (liveQ.data?.addresses ?? []).map((a) => ({ label: a.isDefault ? `${a.label} (default)` : a.label, line: [a.line1, a.area, a.city].filter(Boolean).join(", ") }))
+    : [
+        { label: "Home", line: `House ${base.orders + 10}, Road 11, Banani, ${base.city}` },
+        { label: "Office", line: `Level 7, Gulshan Avenue, ${base.city}` },
+      ];
 
   return (
     <AdminPage>
@@ -122,10 +136,11 @@ export default function CustomerDetail({ id }: { id: string }) {
         <div className="space-y-6 xl:col-span-2">
           <section className="space-y-3">
             <div className="flex items-end justify-between"><div><h3 className="text-lg font-bold tracking-tight">Order history</h3><p className="text-sm text-muted-foreground">{orders.length} recent orders</p></div></div>
-            <DataTable rows={orders} columns={cols} pageSize={5} rowHref={(r) => `/orders/${r.id}`} searchPlaceholder="Search orders…" searchText={(r) => `${r.number} ${getService(r.serviceId)?.title ?? ""}`} empty="No orders yet" />
+            <DataTable rows={orders as Order[]} columns={cols} pageSize={5} rowHref={USE_BACKEND_USERS ? undefined : (r) => `/orders/${r.id}`} searchPlaceholder="Search orders…" searchText={(r) => `${r.number} ${getService(r.serviceId)?.title ?? ""}`} empty="No orders yet" />
           </section>
 
           <Panel title="Saved addresses" description="Where this customer books services">
+            {addresses.length === 0 && <p className="text-sm text-muted-foreground">This customer has not saved any addresses.</p>}
             <div className="grid gap-4 sm:grid-cols-2">
               {addresses.map((a) => (
                 <div key={a.label} className="flex items-start gap-3.5 rounded-2xl border border-border/70 bg-background p-4">
@@ -175,11 +190,14 @@ export default function CustomerDetail({ id }: { id: string }) {
       </div>
 
       <ConfirmDialog open={dialog === "suspend"} onOpenChange={(o) => !o && setDialog(null)} destructive withReason title="Suspend this customer?" description="They will be blocked from booking until reactivated." confirmLabel="Suspend"
-        onConfirm={() => { patch(id, { status: "SUSPENDED" }); toast.success("Customer suspended"); }} />
+        onConfirm={(reason) => { if (USE_BACKEND_USERS) statusMutation.mutate({ id, status: "SUSPENDED", reason }); else { patch(id, { status: "SUSPENDED" }); toast.success("Customer suspended"); } }} />
       <ConfirmDialog open={dialog === "activate"} onOpenChange={(o) => !o && setDialog(null)} title="Activate this customer?" confirmLabel="Activate"
-        onConfirm={() => { patch(id, { status: "ACTIVE" }); toast.success("Customer activated"); }} />
+        onConfirm={() => { if (USE_BACKEND_USERS) statusMutation.mutate({ id, status: "ACTIVE" }); else { patch(id, { status: "ACTIVE" }); toast.success("Customer activated"); } }} />
       <ConfirmDialog open={dialog === "delete"} onOpenChange={(o) => !o && setDialog(null)} destructive withReason title="Delete this customer?" description="This hides the account from the platform. This action is logged." confirmLabel="Delete"
-        onConfirm={() => { patch(id, { status: "DELETED" }); toast.success("Customer deleted"); }} />
+        onConfirm={(reason) => {
+          if (USE_BACKEND_USERS) deleteMutation.mutate({ id, reason }, { onSuccess: () => router.push("/customers") });
+          else { patch(id, { status: "DELETED" }); toast.success("Customer deleted"); }
+        }} />
     </AdminPage>
   );
 }

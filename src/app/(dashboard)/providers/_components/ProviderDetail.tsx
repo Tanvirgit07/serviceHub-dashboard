@@ -14,10 +14,12 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { MONTHS, SERVICES, getBusiness, getCustomer, getProvider, getService, ordersOfProvider, type Order, type Service } from "@/data/adminData";
 import { usePatches } from "@/data/adminUsersStore";
 import { PROVIDER_PATCH_KEY, applyProviderPatch, type ProviderPatch } from "./shared";
+import { USE_BACKEND_USERS } from "@/lib/backend";
+import ProviderDetailLive from "./ProviderDetailLive";
 
 function hash(s: string) { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 100003; return h; }
 
-export default function ProviderDetail({ id }: { id: string }) {
+function ProviderDetailDummy({ id }: { id: string }) {
   const base = getProvider(id);
   const { patches, patch } = usePatches<ProviderPatch>(PROVIDER_PATCH_KEY);
   const [dialog, setDialog] = useState<null | "suspend" | "activate" | "verify">(null);
@@ -130,4 +132,9 @@ export default function ProviderDetail({ id }: { id: string }) {
       <ConfirmDialog open={dialog === "verify"} onOpenChange={(o) => !o && setDialog(null)} title="Mark provider as verified?" description="A verified badge will appear on their public profile." confirmLabel="Verify" onConfirm={() => { patch(id, { verified: true, status: "ACTIVE" }); toast.success("Provider verified"); }} />
     </AdminPage>
   );
+}
+
+/** NEXT_PUBLIC_ADMIN_BACKEND_USERS=true → real API, otherwise the dummy data above. */
+export default function ProviderDetail({ id }: { id: string }) {
+  return USE_BACKEND_USERS ? <ProviderDetailLive id={id} /> : <ProviderDetailDummy id={id} />;
 }

@@ -2,26 +2,36 @@
 
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Ban, CheckCircle2, Download, Users, UserCheck, UserX, Wallet } from "lucide-react";
+import { Ban, CheckCircle2, Download, Loader2, RefreshCw, Users, UserCheck, UserX, Wallet } from "lucide-react";
 import Link from "next/link";
 import { Crown, MapPin } from "lucide-react";
-import { AdminPage, PageHeader, Panel, PersonCell, StatCard, StatusBadge, money, shortDate } from "@/components/admin/ui";
+import { AdminPage, EmptyState, PageHeader, Panel, PersonCell, StatCard, StatusBadge, money, shortDate } from "@/components/admin/ui";
 import { DataTable, type Column, type FilterDef } from "@/components/admin/DataTable";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { CUSTOMERS, type Customer, type UserStatus } from "@/data/adminData";
 import { usePatches } from "@/data/adminUsersStore";
+import { USE_BACKEND_USERS } from "@/lib/backend";
+import { toCustomer } from "@/features/customers/adapter";
+import { useAllCustomers, useBulkCustomerStatus, useExportCustomers } from "@/features/customers/hooks";
 
 export default function CustomersTable() {
   const { patches, patch } = usePatches<{ status: UserStatus | "DELETED" }>("sh_customer_patches_v1");
   const [selected, setSelected] = useState<string[]>([]);
   const [bulk, setBulk] = useState<null | "SUSPENDED" | "ACTIVE">(null);
 
+  // Backend mode (NEXT_PUBLIC_ADMIN_BACKEND_USERS=true) reads the API; otherwise the dummy data + local patches below.
+  const live = useAllCustomers();
+  const bulkMutation = useBulkCustomerStatus();
+  const exportMutation = useExportCustomers();
+
   const rows = useMemo(
-    () => CUSTOMERS.map((c) => ({ ...c, status: (patches[c.id]?.status ?? c.status) as UserStatus | "DELETED" })).filter((c) => c.status !== "DELETED") as Customer[],
-    [patches]
+    () => USE_BACKEND_USERS
+      ? (live.data ?? []).map(toCustomer)
+      : CUSTOMERS.map((c) => ({ ...c, status: (patches[c.id]?.status ?? c.status) as UserStatus | "DELETED" })).filter((c) => c.status !== "DELETED") as Customer[],
+    [patches, live.data]
   );
-  const cities = Array.from(new Set(CUSTOMERS.map((c) => c.city)));
+  const cities = Array.from(new Set(rows.map((c) => c.city).filter((c) => c !== "—")));
 
   const columns: Column<Customer>[] = [
     { key: "name", header: "Customer", sortable: true, value: (r) => r.name, render: (r) => <PersonCell name={r.name} sub={r.email} avatar={r.avatar} /> },
@@ -38,6 +48,7 @@ export default function CustomersTable() {
   ];
 
   const exportCsv = () => {
+    if (USE_BACKEND_USERS) return exportMutation.mutate();
     const csv = ["Name,Email,Phone,City,Orders,Spent,Status", ...rows.map((r) => [r.name, r.email, r.phone, r.city, r.orders, r.spent, r.status].join(","))].join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
@@ -50,9 +61,22 @@ export default function CustomersTable() {
   const maxCity = Math.max(1, ...byCity.map((x) => x.n));
   const counts = { total: rows.length, active: rows.filter((r) => r.status === "ACTIVE").length, suspended: rows.filter((r) => r.status === "SUSPENDED").length, spent: rows.reduce((s, r) => s + r.spent, 0) };
 
+  if (USE_BACKEND_USERS && live.isLoading) {
+    return <AdminPage><PageHeader title="Customers" description="Everyone who books services on the platform." /><div className="flex items-center justify-center gap-3 py-24 text-muted-foreground"><Loader2 className="h-6 w-6 animate-spin" />Loading customers…</div></AdminPage>;
+  }
+  if (USE_BACKEND_USERS && live.isError) {
+    return (
+      <AdminPage>
+        <PageHeader title="Customers" description="Everyone who books services on the platform." />
+        <EmptyState icon={Ban} title="Could not load customers" description={live.error instanceof Error ? live.error.message : "Please try again."} />
+        <div className="flex justify-center"><Button variant="outline" className="h-11 gap-2 rounded-xl" onClick={() => live.refetch()}><RefreshCw className="h-4 w-4" />Try again</Button></div>
+      </AdminPage>
+    );
+  }
+
   return (
     <AdminPage>
-      <PageHeader title="Customers" description="Everyone who books services on the platform." actions={<Button variant="outline" className="h-11 gap-2 rounded-xl px-5 text-sm font-semibold" onClick={exportCsv}><Download className="h-4 w-4" />Export CSV</Button>} />
+      <PageHeader title="Customers" description="Everyone who books services on the platform." actions={<Button variant="outline" disabled={exportMutation.isPending} className="h-11 gap-2 rounded-xl px-5 text-sm font-semibold" onClick={exportCsv}>{exportMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}Export CSV</Button>} />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Total customers" value={counts.total} icon={Users} />
         <StatCard label="Active" value={counts.active} icon={UserCheck} tone="emerald" />
@@ -86,7 +110,7 @@ export default function CustomersTable() {
       </div>
       <DataTable
         rows={rows} columns={columns} filters={filters} selectable onSelectionChange={setSelected} rowHref={(r) => `/customers/${r.id}`}
-        searchPlaceholder="Search name, email or phone…" searchText={(r) => `${r.name} ${r.email} ${r.phone} ${r.city}`}
+        searchPlaceholder="Search name, email or phone…" searchText={(r) => `${r.name} ${r.email} ${r.phone} ${r.city}`} empty={USE_BACKEND_USERS ? "No customers yet" : undefined}
         toolbar={selected.length > 0 && (
           <>
             <Button variant="outline" className="h-12 rounded-xl" onClick={() => setBulk("ACTIVE")}><CheckCircle2 className="h-4 w-4" />Activate ({selected.length})</Button>
@@ -99,7 +123,11 @@ export default function CustomersTable() {
         title={bulk === "SUSPENDED" ? `Suspend ${selected.length} customers?` : `Activate ${selected.length} customers?`}
         description={bulk === "SUSPENDED" ? "They will not be able to place new bookings until reactivated." : "They will regain access to bookings."}
         confirmLabel={bulk === "SUSPENDED" ? "Suspend" : "Activate"}
-        onConfirm={() => { patch(selected, { status: bulk as UserStatus }); toast.success(`${selected.length} customers updated`); setSelected([]); }}
+        onConfirm={() => {
+          if (USE_BACKEND_USERS) bulkMutation.mutate({ ids: selected, status: bulk as UserStatus });
+          else { patch(selected, { status: bulk as UserStatus }); toast.success(`${selected.length} customers updated`); }
+          setSelected([]);
+        }}
       />
     </AdminPage>
   );

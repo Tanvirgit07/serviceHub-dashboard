@@ -9,8 +9,10 @@ import { Badge } from "@/components/ui/badge";
 import { PROVIDERS, getBusiness, type Provider } from "@/data/adminData";
 import { usePatches } from "@/data/adminUsersStore";
 import { PROVIDER_PATCH_KEY, applyProviderPatch, type ProviderPatch } from "./shared";
+import { USE_BACKEND_USERS } from "@/lib/backend";
+import ProvidersTableLive from "./ProvidersTableLive";
 
-export default function ProvidersTable() {
+function ProvidersTableDummy() {
   const { patches } = usePatches<ProviderPatch>(PROVIDER_PATCH_KEY);
   const rows = useMemo(() => PROVIDERS.map((p) => applyProviderPatch(p, patches[p.id])), [patches]);
 
@@ -71,4 +73,9 @@ export default function ProvidersTable() {
         toolbar={<span className="hidden items-center gap-1 text-xs text-muted-foreground sm:inline-flex"><Wrench className="h-3.5 w-3.5" />Click a row for details</span>} />
     </AdminPage>
   );
+}
+
+/** NEXT_PUBLIC_ADMIN_BACKEND_USERS=true → real API, otherwise the dummy data above. */
+export default function ProvidersTable() {
+  return USE_BACKEND_USERS ? <ProvidersTableLive /> : <ProvidersTableDummy />;
 }
