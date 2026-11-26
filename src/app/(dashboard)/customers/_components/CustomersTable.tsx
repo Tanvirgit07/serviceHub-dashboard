@@ -3,7 +3,9 @@
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Ban, CheckCircle2, Download, Users, UserCheck, UserX, Wallet } from "lucide-react";
-import { AdminPage, PageHeader, PersonCell, StatCard, StatusBadge, money, shortDate } from "@/components/admin/ui";
+import Link from "next/link";
+import { Crown, MapPin } from "lucide-react";
+import { AdminPage, PageHeader, Panel, PersonCell, StatCard, StatusBadge, money, shortDate } from "@/components/admin/ui";
 import { DataTable, type Column, type FilterDef } from "@/components/admin/DataTable";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { Button } from "@/components/ui/button";
@@ -24,11 +26,11 @@ export default function CustomersTable() {
   const columns: Column<Customer>[] = [
     { key: "name", header: "Customer", sortable: true, value: (r) => r.name, render: (r) => <PersonCell name={r.name} sub={r.email} avatar={r.avatar} /> },
     { key: "phone", header: "Phone", render: (r) => <span className="text-muted-foreground">{r.phone}</span>, className: "hidden md:table-cell" },
-    { key: "city", header: "City", value: (r) => r.city, sortable: true, className: "hidden lg:table-cell" },
+    { key: "city", header: "City", value: (r) => r.city, sortable: true, className: "hidden md:table-cell" },
     { key: "orders", header: "Orders", value: (r) => r.orders, sortable: true, align: "right" },
-    { key: "spent", header: "Total spent", value: (r) => r.spent, sortable: true, align: "right", render: (r) => <span className="font-semibold">{money(r.spent)}</span> },
-    { key: "joined", header: "Joined", value: (r) => r.joinedAt, sortable: true, render: (r) => <span className="text-muted-foreground">{shortDate(r.joinedAt)}</span>, className: "hidden xl:table-cell" },
-    { key: "status", header: "Status", render: (r) => <StatusBadge status={r.status} /> },
+    { key: "spent", header: "Total spent", value: (r) => r.spent, sortable: true, align: "right", render: (r) => <span className="font-semibold">{money(r.spent)}</span>, className: "pr-6 lg:pr-12" },
+    { key: "joined", header: "Joined", value: (r) => r.joinedAt, sortable: true, render: (r) => <span className="whitespace-nowrap text-muted-foreground">{shortDate(r.joinedAt)}</span>, className: "hidden pl-6 lg:table-cell lg:pl-12" },
+    { key: "status", header: "Status", align: "right", render: (r) => <div className="flex justify-end"><StatusBadge status={r.status} /></div> },
   ];
   const filters: FilterDef<Customer>[] = [
     { key: "status", label: "Status", get: (r) => r.status, options: [{ value: "ACTIVE", label: "Active" }, { value: "INACTIVE", label: "Inactive" }, { value: "SUSPENDED", label: "Suspended" }] },
@@ -43,24 +45,52 @@ export default function CustomersTable() {
     toast.success("Customers exported");
   };
 
+  const topSpenders = [...rows].sort((a, b) => b.spent - a.spent).slice(0, 5);
+  const byCity = cities.map((c) => ({ c, n: rows.filter((r) => r.city === c).length })).sort((a, b) => b.n - a.n).slice(0, 5);
+  const maxCity = Math.max(1, ...byCity.map((x) => x.n));
   const counts = { total: rows.length, active: rows.filter((r) => r.status === "ACTIVE").length, suspended: rows.filter((r) => r.status === "SUSPENDED").length, spent: rows.reduce((s, r) => s + r.spent, 0) };
 
   return (
     <AdminPage>
-      <PageHeader title="Customers" description="Everyone who books services on the platform." actions={<Button variant="outline" size="sm" onClick={exportCsv}><Download className="h-4 w-4" />Export CSV</Button>} />
+      <PageHeader title="Customers" description="Everyone who books services on the platform." actions={<Button variant="outline" className="h-11 gap-2 rounded-xl px-5 text-sm font-semibold" onClick={exportCsv}><Download className="h-4 w-4" />Export CSV</Button>} />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Total customers" value={counts.total} icon={Users} />
         <StatCard label="Active" value={counts.active} icon={UserCheck} tone="emerald" />
         <StatCard label="Suspended" value={counts.suspended} icon={UserX} tone="rose" />
         <StatCard label="Lifetime spend" value={money(counts.spent)} icon={Wallet} tone="violet" />
       </div>
+      <div className="grid gap-6 lg:grid-cols-5">
+        <Panel className="lg:col-span-3" title="Top customers" description="Highest lifetime spend on the platform">
+          <ul className="space-y-1">
+            {topSpenders.map((c, i) => (
+              <li key={c.id}>
+                <Link href={`/customers/${c.id}`} className="group flex items-center gap-4 rounded-2xl p-2.5 transition-colors hover:bg-muted/50">
+                  <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${i === 0 ? "bg-amber-400/20 text-amber-600" : "bg-muted text-muted-foreground"}`}>{i === 0 ? <Crown className="h-4 w-4" /> : i + 1}</span>
+                  <div className="min-w-0 flex-1"><PersonCell name={c.name} sub={`${c.orders} orders · ${c.city}`} avatar={c.avatar} /></div>
+                  <span className="text-base font-extrabold tracking-tight">{money(c.spent)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+        <Panel className="lg:col-span-2" title="Customers by city" description="Where your customers live">
+          <ul className="space-y-4">
+            {byCity.map((x) => (
+              <li key={x.c}>
+                <div className="mb-1.5 flex items-center justify-between text-sm"><span className="inline-flex items-center gap-2 font-medium"><MapPin className="h-4 w-4 text-muted-foreground" />{x.c}</span><span className="font-bold">{x.n}</span></div>
+                <div className="h-2.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${(x.n / maxCity) * 100}%` }} /></div>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      </div>
       <DataTable
         rows={rows} columns={columns} filters={filters} selectable onSelectionChange={setSelected} rowHref={(r) => `/customers/${r.id}`}
         searchPlaceholder="Search name, email or phone…" searchText={(r) => `${r.name} ${r.email} ${r.phone} ${r.city}`}
         toolbar={selected.length > 0 && (
           <>
-            <Button variant="outline" size="sm" onClick={() => setBulk("ACTIVE")}><CheckCircle2 className="h-4 w-4" />Activate ({selected.length})</Button>
-            <Button variant="destructive" size="sm" onClick={() => setBulk("SUSPENDED")}><Ban className="h-4 w-4" />Suspend ({selected.length})</Button>
+            <Button variant="outline" className="h-12 rounded-xl" onClick={() => setBulk("ACTIVE")}><CheckCircle2 className="h-4 w-4" />Activate ({selected.length})</Button>
+            <Button variant="destructive" className="h-12 rounded-xl" onClick={() => setBulk("SUSPENDED")}><Ban className="h-4 w-4" />Suspend ({selected.length})</Button>
           </>
         )}
       />

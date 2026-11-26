@@ -3,8 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { Ban, CheckCircle2, Mail, MapPin, MessageSquare, Phone, Plus, Trash2, X } from "lucide-react";
-import { AdminPage, DetailList, EmptyState, PageHeader, Panel, PersonCell, StatCard, StatusBadge, money, shortDate } from "@/components/admin/ui";
+import { Ban, CheckCircle2, ChevronLeft, Clock, Hash, Mail, MapPin, MessageSquare, Phone, Plus, Trash2, X } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { AdminPage, DetailList, EmptyState, Panel, StatCard, StatusBadge, money, shortDate } from "@/components/admin/ui";
 import { DataTable, type Column } from "@/components/admin/DataTable";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,8 @@ import { Input } from "@/components/ui/input";
 import { Users, ShoppingBag, Wallet, CalendarClock } from "lucide-react";
 import { getCustomer, getService, ordersOfCustomer, type Order, type UserStatus } from "@/data/adminData";
 import { usePatches, usePersistedState } from "@/data/adminUsersStore";
+
+const COVER = "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1800&auto=format&fit=crop";
 
 export default function CustomerDetail({ id }: { id: string }) {
   const base = getCustomer(id);
@@ -34,6 +37,11 @@ export default function CustomerDetail({ id }: { id: string }) {
     { key: "st", header: "Status", render: (r) => <StatusBadge status={r.status} /> },
   ];
 
+  const catMap = new Map<string, number>();
+  orders.forEach((o) => { const c = getService(o.serviceId)?.category ?? "Other"; catMap.set(c, (catMap.get(c) ?? 0) + o.amount); });
+  const byCategory = [...catMap.entries()].map(([name, total]) => ({ name, total })).sort((x, y) => y.total - x.total).slice(0, 5);
+  const maxCat = Math.max(1, ...byCategory.map((c) => c.total));
+
   const timeline = [
     { t: "Account created", d: base.joinedAt },
     ...(orders[0] ? [{ t: `Placed order ${orders[0].number}`, d: orders[0].createdAt }] : []),
@@ -47,64 +55,123 @@ export default function CustomerDetail({ id }: { id: string }) {
 
   return (
     <AdminPage>
-      <PageHeader back={{ href: "/customers", label: "All customers" }} title={base.name} description={`Customer ${base.id} · joined ${shortDate(base.joinedAt)}`}
-        actions={status === "DELETED" ? null : (
-          <>
-            <Button variant="outline" size="sm" onClick={() => toast.success(`Message sent to ${base.name}`)}><MessageSquare className="h-4 w-4" />Message</Button>
-            {status === "SUSPENDED" ? <Button size="sm" onClick={() => setDialog("activate")}><CheckCircle2 className="h-4 w-4" />Activate</Button>
-              : <Button variant="outline" size="sm" onClick={() => setDialog("suspend")}><Ban className="h-4 w-4" />Suspend</Button>}
-            <Button variant="destructive" size="sm" onClick={() => setDialog("delete")}><Trash2 className="h-4 w-4" />Delete</Button>
-          </>
-        )} />
+      <Link href="/customers" className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground"><ChevronLeft className="h-4 w-4" />All customers</Link>
 
       {status === "DELETED" && <div className="rounded-2xl border border-rose-500/30 bg-rose-500/5 p-4 text-sm text-rose-700 dark:text-rose-400">This customer account was deleted. It is hidden from the customer list.</div>}
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Panel className="lg:col-span-1">
-          <div className="flex items-center justify-between"><PersonCell name={base.name} sub={base.id} avatar={base.avatar} /><StatusBadge status={status === "DELETED" ? "INACTIVE" : status} /></div>
-          <div className="mt-5 space-y-3 text-sm">
-            <p className="flex items-center gap-2 text-muted-foreground"><Mail className="h-4 w-4" />{base.email}</p>
-            <p className="flex items-center gap-2 text-muted-foreground"><Phone className="h-4 w-4" />{base.phone}</p>
-            <p className="flex items-center gap-2 text-muted-foreground"><MapPin className="h-4 w-4" />{base.city}, Bangladesh</p>
+      {/* Hero: cover photo + avatar + identity */}
+      <section className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs">
+        <div className="relative h-44 sm:h-56 lg:h-64">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={COVER} alt="" className="h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
+          <div className="absolute left-5 top-5 flex flex-wrap items-center gap-2">
+            <span className="rounded-full bg-background/95 px-3.5 py-1.5 text-xs font-bold backdrop-blur">Customer</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-background/95 px-3.5 py-1.5 text-xs font-bold backdrop-blur"><MapPin className="h-3.5 w-3.5 text-primary" />{base.city}</span>
           </div>
-          <div className="mt-5 border-t border-border/70 pt-4"><DetailList items={[{ label: "Joined", value: shortDate(base.joinedAt) }, { label: "Last active", value: shortDate(base.lastActive) }]} /></div>
-        </Panel>
+          <div className="absolute right-5 top-5 rounded-full bg-background/95 px-1.5 py-1 backdrop-blur"><StatusBadge status={status === "DELETED" ? "INACTIVE" : status} /></div>
+        </div>
 
-        <div className="space-y-6 lg:col-span-2">
-          <div className="grid gap-4 sm:grid-cols-3">
-            <StatCard label="Orders" value={base.orders} icon={ShoppingBag} />
-            <StatCard label="Total spent" value={money(base.spent)} icon={Wallet} tone="emerald" />
-            <StatCard label="Completed (recent)" value={completed} icon={CalendarClock} tone="violet" />
+        <div className="px-6 pb-7 sm:px-8">
+          <div className="-mt-12 flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-6">
+              <Avatar className="h-24 w-24 shrink-0 border-4 border-card bg-card shadow-lg sm:h-28 sm:w-28">
+                <AvatarImage src={base.avatar} alt={base.name} className="object-cover" />
+                <AvatarFallback className="bg-primary/10 text-3xl font-bold text-primary">{base.name.split(" ").map((p) => p[0]).join("").slice(0, 2)}</AvatarFallback>
+              </Avatar>
+              <div className="pt-1 sm:pt-16">
+                <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{base.name}</h1>
+                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                  <span className="inline-flex items-center gap-1.5"><CalendarClock className="h-4 w-4" />Joined {shortDate(base.joinedAt)}</span>
+                  <span className="inline-flex items-center gap-1.5"><Clock className="h-4 w-4" />Active {shortDate(base.lastActive)}</span>
+                  <span className="inline-flex items-center gap-1.5 font-medium text-foreground"><Hash className="h-4 w-4 text-muted-foreground" />{base.id}</span>
+                </div>
+              </div>
+            </div>
+            {status !== "DELETED" && (
+              <div className="flex flex-wrap gap-2.5 lg:pt-16">
+                <Button variant="outline" className="h-11 gap-2 rounded-xl px-5" onClick={() => toast.success(`Message sent to ${base.name}`)}><MessageSquare className="h-4 w-4" />Message</Button>
+                {status === "SUSPENDED" ? <Button className="h-11 gap-2 rounded-xl px-5" onClick={() => setDialog("activate")}><CheckCircle2 className="h-4 w-4" />Activate</Button>
+                  : <Button variant="outline" className="h-11 gap-2 rounded-xl px-5" onClick={() => setDialog("suspend")}><Ban className="h-4 w-4" />Suspend</Button>}
+                <Button variant="outline" className="h-11 gap-2 rounded-xl border-rose-500/40 px-5 text-rose-600 hover:bg-rose-500/10 hover:text-rose-600" onClick={() => setDialog("delete")}><Trash2 className="h-4 w-4" />Delete</Button>
+              </div>
+            )}
           </div>
-          <Panel title="Saved addresses">
-            <div className="grid gap-3 sm:grid-cols-2">
-              {addresses.map((a) => (<div key={a.label} className="rounded-xl border border-border p-3"><p className="text-xs font-bold uppercase tracking-wide text-primary">{a.label}</p><p className="mt-1 text-sm text-muted-foreground">{a.line}</p></div>))}
+
+          <div className="mt-6 grid gap-3 md:grid-cols-3">
+            {[{ icon: Mail, label: "Email", v: base.email, href: `mailto:${base.email}` }, { icon: Phone, label: "Phone", v: base.phone, href: `tel:${base.phone.replace(/[^+\d]/g, "")}` }, { icon: MapPin, label: "Location", v: `${base.city}, Bangladesh` }].map((c) => {
+              const inner = (<>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><c.icon className="h-5 w-5" /></span>
+                <span className="min-w-0"><span className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">{c.label}</span><span className="block truncate text-sm font-semibold">{c.v}</span></span>
+              </>);
+              const cls = "flex items-center gap-3.5 rounded-2xl border border-border/70 bg-muted/20 p-4 transition-colors";
+              return c.href ? <a key={c.label} href={c.href} className={`${cls} hover:border-primary/40 hover:bg-primary/5`}>{inner}</a> : <div key={c.label} className={cls}>{inner}</div>;
+            })}
+          </div>
+        </div>
+      </section>
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Orders" value={base.orders} icon={ShoppingBag} />
+        <StatCard label="Total spent" value={money(base.spent)} icon={Wallet} tone="emerald" />
+        <StatCard label="Completed (recent)" value={completed} icon={CalendarClock} tone="violet" />
+        <StatCard label="Avg. order value" value={money(base.orders ? base.spent / base.orders : 0)} icon={Users} tone="amber" />
+      </div>
+
+      <div className="grid items-start gap-6 xl:grid-cols-3">
+        <div className="space-y-6 xl:col-span-2">
+          <section className="space-y-3">
+            <div className="flex items-end justify-between"><div><h3 className="text-lg font-bold tracking-tight">Order history</h3><p className="text-sm text-muted-foreground">{orders.length} recent orders</p></div></div>
+            <DataTable rows={orders} columns={cols} pageSize={5} rowHref={(r) => `/orders/${r.id}`} searchPlaceholder="Search orders…" searchText={(r) => `${r.number} ${getService(r.serviceId)?.title ?? ""}`} empty="No orders yet" />
+          </section>
+
+          <Panel title="Saved addresses" description="Where this customer books services">
+            <div className="grid gap-4 sm:grid-cols-2">
+              {addresses.map((a) => (
+                <div key={a.label} className="flex items-start gap-3.5 rounded-2xl border border-border/70 bg-background p-4">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><MapPin className="h-5 w-5" /></span>
+                  <div><p className="text-sm font-bold">{a.label}</p><p className="mt-0.5 text-sm text-muted-foreground">{a.line}</p></div>
+                </div>
+              ))}
             </div>
           </Panel>
+
+          <Panel title="Internal notes" description="Only visible to admin staff">
+            <div className="flex gap-2">
+              <Input className="h-12 rounded-xl" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Add a note…" onKeyDown={(e) => { if (e.key === "Enter" && draft.trim()) { setNotes([draft.trim(), ...notes]); setDraft(""); } }} />
+              <Button size="icon" className="h-12 w-12 shrink-0 rounded-xl" onClick={() => { if (draft.trim()) { setNotes([draft.trim(), ...notes]); setDraft(""); toast.success("Note added"); } }} aria-label="Add note"><Plus className="h-4 w-4" /></Button>
+            </div>
+            <ul className="mt-4 space-y-2.5">
+              {notes.map((n, i) => (<li key={n + i} className="flex items-start justify-between gap-3 rounded-2xl bg-muted/50 p-4 text-sm"><span>{n}</span><button className="text-muted-foreground hover:text-destructive" onClick={() => setNotes(notes.filter((_, j) => j !== i))} aria-label="Remove note"><X className="h-4 w-4" /></button></li>))}
+              {notes.length === 0 && <p className="text-sm text-muted-foreground">No notes yet.</p>}
+            </ul>
+          </Panel>
         </div>
-      </div>
 
-      <div>
-        <h3 className="mb-3 text-sm font-semibold">Order history</h3>
-        <DataTable rows={orders} columns={cols} pageSize={5} rowHref={(r) => `/orders/${r.id}`} searchPlaceholder="Search orders…" searchText={(r) => `${r.number} ${getService(r.serviceId)?.title ?? ""}`} empty="No orders yet" />
-      </div>
+        <div className="space-y-6">
+          <Panel title="Account details">
+            <DetailList items={[{ label: "Joined", value: shortDate(base.joinedAt) }, { label: "Last active", value: shortDate(base.lastActive) }, { label: "City", value: base.city }, { label: "Customer ID", value: base.id }]} />
+          </Panel>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Panel title="Activity timeline">
-          <ol className="relative space-y-4 border-l border-border pl-5">
-            {timeline.map((t) => (<li key={t.t + t.d} className="relative"><span className="absolute -left-[26px] top-1 h-2.5 w-2.5 rounded-full bg-primary ring-4 ring-background" /><p className="text-sm font-medium">{t.t}</p><p className="text-xs text-muted-foreground">{shortDate(t.d)}</p></li>))}
-          </ol>
-        </Panel>
-        <Panel title="Internal notes" description="Only visible to admin staff">
-          <div className="flex gap-2">
-            <Input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Add a note…" onKeyDown={(e) => { if (e.key === "Enter" && draft.trim()) { setNotes([draft.trim(), ...notes]); setDraft(""); } }} />
-            <Button size="icon" onClick={() => { if (draft.trim()) { setNotes([draft.trim(), ...notes]); setDraft(""); toast.success("Note added"); } }} aria-label="Add note"><Plus className="h-4 w-4" /></Button>
-          </div>
-          <ul className="mt-4 space-y-2">
-            {notes.map((n, i) => (<li key={n + i} className="flex items-start justify-between gap-2 rounded-xl bg-muted/50 p-3 text-sm"><span>{n}</span><button className="text-muted-foreground hover:text-destructive" onClick={() => setNotes(notes.filter((_, j) => j !== i))} aria-label="Remove note"><X className="h-4 w-4" /></button></li>))}
-            {notes.length === 0 && <p className="text-xs text-muted-foreground">No notes yet.</p>}
-          </ul>
-        </Panel>
+          <Panel title="Spending by category" description="Based on recent orders">
+            {byCategory.length === 0 ? <p className="text-sm text-muted-foreground">No orders yet.</p> : (
+              <ul className="space-y-4">
+                {byCategory.map((c) => (
+                  <li key={c.name} className="text-sm">
+                    <div className="mb-1.5 flex justify-between"><span className="font-medium">{c.name}</span><span className="font-semibold">{money(c.total)}</span></div>
+                    <div className="h-2.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${(c.total / maxCat) * 100}%` }} /></div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
+
+          <Panel title="Activity timeline">
+            <ol className="relative space-y-5 border-l-2 border-border pl-6">
+              {timeline.map((t) => (<li key={t.t + t.d} className="relative"><span className="absolute -left-[31px] top-1 h-3 w-3 rounded-full bg-primary ring-4 ring-card" /><p className="text-sm font-bold">{t.t}</p><p className="text-xs text-muted-foreground">{shortDate(t.d)}</p></li>))}
+            </ol>
+          </Panel>
+        </div>
       </div>
 
       <ConfirmDialog open={dialog === "suspend"} onOpenChange={(o) => !o && setDialog(null)} destructive withReason title="Suspend this customer?" description="They will be blocked from booking until reactivated." confirmLabel="Suspend"

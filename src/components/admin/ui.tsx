@@ -9,7 +9,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 /** Standard page wrapper used by every admin page. */
 export function AdminPage({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("mx-auto w-full max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8", className)}>{children}</div>;
+  return <div className={cn("w-full space-y-6 p-6", className)}>{children}</div>;
 }
 
 export function PageHeader({ title, description, actions, back }: {
@@ -18,14 +18,14 @@ export function PageHeader({ title, description, actions, back }: {
   return (
     <div className="space-y-2">
       {back && (
-        <Link href={back.href} className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground">
+        <Link href={back.href} className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground">
           <ChevronRight className="h-3.5 w-3.5 rotate-180" />{back.label}
         </Link>
       )}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
-          {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
+          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h1>
+          {description && <p className="mt-1 text-sm text-muted-foreground sm:text-base">{description}</p>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
@@ -45,12 +45,12 @@ export function StatCard({ label, value, delta, hint, icon: Icon, tone = "blue" 
   label: string; value: React.ReactNode; delta?: number; hint?: string; icon: React.ElementType; tone?: keyof typeof TONES;
 }) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
+    <div className="rounded-3xl border border-border/70 bg-card p-5 shadow-2xs transition-all hover:-translate-y-0.5 hover:shadow-md sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-medium text-muted-foreground">{label}</p>
-          <p className="mt-1.5 truncate text-2xl font-bold tracking-tight">{value}</p>
-          <div className="mt-1 flex items-center gap-1.5 text-[11px]">
+          <p className="text-sm font-medium text-muted-foreground">{label}</p>
+          <p className="mt-2 truncate text-3xl font-extrabold tracking-tight">{value}</p>
+          <div className="mt-1.5 flex items-center gap-1.5 text-xs">
             {delta !== undefined && (
               <span className={cn("inline-flex items-center font-semibold", delta >= 0 ? "text-emerald-600" : "text-rose-600")}>
                 {delta >= 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}{Math.abs(delta)}%
@@ -59,7 +59,7 @@ export function StatCard({ label, value, delta, hint, icon: Icon, tone = "blue" 
             {hint && <span className="text-muted-foreground">{hint}</span>}
           </div>
         </div>
-        <div className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl", TONES[tone])}><Icon className="h-5 w-5" /></div>
+        <div className={cn("flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl", TONES[tone])}><Icon className="h-6 w-6" /></div>
       </div>
     </div>
   );
@@ -69,14 +69,14 @@ export function Panel({ title, description, action, children, className, bodyCla
   title?: string; description?: string; action?: React.ReactNode; children: React.ReactNode; className?: string; bodyClassName?: string;
 }) {
   return (
-    <section className={cn("rounded-2xl border border-border bg-card shadow-sm", className)}>
+    <section className={cn("overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs", className)}>
       {(title || action) && (
-        <div className="flex items-start justify-between gap-3 border-b border-border/70 px-5 py-4">
-          <div><h3 className="text-sm font-semibold">{title}</h3>{description && <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>}</div>
+        <div className="flex items-start justify-between gap-3 border-b border-border/60 bg-muted/30 px-6 py-4">
+          <div><h3 className="text-base font-bold tracking-tight">{title}</h3>{description && <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>}</div>
           {action}
         </div>
       )}
-      <div className={cn("p-5", bodyClassName)}>{children}</div>
+      <div className={cn("p-6", bodyClassName)}>{children}</div>
     </section>
   );
 }
@@ -86,7 +86,7 @@ export function DetailList({ items }: { items: { label: string; value: React.Rea
   return (
     <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
       {items.map((i) => (
-        <div key={i.label}><dt className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{i.label}</dt><dd className="mt-0.5 text-sm font-medium">{i.value ?? "—"}</dd></div>
+        <div key={i.label}><dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{i.label}</dt><dd className="mt-1 text-sm font-medium">{i.value ?? "—"}</dd></div>
       ))}
     </dl>
   );
@@ -94,10 +94,10 @@ export function DetailList({ items }: { items: { label: string; value: React.Rea
 
 export function EmptyState({ icon: Icon, title, description }: { icon: React.ElementType; title: string; description?: string }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border px-6 py-12 text-center">
-      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-muted text-muted-foreground"><Icon className="h-5 w-5" /></div>
-      <p className="mt-3 text-sm font-semibold">{title}</p>
-      {description && <p className="mt-1 max-w-xs text-xs text-muted-foreground">{description}</p>}
+    <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-border px-6 py-14 text-center">
+      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground"><Icon className="h-6 w-6" /></div>
+      <p className="mt-4 text-base font-bold">{title}</p>
+      {description && <p className="mt-1 max-w-sm text-sm text-muted-foreground">{description}</p>}
     </div>
   );
 }
@@ -120,7 +120,7 @@ export function StatusBadge({ status, label }: { status: string; label?: string 
 export function PersonCell({ name, sub, avatar }: { name: string; sub?: string; avatar?: string }) {
   return (
     <div className="flex min-w-0 items-center gap-3">
-      <Avatar className="h-9 w-9">
+      <Avatar className="h-10 w-10">
         {avatar && <AvatarImage src={avatar} alt={name} />}
         <AvatarFallback className="bg-primary/10 text-[11px] font-bold text-primary">{name.split(" ").map((p) => p[0]).join("").slice(0, 2).toUpperCase()}</AvatarFallback>
       </Avatar>

@@ -3,13 +3,14 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { ArrowRight, Ban, BadgeCheck, Building2, CheckCircle2, Mail, MessageSquare, Phone, Star, Wrench, Wallet, ShoppingBag } from "lucide-react";
-import { AdminPage, DetailList, EmptyState, PageHeader, Panel, PersonCell, StatCard, StatusBadge, money, shortDate } from "@/components/admin/ui";
+import { ArrowRight, Ban, BadgeCheck, Building2, CheckCircle2, ChevronLeft, Mail, MessageSquare, Phone, Star, Wrench, Wallet, ShoppingBag } from "lucide-react";
+import { AdminPage, DetailList, EmptyState, Panel, StatCard, StatusBadge, money, shortDate } from "@/components/admin/ui";
 import { DataTable, type Column } from "@/components/admin/DataTable";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { BarCompare, LineTrend } from "@/components/admin/charts";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { MONTHS, SERVICES, getBusiness, getCustomer, getProvider, getService, ordersOfProvider, type Order, type Service } from "@/data/adminData";
 import { usePatches } from "@/data/adminUsersStore";
 import { PROVIDER_PATCH_KEY, applyProviderPatch, type ProviderPatch } from "./shared";
@@ -54,36 +55,58 @@ export default function ProviderDetail({ id }: { id: string }) {
 
   return (
     <AdminPage>
-      <PageHeader back={{ href: "/providers", label: "All providers" }} title={p.name} description={`${biz?.name ?? "Provider"} · joined ${shortDate(p.joinedAt)}`}
-        actions={<>
-          <Button variant="outline" size="sm" onClick={() => toast.success(`Message sent to ${p.name}`)}><MessageSquare className="h-4 w-4" />Message</Button>
-          <Button variant="outline" size="sm" onClick={cyclePlan}>Change plan ({p.plan})</Button>
-          {!p.verified && <Button variant="outline" size="sm" onClick={() => setDialog("verify")}><BadgeCheck className="h-4 w-4" />Verify</Button>}
-          {p.status === "SUSPENDED" ? <Button size="sm" onClick={() => setDialog("activate")}><CheckCircle2 className="h-4 w-4" />Activate</Button>
-            : <Button variant="destructive" size="sm" onClick={() => setDialog("suspend")}><Ban className="h-4 w-4" />Suspend</Button>}
-        </>} />
+      <Link href="/providers" className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground"><ChevronLeft className="h-4 w-4" />All providers</Link>
+
+      {/* Hero */}
+      <section className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs">
+        <div className="h-28 bg-gradient-to-r from-primary/90 via-primary/70 to-sky-400/60 sm:h-32" />
+        <div className="px-6 pb-6 sm:px-8">
+          <div className="-mt-12 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+              <Avatar className="h-24 w-24 border-4 border-card shadow-md">
+                <AvatarImage src={p.avatar} alt={p.name} />
+                <AvatarFallback className="bg-primary/10 text-2xl font-bold text-primary">{p.name.split(" ").map((x) => x[0]).join("").slice(0, 2)}</AvatarFallback>
+              </Avatar>
+              <div className="pb-1">
+                <div className="flex flex-wrap items-center gap-3"><h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{p.name}</h1><StatusBadge status={p.status} /></div>
+                <p className="mt-1 text-sm text-muted-foreground">{biz?.name ?? "Provider"} · {p.city} · joined {shortDate(p.joinedAt)}</p>
+                <div className="mt-2.5 flex flex-wrap gap-2"><Badge variant={p.plan === "FREE" ? "muted" : p.plan === "PRO" ? "info" : "purple"}>{p.plan} plan</Badge>{p.verified ? <Badge variant="success"><BadgeCheck className="h-3 w-3" />Verified</Badge> : <Badge variant="warning">Unverified</Badge>}</div>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" className="h-11 gap-2 rounded-xl" onClick={() => toast.success(`Message sent to ${p.name}`)}><MessageSquare className="h-4 w-4" />Message</Button>
+              <Button variant="outline" className="h-11 rounded-xl" onClick={cyclePlan}>Change plan ({p.plan})</Button>
+              {!p.verified && <Button variant="outline" className="h-11 gap-2 rounded-xl" onClick={() => setDialog("verify")}><BadgeCheck className="h-4 w-4" />Verify</Button>}
+              {p.status === "SUSPENDED" ? <Button className="h-11 gap-2 rounded-xl" onClick={() => setDialog("activate")}><CheckCircle2 className="h-4 w-4" />Activate</Button>
+                : <Button variant="destructive" className="h-11 gap-2 rounded-xl" onClick={() => setDialog("suspend")}><Ban className="h-4 w-4" />Suspend</Button>}
+            </div>
+          </div>
+          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            {[{ icon: Mail, v: p.email }, { icon: Phone, v: p.phone }].map((c) => (
+              <div key={c.v} className="flex items-center gap-3 rounded-2xl bg-muted/40 px-4 py-3 text-sm"><c.icon className="h-4 w-4 shrink-0 text-primary" /><span className="truncate">{c.v}</span></div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Lifetime earnings" value={money(p.earnings)} icon={Wallet} tone="emerald" />
+        <StatCard label="Jobs completed" value={p.jobs} icon={ShoppingBag} />
+        <StatCard label="Rating" value={p.rating} hint={`${services.length} services`} icon={Star} tone="amber" />
+        <StatCard label="Commission tier" value={p.plan === "BUSINESS" ? "8%" : p.plan === "PRO" ? "10%" : "12%"} icon={Wrench} tone="violet" />
+      </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <Panel>
-          <div className="flex items-start justify-between"><PersonCell name={p.name} sub={p.id} avatar={p.avatar} /><StatusBadge status={p.status} /></div>
-          <div className="mt-4 flex flex-wrap gap-2"><Badge variant={p.plan === "FREE" ? "muted" : p.plan === "PRO" ? "info" : "purple"}>{p.plan} plan</Badge>{p.verified ? <Badge variant="success"><BadgeCheck className="h-3 w-3" />Verified</Badge> : <Badge variant="warning">Unverified</Badge>}</div>
-          <div className="mt-5 space-y-3 text-sm text-muted-foreground"><p className="flex items-center gap-2"><Mail className="h-4 w-4" />{p.email}</p><p className="flex items-center gap-2"><Phone className="h-4 w-4" />{p.phone}</p></div>
-          {biz && (
-            <Link href={`/businesses/${biz.id}`} className="mt-5 flex items-center gap-3 rounded-xl border border-border p-3 transition-colors hover:bg-accent">
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary"><Building2 className="h-5 w-5" /></span>
-              <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{biz.name}</span><span className="text-xs text-muted-foreground">{biz.category} · {biz.employees} staff</span></span>
+        {biz && (
+          <Panel title="Business" description="Registered business of this provider">
+            <Link href={`/businesses/${biz.id}`} className="flex items-center gap-4 rounded-2xl border border-border/70 p-4 transition-colors hover:bg-muted/40">
+              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary"><Building2 className="h-6 w-6" /></span>
+              <span className="min-w-0 flex-1"><span className="block truncate text-base font-bold">{biz.name}</span><span className="text-sm text-muted-foreground">{biz.category} · {biz.employees} staff</span></span>
               <ArrowRight className="h-4 w-4 text-muted-foreground" />
             </Link>
-          )}
-        </Panel>
-        <div className="space-y-6 lg:col-span-2">
-          <div className="grid gap-4 sm:grid-cols-3">
-            <StatCard label="Lifetime earnings" value={money(p.earnings)} icon={Wallet} tone="emerald" />
-            <StatCard label="Jobs completed" value={p.jobs} icon={ShoppingBag} />
-            <StatCard label="Rating" value={p.rating} hint={`${services.length} services`} icon={Star} tone="amber" />
-          </div>
-          <Panel title="Details"><DetailList items={[{ label: "City", value: p.city }, { label: "Joined", value: shortDate(p.joinedAt) }, { label: "Business status", value: biz ? <StatusBadge status={biz.status} /> : "—" }, { label: "Commission tier", value: p.plan === "BUSINESS" ? "8%" : p.plan === "PRO" ? "10%" : "12%" }]} /></Panel>
-        </div>
+          </Panel>
+        )}
+        <Panel className={biz ? "lg:col-span-2" : "lg:col-span-3"} title="Details"><DetailList items={[{ label: "City", value: p.city }, { label: "Joined", value: shortDate(p.joinedAt) }, { label: "Business status", value: biz ? <StatusBadge status={biz.status} /> : "—" }, { label: "Provider ID", value: p.id }]} /></Panel>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -92,15 +115,15 @@ export default function ProviderDetail({ id }: { id: string }) {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2 space-y-3"><h3 className="text-sm font-semibold">Services ({services.length})</h3><DataTable rows={services} columns={sCols} pageSize={5} rowHref={(r) => `/services/${r.id}`} searchPlaceholder="Search services…" searchText={(r) => r.title} empty="No services listed" /></div>
+        <div className="lg:col-span-2 space-y-3"><h3 className="text-lg font-bold tracking-tight">Services ({services.length})</h3><DataTable rows={services} columns={sCols} pageSize={5} rowHref={(r) => `/services/${r.id}`} searchPlaceholder="Search services…" searchText={(r) => r.title} empty="No services listed" /></div>
         <Panel title="Reviews summary" description={`${p.rating} average rating`}>
           <ul className="space-y-2.5">{dist.map((d) => (
-            <li key={d.star} className="flex items-center gap-3 text-xs"><span className="flex w-8 items-center gap-0.5 font-semibold">{d.star}<Star className="h-3 w-3 fill-amber-400 text-amber-400" /></span>
+            <li key={d.star} className="flex items-center gap-3 text-sm"><span className="flex w-8 items-center gap-0.5 font-semibold">{d.star}<Star className="h-3 w-3 fill-amber-400 text-amber-400" /></span>
               <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-amber-400" style={{ width: `${(d.v / distTotal) * 100}%` }} /></div><span className="w-8 text-right text-muted-foreground">{d.v}</span></li>))}</ul>
         </Panel>
       </div>
 
-      <div className="space-y-3"><h3 className="text-sm font-semibold">Recent orders</h3><DataTable rows={orders} columns={oCols} pageSize={5} rowHref={(r) => `/orders/${r.id}`} searchPlaceholder="Search orders…" searchText={(r) => `${r.number} ${getCustomer(r.customerId)?.name ?? ""} ${getService(r.serviceId)?.title ?? ""}`} empty="No orders yet" /></div>
+      <div className="space-y-3"><h3 className="text-lg font-bold tracking-tight">Recent orders</h3><DataTable rows={orders} columns={oCols} pageSize={5} rowHref={(r) => `/orders/${r.id}`} searchPlaceholder="Search orders…" searchText={(r) => `${r.number} ${getCustomer(r.customerId)?.name ?? ""} ${getService(r.serviceId)?.title ?? ""}`} empty="No orders yet" /></div>
 
       <ConfirmDialog open={dialog === "suspend"} onOpenChange={(o) => !o && setDialog(null)} destructive withReason title="Suspend this provider?" description="Their services will be hidden and they cannot accept new orders." confirmLabel="Suspend" onConfirm={() => { patch(id, { status: "SUSPENDED" }); toast.success("Provider suspended"); }} />
       <ConfirmDialog open={dialog === "activate"} onOpenChange={(o) => !o && setDialog(null)} title="Reactivate this provider?" confirmLabel="Activate" onConfirm={() => { patch(id, { status: "ACTIVE" }); toast.success("Provider activated"); }} />

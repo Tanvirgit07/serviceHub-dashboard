@@ -4,11 +4,11 @@ import { useMemo, useState } from "react";
 import { BarChart3, Download, FileText, Repeat, ShoppingBag, Users, Wallet, Coins } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Tabs } from "@/components/ui/tabs";
 import { AdminPage, Panel, PageHeader, PersonCell, StatCard, money } from "@/components/admin/ui";
 import { AreaTrend, BarCompare, Donut, LineTrend } from "@/components/admin/charts";
 import { CATEGORIES, ORDERS, PROVIDERS, SERVICES, getProvider } from "@/data/adminData";
 import { downloadCsv, makeRng } from "@/data/a3Rng";
+import { Pills } from "../../_components/kit-a";
 
 type Range = "30d" | "90d" | "6m" | "12m";
 const RANGES: Record<Range, { label: string; labels: string[]; scale: number }> = {
@@ -56,7 +56,7 @@ export default function ReportsView() {
   return (
     <AdminPage>
       <PageHeader title="Analytics & Reports" description="Understand how the marketplace is performing and export the numbers."
-        actions={<Tabs value={range} onChange={(v) => setRange(v as Range)} items={(Object.keys(RANGES) as Range[]).map((r) => ({ value: r, label: r }))} />} />
+        actions={<Pills value={range} onChange={(v) => setRange(v as Range)} items={(Object.keys(RANGES) as Range[]).map((r) => ({ value: r, label: RANGES[r].label }))} />} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <StatCard label="Gross merchandise value" value={money(gmv)} delta={12.4} hint={cfg.label} icon={Wallet} />
@@ -76,28 +76,28 @@ export default function ReportsView() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Panel title="Top providers" bodyClassName="p-0" className="lg:col-span-2">
-          <div className="overflow-x-auto"><table className="w-full min-w-[420px] text-left text-sm"><thead><tr className="border-b border-border/70 bg-muted/40 text-[11px] uppercase tracking-wide text-muted-foreground"><th className="px-5 py-3">Provider</th><th className="px-5 py-3 text-right">Orders</th><th className="px-5 py-3 text-right">GMV</th></tr></thead>
-            <tbody>{topProviders.map((p) => <tr key={p.id} className="border-b border-border/50 last:border-0"><td className="px-5 py-3"><PersonCell name={getProvider(p.id)?.name ?? p.id} sub={`Rating ${getProvider(p.id)?.rating}`} avatar={getProvider(p.id)?.avatar} /></td><td className="px-5 py-3 text-right">{p.orders}</td><td className="px-5 py-3 text-right font-semibold">{money(p.gmv)}</td></tr>)}</tbody></table></div>
+          <div className="overflow-x-auto"><table className="w-full min-w-[420px] text-left text-sm"><thead><tr className="border-b border-border/70 bg-muted/40 text-xs uppercase tracking-wide text-muted-foreground"><th className="px-6 py-4">Provider</th><th className="px-6 py-4 text-right">Orders</th><th className="px-6 py-4 text-right">GMV</th></tr></thead>
+            <tbody>{topProviders.map((p) => <tr key={p.id} className="border-b border-border/50 last:border-0"><td className="px-6 py-4"><PersonCell name={getProvider(p.id)?.name ?? p.id} sub={`Rating ${getProvider(p.id)?.rating}`} avatar={getProvider(p.id)?.avatar} /></td><td className="px-6 py-4 text-right">{p.orders}</td><td className="px-6 py-4 text-right font-semibold">{money(p.gmv)}</td></tr>)}</tbody></table></div>
         </Panel>
         <Panel title="Geography" description="Share of orders by city">
-          <div className="space-y-3">{CITY_DATA.map(([city, pct]) => <div key={city}><div className="mb-1 flex justify-between text-xs"><span className="font-medium">{city}</span><span className="text-muted-foreground">{pct}%</span></div><div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} /></div></div>)}</div>
+          <div className="space-y-3">{CITY_DATA.map(([city, pct]) => <div key={city}><div className="mb-1.5 flex justify-between text-sm"><span className="font-semibold">{city}</span><span className="text-muted-foreground">{pct}%</span></div><div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} /></div></div>)}</div>
         </Panel>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel title="Top services" bodyClassName="p-0">
-          <ul>{topServices.map((s, i) => <li key={s.id} className="flex items-center gap-3 border-b border-border/50 px-5 py-3 last:border-0"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-xs font-bold text-primary">{i + 1}</span><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{s.title}</p><p className="text-[11px] text-muted-foreground">{s.category} · {getProvider(s.providerId)?.name}</p></div><span className="text-xs font-semibold">{s.orders} orders</span></li>)}</ul>
+          <ul>{topServices.map((s, i) => <li key={s.id} className="flex items-center gap-3 border-b border-border/50 px-6 py-4 last:border-0"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-sm font-bold text-primary">{i + 1}</span><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{s.title}</p><p className="text-xs text-muted-foreground">{s.category} · {getProvider(s.providerId)?.name}</p></div><span className="text-sm font-semibold">{s.orders} orders</span></li>)}</ul>
         </Panel>
         <Panel title="Conversion funnel" description="From visit to paid booking">
-          <div className="space-y-2.5">{FUNNEL.map(([label, pct], i) => <div key={label}><div className="mb-1 flex justify-between text-xs"><span className="font-medium">{label}</span><span className="text-muted-foreground">{pct}%{i > 0 && ` · ${Math.round((pct / FUNNEL[i - 1][1]) * 100)}% of previous`}</span></div><div className="h-6 overflow-hidden rounded-lg bg-muted"><div className="h-full rounded-lg bg-primary" style={{ width: `${pct}%`, opacity: 1 - i * 0.14 }} /></div></div>)}</div>
+          <div className="space-y-2.5">{FUNNEL.map(([label, pct], i) => <div key={label}><div className="mb-1.5 flex justify-between text-sm"><span className="font-semibold">{label}</span><span className="text-muted-foreground">{pct}%{i > 0 && ` · ${Math.round((pct / FUNNEL[i - 1][1]) * 100)}% of previous`}</span></div><div className="h-8 overflow-hidden rounded-xl bg-muted"><div className="h-full rounded-xl bg-primary" style={{ width: `${pct}%`, opacity: 1 - i * 0.14 }} /></div></div>)}</div>
         </Panel>
       </div>
 
       <Panel title="Report library" description="Generate and download CSV reports for the selected range">
         <div className="grid gap-3 sm:grid-cols-2">{reports.map((r) => (
-          <div key={r.name} className="flex items-center justify-between gap-3 rounded-xl border border-border/70 p-4">
-            <div className="flex items-start gap-3"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><FileText className="h-4 w-4" /></div><div><p className="text-sm font-semibold">{r.name}</p><p className="text-xs text-muted-foreground">{r.desc}</p></div></div>
-            <Button size="sm" variant="outline" onClick={() => { downloadCsv(`${r.name.toLowerCase().replace(/\s+/g, "-")}-${range}.csv`, r.rows()); toast.success(`${r.name} downloaded`); }}><Download className="h-4 w-4" />Generate</Button>
+          <div key={r.name} className="flex items-center justify-between gap-3 rounded-2xl border border-border/70 p-5 transition-all hover:border-primary/40 hover:shadow-sm">
+            <div className="flex items-start gap-4"><div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary"><FileText className="h-5 w-5" /></div><div><p className="text-base font-bold">{r.name}</p><p className="text-sm text-muted-foreground">{r.desc}</p></div></div>
+            <Button className="h-10 rounded-xl" variant="outline" onClick={() => { downloadCsv(`${r.name.toLowerCase().replace(/\s+/g, "-")}-${range}.csv`, r.rows()); toast.success(`${r.name} downloaded`); }}><Download className="h-4 w-4" />Generate</Button>
           </div>))}</div>
       </Panel>
     </AdminPage>

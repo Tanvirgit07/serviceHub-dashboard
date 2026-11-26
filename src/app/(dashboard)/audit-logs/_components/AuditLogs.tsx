@@ -1,5 +1,6 @@
 "use client";
 
+import { Pick } from "../../_components/kit-a";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -17,12 +18,12 @@ const NOW = new Date("2026-11-26T10:00:00Z").getTime();
 
 function Diff({ before, after }: { before: Record<string, unknown> | null; after: Record<string, unknown> | null }) {
   const keys = Array.from(new Set([...Object.keys(before ?? {}), ...Object.keys(after ?? {})]));
-  const box = "overflow-x-auto rounded-xl border p-3 font-mono text-[11px] leading-relaxed";
+  const box = "overflow-x-auto rounded-2xl border p-4 font-mono text-xs leading-relaxed";
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      <div><p className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Before</p>
+      <div><p className="mb-2 text-xs font-bold uppercase tracking-wide text-muted-foreground">Before</p>
         <pre className={`${box} border-rose-500/20 bg-rose-500/5`}>{before ? "{\n" + keys.filter((k) => k in before).map((k) => `  "${k}": ${JSON.stringify(before[k])}`).join(",\n") + "\n}" : "—"}</pre></div>
-      <div><p className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">After</p>
+      <div><p className="mb-2 text-xs font-bold uppercase tracking-wide text-muted-foreground">After</p>
         <pre className={`${box} border-emerald-500/20 bg-emerald-500/5`}>{after ? "{\n" + keys.filter((k) => k in after).map((k) => `  "${k}": ${JSON.stringify(after[k])}`).join(",\n") + "\n}" : "—"}</pre></div>
     </div>
   );
@@ -46,9 +47,9 @@ export default function AuditLogs() {
     { key: "actor", header: "Actor", sortable: true, value: (r) => r.actor, render: (r) => <PersonCell name={r.actor} /> },
     { key: "action", header: "Action", render: (r) => <div className="flex flex-col gap-1"><span className="font-medium">{r.action}</span><Badge variant={TONE[r.category]} className="w-fit">{r.category}</Badge></div> },
     { key: "entity", header: "Entity", render: (r) => (
-      <div className="min-w-0"><p className="text-[11px] uppercase tracking-wide text-muted-foreground">{r.entityType}</p>
+      <div className="min-w-0"><p className="text-xs uppercase tracking-wide text-muted-foreground">{r.entityType}</p>
         {r.entityHref ? <Link href={r.entityHref} onClick={(e) => e.stopPropagation()} className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">{r.entityLabel}<ExternalLink className="h-3 w-3" /></Link> : <p className="text-sm font-medium">{r.entityLabel}</p>}</div>) },
-    { key: "ip", header: "IP / device", className: "hidden xl:table-cell", render: (r) => <div className="text-xs text-muted-foreground"><p className="flex items-center gap-1"><Globe className="h-3 w-3" />{r.ip}</p><p className="flex items-center gap-1"><Monitor className="h-3 w-3" />{r.device}</p></div> },
+    { key: "ip", header: "IP / device", align: "right", className: "hidden lg:table-cell", render: (r) => <div className="flex flex-col items-end gap-1 text-sm text-muted-foreground"><p className="flex items-center gap-1.5"><Globe className="h-3.5 w-3.5" />{r.ip}</p><p className="flex items-center gap-1.5"><Monitor className="h-3.5 w-3.5" />{r.device}</p></div> },
   ];
   const filters: FilterDef<AuditLog>[] = [
     { key: "action", label: "Action", get: (r) => r.action, options: actions.map((a) => ({ value: a, label: a })) },
@@ -66,21 +67,21 @@ export default function AuditLogs() {
 
   return (
     <AdminPage>
-      <PageHeader title="Audit logs" description="A tamper-evident record of administrator activity." actions={<Button variant="outline" size="sm" onClick={exportCsv}><Download className="h-4 w-4" />Export CSV</Button>} />
+      <PageHeader title="Audit logs" description="A tamper-evident record of administrator activity." actions={<Button variant="outline" className="h-11 rounded-xl px-5" onClick={exportCsv}><Download className="h-4 w-4" />Export CSV</Button>} />
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard label="Events in range" value={rows.length} icon={ScrollText} />
         <StatCard label="Active admins" value={new Set(rows.map((r) => r.actorId)).size} icon={Users} tone="violet" />
         <StatCard label="Security events" value={rows.filter((r) => r.category === "Auth").length} icon={ShieldAlert} tone="rose" />
       </div>
       <DataTable rows={rows} columns={columns} filters={filters} pageSize={10} onRowClick={setOpen} searchPlaceholder="Search actor, action or entity…" searchText={(r) => `${r.actor} ${r.action} ${r.entityLabel} ${r.ip}`}
-        toolbar={<select value={range} onChange={(e) => setRange(e.target.value)} aria-label="Date range" className="h-9 rounded-md border border-input bg-card px-2.5 text-xs font-medium outline-none focus:ring-2 focus:ring-ring/40"><option value="all">Date: All time</option><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select>} />
+        toolbar={<div className="w-[190px]"><Pick label="Date range" value={range} onChange={setRange} options={[{ value: "all", label: "Date: All time" }, { value: "1", label: "Last 24 hours" }, { value: "7", label: "Last 7 days" }, { value: "30", label: "Last 30 days" }]} /></div>} />
 
       <Dialog open={open !== null} onOpenChange={(o) => !o && setOpen(null)}>
-        <DialogContent className="sm:max-w-2xl">
+        <DialogContent className="rounded-3xl sm:max-w-3xl">
           {open && (<>
             <DialogHeader><DialogTitle>{open.action}</DialogTitle><DialogDescription>{open.actor} · {fmtDateTime(open.timestamp)} · {open.ip} · {open.device}</DialogDescription></DialogHeader>
             <div className="space-y-4">
-              <div className="rounded-xl bg-muted/50 p-3 text-sm"><span className="text-muted-foreground">{open.entityType}: </span>{open.entityHref ? <Link href={open.entityHref} className="font-semibold text-primary hover:underline">{open.entityLabel}</Link> : <span className="font-semibold">{open.entityLabel}</span>}<span className="ml-2 text-xs text-muted-foreground">({open.entityId})</span></div>
+              <div className="rounded-2xl bg-muted/50 p-4 text-sm"><span className="text-muted-foreground">{open.entityType}: </span>{open.entityHref ? <Link href={open.entityHref} className="font-semibold text-primary hover:underline">{open.entityLabel}</Link> : <span className="font-semibold">{open.entityLabel}</span>}<span className="ml-2 text-xs text-muted-foreground">({open.entityId})</span></div>
               <Diff before={open.before} after={open.after} />
             </div>
           </>)}

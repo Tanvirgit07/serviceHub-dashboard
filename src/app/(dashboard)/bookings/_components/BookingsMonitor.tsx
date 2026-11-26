@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { AlertTriangle, CalendarClock, CalendarDays, ChevronLeft, ChevronRight, Clock, List, Repeat, UserX } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { AdminPage, EmptyState, PageHeader, Panel, PersonCell, StatCard, StatusBadge, shortDate } from "@/components/admin/ui";
 import { DataTable, type Column } from "@/components/admin/DataTable";
@@ -23,13 +24,13 @@ const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const pad = (n: number) => String(n).padStart(2, "0");
 
 const columns: Column<Booking>[] = [
-  { key: "no", header: "Order", sortable: true, value: (b) => b.number, render: (b) => <span className="whitespace-nowrap font-semibold text-primary">{b.number}</span> },
-  { key: "date", header: "Scheduled", sortable: true, value: (b) => b.date + b.slot, render: (b) => <div className="text-xs"><p className="font-medium">{shortDate(b.date)}</p><p className="text-muted-foreground">{b.slot}</p></div> },
+  { key: "no", header: "Order", sortable: true, value: (b) => b.number, render: (b) => <span className="whitespace-nowrap text-sm font-bold text-primary">{b.number}</span> },
+  { key: "date", header: "Scheduled", sortable: true, value: (b) => b.date + b.slot, render: (b) => <div className="text-sm"><p className="font-semibold">{shortDate(b.date)}</p><p className="text-muted-foreground">{b.slot}</p></div> },
   { key: "customer", header: "Customer", render: (b) => { const c = getCustomer(b.customerId); return <PersonCell name={c?.name ?? "—"} avatar={c?.avatar} />; } },
-  { key: "provider", header: "Provider", render: (b) => <span className="text-xs font-medium">{getBusiness(getProvider(b.providerId)?.businessId ?? "")?.name ?? getProvider(b.providerId)?.name}</span> },
-  { key: "service", header: "Service", render: (b) => <span className="line-clamp-1 max-w-[180px] text-xs">{getService(b.serviceId)?.title}</span> },
-  { key: "risk", header: "Risk", render: (b) => b.risks.length ? <div className="flex flex-wrap gap-1">{b.risks.map((r) => <Badge key={r} variant="warning">{r}</Badge>)}</div> : <span className="text-xs text-muted-foreground">—</span> },
-  { key: "status", header: "Status", render: (b) => <StatusBadge status={b.status} /> },
+  { key: "provider", header: "Provider", render: (b) => <span className="text-sm font-medium">{getBusiness(getProvider(b.providerId)?.businessId ?? "")?.name ?? getProvider(b.providerId)?.name}</span> },
+  { key: "service", header: "Service", render: (b) => <span className="line-clamp-1 max-w-[200px] text-sm">{getService(b.serviceId)?.title}</span> },
+  { key: "risk", header: "Risk", render: (b) => b.risks.length ? <div className="flex flex-wrap gap-1.5">{b.risks.map((r) => <Badge key={r} variant="warning" className="px-2.5 py-1 text-xs">{r}</Badge>)}</div> : <span className="text-sm text-muted-foreground">—</span> },
+  { key: "status", header: "Status", align: "right", render: (b) => <div className="flex justify-end"><StatusBadge status={b.status} /></div> },
 ];
 
 export default function BookingsMonitor() {
@@ -57,63 +58,73 @@ export default function BookingsMonitor() {
   return (
     <AdminPage>
       <PageHeader title="Bookings" description="Schedule monitoring across all providers. Spot unconfirmed or risky bookings early."
-        actions={<div className="inline-flex rounded-xl bg-muted p-1">
+        actions={<div className="inline-flex rounded-2xl border border-border/70 bg-card p-1 shadow-2xs">
           {([["calendar", CalendarDays, "Calendar"], ["table", List, "Table"]] as const).map(([v, Icon, l]) => (
-            <button key={v} onClick={() => setView(v)} className={cn("inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold", view === v ? "bg-card shadow-sm" : "text-muted-foreground")}><Icon className="h-3.5 w-3.5" />{l}</button>
+            <button key={v} onClick={() => setView(v)} className={cn("inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-semibold transition-all", view === v ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}><Icon className="h-4 w-4" />{l}</button>
           ))}</div>} />
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <StatCard label="Today" value={today.length} icon={CalendarClock} hint="bookings scheduled" />
         <StatCard label="Upcoming" value={upcoming} icon={CalendarDays} tone="violet" />
         <StatCard label="At risk" value={atRisk.length} icon={AlertTriangle} tone="amber" hint="need attention" />
         <StatCard label="No-show flags" value={rows.filter((b) => b.noShowFlag).length} icon={UserX} tone="rose" />
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status" className="h-9 rounded-md border border-input bg-card px-2.5 text-xs font-medium outline-none focus:ring-2 focus:ring-ring/40">
-          <option value="all">Status: All</option>{STATUSES.map((s) => <option key={s} value={s}>{s.charAt(0) + s.slice(1).toLowerCase().replace("_", " ")}</option>)}</select>
-        <select value={provider} onChange={(e) => setProvider(e.target.value)} aria-label="Provider" className="h-9 rounded-md border border-input bg-card px-2.5 text-xs font-medium outline-none focus:ring-2 focus:ring-ring/40">
-          <option value="all">Provider: All</option>{PROVIDERS.map((p) => <option key={p.id} value={p.id}>{getBusiness(p.businessId)?.name ?? p.name}</option>)}</select>
-        <span className="text-xs text-muted-foreground">{rows.length} bookings</span>
+      <div className="flex flex-col gap-3 rounded-3xl border border-border/70 bg-card p-4 shadow-2xs sm:flex-row sm:items-center sm:p-5">
+        <Select value={status} onValueChange={setStatus}>
+          <SelectTrigger aria-label="Status" className="h-12 min-w-[180px] rounded-xl text-sm"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Status: All</SelectItem>
+            {STATUSES.map((st) => <SelectItem key={st} value={st}>{st.charAt(0) + st.slice(1).toLowerCase().replace("_", " ")}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <Select value={provider} onValueChange={setProvider}>
+          <SelectTrigger aria-label="Provider" className="h-12 min-w-[220px] rounded-xl text-sm"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Provider: All</SelectItem>
+            {PROVIDERS.map((p) => <SelectItem key={p.id} value={p.id}>{getBusiness(p.businessId)?.name ?? p.name}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <span className="text-sm text-muted-foreground sm:ml-auto"><span className="font-bold text-foreground">{rows.length}</span> bookings</span>
       </div>
 
       {view === "calendar" ? (
         <div className="grid gap-6 xl:grid-cols-3">
-          <section className="rounded-2xl border border-border bg-card p-4 shadow-sm xl:col-span-2 sm:p-5">
+          <section className="rounded-3xl border border-border/70 bg-card p-5 shadow-2xs sm:p-6 xl:col-span-2">
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-base font-bold">{monthLabel}</h3>
+              <h3 className="text-xl font-extrabold tracking-tight">{monthLabel}</h3>
               <div className="flex items-center gap-1.5">
-                <Button variant="outline" size="icon-sm" onClick={() => shift(-1)} aria-label="Previous month"><ChevronLeft className="h-4 w-4" /></Button>
-                <Button variant="outline" size="sm" onClick={() => { setMonth({ y: 2026, m: 10 }); setDay(TODAY); }}>Today</Button>
-                <Button variant="outline" size="icon-sm" onClick={() => shift(1)} aria-label="Next month"><ChevronRight className="h-4 w-4" /></Button>
+                <Button variant="outline" size="icon" className="h-10 w-10 rounded-xl" onClick={() => shift(-1)} aria-label="Previous month"><ChevronLeft className="h-4 w-4" /></Button>
+                <Button variant="outline" className="h-10 rounded-xl px-4 font-semibold" onClick={() => { setMonth({ y: 2026, m: 10 }); setDay(TODAY); }}>Today</Button>
+                <Button variant="outline" size="icon" className="h-10 w-10 rounded-xl" onClick={() => shift(1)} aria-label="Next month"><ChevronRight className="h-4 w-4" /></Button>
               </div>
             </div>
-            <div className="grid grid-cols-7 gap-px overflow-hidden rounded-xl border border-border bg-border text-xs">
-              {WD.map((w) => <div key={w} className="bg-muted/50 py-2 text-center text-[11px] font-semibold uppercase text-muted-foreground">{w}</div>)}
+            <div className="grid grid-cols-7 gap-px overflow-hidden rounded-2xl border border-border bg-border text-sm">
+              {WD.map((w) => <div key={w} className="bg-muted/50 py-2.5 text-center text-xs font-bold uppercase tracking-wide text-muted-foreground">{w}</div>)}
               {cells.map((d, i) => {
                 const list = d ? byDay[d] ?? [] : [];
                 return (
-                  <button key={i} disabled={!d} onClick={() => d && setDay(d)} className={cn("min-h-[84px] bg-card p-1.5 text-left align-top transition-colors hover:bg-accent/40 disabled:cursor-default disabled:bg-muted/20 sm:min-h-[96px]", d === day && "ring-2 ring-inset ring-primary")}>
+                  <button key={i} disabled={!d} onClick={() => d && setDay(d)} className={cn("min-h-[92px] bg-card p-2 text-left align-top transition-colors hover:bg-accent/40 disabled:cursor-default disabled:bg-muted/20 sm:min-h-[112px]", d === day && "ring-2 ring-inset ring-primary")}>
                     {d && <>
-                      <span className={cn("inline-flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-semibold", d === TODAY && "bg-primary text-primary-foreground")}>{Number(d.slice(8))}</span>
+                      <span className={cn("inline-flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold", d === TODAY && "bg-primary text-primary-foreground")}>{Number(d.slice(8))}</span>
                       <div className="mt-1 space-y-0.5">
-                        {list.slice(0, 2).map((b) => <div key={b.id} className={cn("truncate rounded px-1 py-0.5 text-[10px] font-medium", CHIP[b.status])}>{b.number.replace("ORD-", "#")}</div>)}
-                        {list.length > 2 && <div className="px-1 text-[10px] font-medium text-muted-foreground">+{list.length - 2} more</div>}
+                        {list.slice(0, 2).map((b) => <div key={b.id} className={cn("truncate rounded-md px-1.5 py-0.5 text-xs font-semibold", CHIP[b.status])}>{b.number.replace("ORD-", "#")}</div>)}
+                        {list.length > 2 && <div className="px-1 text-xs font-medium text-muted-foreground">+{list.length - 2} more</div>}
                       </div></>}
                   </button>
                 );
               })}
             </div>
-            <div className="mt-3 flex flex-wrap gap-3 text-[11px] text-muted-foreground">{STATUSES.map((s) => <span key={s} className="inline-flex items-center gap-1.5"><span className={cn("h-2.5 w-2.5 rounded", CHIP[s])} />{s.charAt(0) + s.slice(1).toLowerCase().replace("_", " ")}</span>)}</div>
+            <div className="mt-4 flex flex-wrap gap-4 text-xs text-muted-foreground">{STATUSES.map((s) => <span key={s} className="inline-flex items-center gap-1.5"><span className={cn("h-2.5 w-2.5 rounded", CHIP[s])} />{s.charAt(0) + s.slice(1).toLowerCase().replace("_", " ")}</span>)}</div>
           </section>
 
           <div className="space-y-6">
             <Panel title={day === TODAY ? "Today" : shortDate(day)} description={`${selected.length} booking${selected.length === 1 ? "" : "s"}`}>
               {selected.length === 0 ? <EmptyState icon={CalendarDays} title="No bookings on this day" /> : (
-                <ul className="space-y-2">{selected.map((b) => <BookingRow key={b.id} b={b} />)}</ul>)}
+                <ul className="space-y-3">{selected.map((b) => <BookingRow key={b.id} b={b} />)}</ul>)}
             </Panel>
             <Panel title="At-risk bookings" description="Unconfirmed, no-show flags, repeated reschedules" action={<Badge variant="warning">{atRisk.length}</Badge>}>
-              {atRisk.length === 0 ? <EmptyState icon={AlertTriangle} title="Nothing at risk" /> : <ul className="space-y-2">{atRisk.slice(0, 6).map((b) => <BookingRow key={b.id} b={b} showRisk />)}</ul>}
+              {atRisk.length === 0 ? <EmptyState icon={AlertTriangle} title="Nothing at risk" /> : <ul className="space-y-3">{atRisk.slice(0, 6).map((b) => <BookingRow key={b.id} b={b} showRisk />)}</ul>}
             </Panel>
           </div>
         </div>
@@ -129,11 +140,11 @@ function BookingRow({ b, showRisk }: { b: Booking; showRisk?: boolean }) {
   const c = getCustomer(b.customerId);
   return (
     <li>
-      <Link href={`/orders/${b.orderId}`} className="block rounded-xl border border-border p-3 transition-colors hover:bg-accent/50">
-        <div className="flex items-center justify-between gap-2"><span className="text-xs font-bold text-primary">{b.number}</span><StatusBadge status={b.status} /></div>
-        <p className="mt-1 line-clamp-1 text-xs font-medium">{getService(b.serviceId)?.title}</p>
-        <p className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground"><Clock className="h-3 w-3" />{shortDate(b.date)} · {b.slot} · {c?.name}</p>
-        {showRisk && <div className="mt-1.5 flex flex-wrap gap-1">{b.risks.map((r) => <Badge key={r} variant="warning">{r.includes("Rescheduled") && <Repeat className="h-3 w-3" />}{r}</Badge>)}</div>}
+      <Link href={`/orders/${b.orderId}`} className="block rounded-2xl border border-border/70 bg-background p-4 transition-all hover:border-primary/40 hover:shadow-sm">
+        <div className="flex items-center justify-between gap-2"><span className="text-sm font-bold text-primary">{b.number}</span><StatusBadge status={b.status} /></div>
+        <p className="mt-1.5 line-clamp-1 text-sm font-medium">{getService(b.serviceId)?.title}</p>
+        <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground"><Clock className="h-3 w-3" />{shortDate(b.date)} · {b.slot} · {c?.name}</p>
+        {showRisk && <div className="mt-2 flex flex-wrap gap-1.5">{b.risks.map((r) => <Badge key={r} variant="warning" className="px-2.5 py-1 text-xs">{r.includes("Rescheduled") && <Repeat className="h-3 w-3" />}{r}</Badge>)}</div>}
       </Link>
     </li>
   );

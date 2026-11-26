@@ -39,15 +39,15 @@ export default function PaymentsView() {
   };
 
   const columns: Column<Payment>[] = [
-    { key: "id", header: "Payment", sortable: true, value: (r) => r.id, render: (r) => <div><p className="font-semibold">{r.id}</p><p className="text-[11px] text-muted-foreground">{r.reference}</p></div> },
+    { key: "id", header: "Payment", sortable: true, value: (r) => r.id, render: (r) => <div><p className="font-semibold">{r.id}</p><p className="text-xs text-muted-foreground">{r.reference}</p></div> },
     { key: "order", header: "Order", render: (r) => <Link href={`/orders/${r.orderId}`} onClick={(e) => e.stopPropagation()} className="font-medium text-primary hover:underline">{r.orderNumber}</Link> },
     { key: "customer", header: "Customer", render: (r) => <PersonCell name={customerName(r.customerId)} avatar={getCustomer(r.customerId)?.avatar} /> },
-    { key: "provider", header: "Provider", render: (r) => <span className="text-xs">{providerName(r.providerId)}</span> },
+    { key: "provider", header: "Provider", render: (r) => <span className="text-sm">{providerName(r.providerId)}</span> },
     { key: "method", header: "Method", sortable: true, value: (r) => r.method },
     { key: "amount", header: "Amount", align: "right", sortable: true, value: (r) => r.amount, render: (r) => <span className="font-semibold">{money(r.amount)}</span> },
     { key: "fee", header: "Gateway fee", align: "right", value: (r) => r.fee, render: (r) => <span className="text-muted-foreground">{money(r.fee)}</span> },
     { key: "status", header: "Status", sortable: true, value: (r) => r.status, render: (r) => <StatusBadge status={r.status} /> },
-    { key: "date", header: "Date", sortable: true, value: (r) => r.createdAt, render: (r) => <span className="text-xs text-muted-foreground">{shortDate(r.createdAt)}</span> },
+    { key: "date", header: "Date", sortable: true, value: (r) => r.createdAt, render: (r) => <span className="text-sm text-muted-foreground">{shortDate(r.createdAt)}</span> },
   ];
 
   const exportCsv = () => {
@@ -63,7 +63,7 @@ export default function PaymentsView() {
 
   return (
     <AdminPage>
-      <PageHeader title="Payments" description="Every transaction on the platform — track status, fees and gateway references." actions={<Button variant="outline" onClick={exportCsv}><Download className="h-4 w-4" />Export CSV</Button>} />
+      <PageHeader title="Payments" description="Every transaction on the platform — track status, fees and gateway references." actions={<Button variant="outline" className="h-11 rounded-xl" onClick={exportCsv}><Download className="h-4 w-4" />Export CSV</Button>} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Total volume (paid)" value={money(volume)} delta={9.4} hint="vs last month" icon={Wallet} />
@@ -85,10 +85,11 @@ export default function PaymentsView() {
         ]} />
 
       <Dialog open={!!open} onOpenChange={(o) => !o && setOpen(null)}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-w-xl rounded-3xl p-0 overflow-hidden gap-0">
           {open && (
             <>
-              <DialogHeader><DialogTitle className="flex items-center gap-2">{open.id}<StatusBadge status={open.status} /></DialogTitle><DialogDescription>Reference {open.reference}</DialogDescription></DialogHeader>
+              <DialogHeader className="border-b border-border/60 bg-muted/30 px-6 py-5"><DialogTitle className="flex items-center gap-3 text-xl font-bold">{open.id}<StatusBadge status={open.status} /></DialogTitle><DialogDescription>Reference {open.reference}</DialogDescription></DialogHeader>
+              <div className="space-y-6 px-6 py-6">
               <DetailList items={[
                 { label: "Order", value: <Link href={`/orders/${open.orderId}`} className="text-primary hover:underline">{open.orderNumber}</Link> },
                 { label: "Amount", value: money(open.amount) }, { label: "Gateway fee", value: money(open.fee) }, { label: "Method", value: open.method },
@@ -96,16 +97,17 @@ export default function PaymentsView() {
               ]} />
               <ol className="space-y-3 border-l border-border pl-4">
                 {timeline(open).map((s) => (
-                  <li key={s.t} className="relative"><span className={`absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full ${s.done ? "bg-primary" : "bg-border"}`} /><p className={`text-xs font-semibold ${s.done ? "" : "text-muted-foreground"}`}>{s.t}</p>{s.done && <p className="text-[11px] text-muted-foreground">{shortDate(s.d)}</p>}</li>
+                  <li key={s.t} className="relative"><span className={`absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full ${s.done ? "bg-primary" : "bg-border"}`} /><p className={`text-sm font-semibold ${s.done ? "" : "text-muted-foreground"}`}>{s.t}</p>{s.done && <p className="text-xs text-muted-foreground">{shortDate(s.d)}</p>}</li>
                 ))}
               </ol>
-              <DialogFooter className="gap-2 sm:justify-between">
+              </div>
+              <DialogFooter className="gap-2 border-t border-border/60 bg-muted/30 px-6 py-4 sm:justify-between">
                 <div className="flex gap-2">
-                  {open.status === "FAILED" && <Button size="sm" onClick={() => set(open.id, "PENDING", "Payment retry queued")}>Retry payment</Button>}
-                  {open.status === "PENDING" && <Button size="sm" onClick={() => set(open.id, "PAID", "Marked as paid")}>Mark as paid</Button>}
-                  {open.status === "PAID" && <Button size="sm" variant="destructive" onClick={() => setRefunding(open)}>Refund</Button>}
+                  {open.status === "FAILED" && <Button className="h-10 rounded-xl" onClick={() => set(open.id, "PENDING", "Payment retry queued")}>Retry payment</Button>}
+                  {open.status === "PENDING" && <Button className="h-10 rounded-xl" onClick={() => set(open.id, "PAID", "Marked as paid")}>Mark as paid</Button>}
+                  {open.status === "PAID" && <Button variant="destructive" className="h-10 rounded-xl" onClick={() => setRefunding(open)}>Refund</Button>}
                 </div>
-                <Button size="sm" variant="outline" onClick={() => setOpen(null)}>Close</Button>
+                <Button variant="outline" className="h-10 rounded-xl" onClick={() => setOpen(null)}>Close</Button>
               </DialogFooter>
             </>
           )}

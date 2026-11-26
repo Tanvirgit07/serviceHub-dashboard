@@ -5,6 +5,8 @@ import { Banknote, CheckCheck, CalendarClock, Landmark } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Tabs } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AdminPage, Panel, PageHeader, PersonCell, StatCard, StatusBadge, money, shortDate } from "@/components/admin/ui";
 import { DataTable, type Column } from "@/components/admin/DataTable";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
@@ -33,11 +35,11 @@ export default function PayoutsView() {
   };
 
   const columns: Column<Payout>[] = [
-    { key: "id", header: "Payout", sortable: true, value: (r) => r.id, render: (r) => <div><p className="font-semibold">{r.id}</p><p className="text-[11px] text-muted-foreground">{r.reference}</p></div> },
+    { key: "id", header: "Payout", sortable: true, value: (r) => r.id, render: (r) => <div><p className="font-semibold">{r.id}</p><p className="text-xs text-muted-foreground">{r.reference}</p></div> },
     { key: "provider", header: "Provider", render: (r) => <PersonCell name={getProvider(r.providerId)?.name ?? r.providerId} avatar={getProvider(r.providerId)?.avatar} /> },
-    { key: "method", header: "Method", sortable: true, value: (r) => r.method, render: (r) => <span className="inline-flex items-center gap-1.5 text-xs"><Landmark className="h-3.5 w-3.5 text-muted-foreground" />{r.method}</span> },
+    { key: "method", header: "Method", sortable: true, value: (r) => r.method, render: (r) => <span className="inline-flex items-center gap-1.5 text-sm"><Landmark className="h-4 w-4 text-muted-foreground" />{r.method}</span> },
     { key: "amount", header: "Amount", align: "right", sortable: true, value: (r) => r.amount, render: (r) => <span className="font-semibold">{money(r.amount)}</span> },
-    { key: "date", header: "Requested", sortable: true, value: (r) => r.requestedAt, render: (r) => <span className="text-xs text-muted-foreground">{shortDate(r.requestedAt)}</span> },
+    { key: "date", header: "Requested", sortable: true, value: (r) => r.requestedAt, render: (r) => <span className="text-sm text-muted-foreground">{shortDate(r.requestedAt)}</span> },
     { key: "status", header: "Status", render: (r) => <StatusBadge status={r.status === "REQUESTED" ? "PENDING" : r.status} label={r.status === "REQUESTED" ? "Requested" : undefined} /> },
     { key: "actions", header: "", align: "right", render: (r) => (
       <div className="flex justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
@@ -63,15 +65,18 @@ export default function PayoutsView() {
           <DataTable key={tab} rows={rows.filter((r) => r.status === tab)} columns={columns} pageSize={8} searchPlaceholder="Search payout, provider, reference…" selectable={tab === "REQUESTED"} onSelectionChange={setSelected}
             searchText={(r) => `${r.id} ${r.reference} ${getProvider(r.providerId)?.name}`} empty="No payouts in this tab"
             filters={[{ key: "method", label: "Method", get: (r) => r.method, options: ["Bank transfer", "bKash", "Nagad"].map((m) => ({ value: m, label: m })) }]}
-            toolbar={tab === "REQUESTED" && selected.length > 0 ? <Button size="sm" onClick={processBatch}><CheckCheck className="h-4 w-4" />Process {selected.length} selected</Button> : undefined} />
+            toolbar={tab === "REQUESTED" && selected.length > 0 ? <Button className="h-10 rounded-xl" onClick={processBatch}><CheckCheck className="h-4 w-4" />Process {selected.length} selected</Button> : undefined} />
         </div>
         <Panel title="Payout schedule" description="When approved payouts are sent" className="h-fit">
-          <div className="space-y-3">
-            <div className="space-y-1.5"><label className="text-xs font-semibold">Frequency</label>
-              <select value={schedule} onChange={(e) => setSchedule(e.target.value)} className="h-9 w-full rounded-md border border-input bg-card px-2 text-xs"><option value="daily">Daily</option><option value="weekly">Weekly (Sunday)</option><option value="biweekly">Every 2 weeks</option><option value="monthly">Monthly</option></select></div>
-            <div className="space-y-1.5"><label className="text-xs font-semibold">Minimum payout ($)</label>
-              <input type="number" value={minPayout} onChange={(e) => setMinPayout(e.target.value)} className="h-9 w-full rounded-md border border-input bg-card px-3 text-xs" /></div>
-            <Button size="sm" className="w-full" onClick={() => toast.success("Payout schedule saved")}>Save schedule</Button>
+          <div className="space-y-5">
+            <div className="space-y-2"><label className="text-sm font-semibold">Frequency</label>
+              <Select value={schedule} onValueChange={setSchedule}>
+                <SelectTrigger aria-label="Payout frequency" className="h-12 rounded-xl text-sm"><SelectValue /></SelectTrigger>
+                <SelectContent><SelectItem value="daily">Daily</SelectItem><SelectItem value="weekly">Weekly (Sunday)</SelectItem><SelectItem value="biweekly">Every 2 weeks</SelectItem><SelectItem value="monthly">Monthly</SelectItem></SelectContent>
+              </Select></div>
+            <div className="space-y-2"><label className="text-sm font-semibold">Minimum payout ($)</label>
+              <Input type="number" value={minPayout} onChange={(e) => setMinPayout(e.target.value)} className="h-12 rounded-xl text-base" /></div>
+            <Button className="h-11 w-full rounded-xl" onClick={() => toast.success("Payout schedule saved")}>Save schedule</Button>
           </div>
         </Panel>
       </div>

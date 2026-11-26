@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { AdminPage, Panel, PageHeader, PersonCell, StatCard, money } from "@/components/admin/ui";
 import { BarCompare, Donut } from "@/components/admin/charts";
@@ -59,15 +60,15 @@ export default function CommissionsView() {
   return (
     <AdminPage>
       <PageHeader title="Commissions" description="Control how much the platform earns on each order and review what it has earned."
-        actions={tab === "settings" ? <Button onClick={save} disabled={!dirty}><Save className="h-4 w-4" />Save changes</Button> : <Button variant="outline" onClick={exportCsv}><Download className="h-4 w-4" />Export CSV</Button>} />
+        actions={tab === "settings" ? <Button className="h-11 rounded-xl px-5" onClick={save} disabled={!dirty}><Save className="h-4 w-4" />Save changes</Button> : <Button variant="outline" className="h-11 rounded-xl" onClick={exportCsv}><Download className="h-4 w-4" />Export CSV</Button>} />
       <Tabs value={tab} onChange={setTab} items={[{ value: "settings", label: "Commission settings" }, { value: "reports", label: "Reports" }]} />
 
       {tab === "settings" ? (
         <div className="grid gap-6 lg:grid-cols-2">
           <Panel title="Platform defaults" description="Applied when no category, tier or override matches">
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5"><label className="text-xs font-semibold">Default commission (%)</label><Input type="number" min="0" max="50" value={defaultRate} onChange={(e) => { setDefaultRate(e.target.value); touch(); }} /></div>
-              <div className="space-y-1.5"><label className="text-xs font-semibold">Minimum fee per order ($)</label><Input type="number" min="0" step="0.5" value={minFee} onChange={(e) => { setMinFee(e.target.value); touch(); }} /></div>
+              <div className="space-y-2"><label className="text-sm font-semibold">Default commission (%)</label><Input className="h-12 rounded-xl text-base" type="number" min="0" max="50" value={defaultRate} onChange={(e) => { setDefaultRate(e.target.value); touch(); }} /></div>
+              <div className="space-y-2"><label className="text-sm font-semibold">Minimum fee per order ($)</label><Input className="h-12 rounded-xl text-base" type="number" min="0" step="0.5" value={minFee} onChange={(e) => { setMinFee(e.target.value); touch(); }} /></div>
             </div>
           </Panel>
 
@@ -76,22 +77,22 @@ export default function CommissionsView() {
             <div className={tiersOn ? "space-y-2" : "pointer-events-none space-y-2 opacity-50"}>
               {tiers.map((t, i) => (
                 <div key={t.id} className="flex items-center gap-2">
-                  <span className="w-16 text-xs text-muted-foreground">Tier {i + 1}</span>
-                  <div className="relative flex-1"><span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">≥ $</span><Input type="number" className="h-9 pl-9" value={t.minVolume} onChange={(e) => { setTiers((ts) => ts.map((x) => (x.id === t.id ? { ...x, minVolume: Number(e.target.value) } : x))); touch(); }} /></div>
-                  <div className="relative w-24"><Input type="number" className="h-9 pr-7" value={t.rate} onChange={(e) => { setTiers((ts) => ts.map((x) => (x.id === t.id ? { ...x, rate: Number(e.target.value) } : x))); touch(); }} /><Percent className="absolute right-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-muted-foreground" /></div>
+                  <span className="w-16 text-sm font-medium text-muted-foreground">Tier {i + 1}</span>
+                  <div className="relative flex-1"><span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">≥ $</span><Input type="number" className="h-11 rounded-xl pl-11" value={t.minVolume} onChange={(e) => { setTiers((ts) => ts.map((x) => (x.id === t.id ? { ...x, minVolume: Number(e.target.value) } : x))); touch(); }} /></div>
+                  <div className="relative w-28"><Input type="number" className="h-11 rounded-xl pr-8" value={t.rate} onChange={(e) => { setTiers((ts) => ts.map((x) => (x.id === t.id ? { ...x, rate: Number(e.target.value) } : x))); touch(); }} /><Percent className="absolute right-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-muted-foreground" /></div>
                   <Button variant="ghost" size="icon-sm" disabled={tiers.length <= 1} onClick={() => { setTiers((ts) => ts.filter((x) => x.id !== t.id)); touch(); }} aria-label="Remove tier"><Trash2 className="h-4 w-4" /></Button>
                 </div>
               ))}
-              <Button variant="outline" size="sm" onClick={() => { setTiers((ts) => [...ts, { id: `t${Date.now()}`, minVolume: (ts.at(-1)?.minVolume ?? 0) + 3000, rate: 6 }]); touch(); }}><Plus className="h-4 w-4" />Add tier</Button>
+              <Button variant="outline" className="h-10 rounded-xl" onClick={() => { setTiers((ts) => [...ts, { id: `t${Date.now()}`, minVolume: (ts.at(-1)?.minVolume ?? 0) + 3000, rate: 6 }]); touch(); }}><Plus className="h-4 w-4" />Add tier</Button>
             </div>
           </Panel>
 
           <Panel title="Rate per category" description="Overrides the default for every service in the category">
             <div className="space-y-2">
               {CATEGORIES.map((c) => (
-                <div key={c.id} className="flex items-center justify-between gap-3 rounded-xl border border-border/70 px-3 py-2">
-                  <div><p className="text-sm font-medium">{c.name}</p><p className="text-[11px] text-muted-foreground">{c.subcategories.length} subcategories</p></div>
-                  <div className="relative w-24"><Input type="number" className="h-9 pr-7" min="0" max="50" value={catRates[c.id]} onChange={(e) => { setCatRates((r) => ({ ...r, [c.id]: e.target.value })); touch(); }} /><Percent className="absolute right-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-muted-foreground" /></div>
+                <div key={c.id} className="flex items-center justify-between gap-3 rounded-2xl border border-border/70 bg-background px-4 py-3">
+                  <div><p className="text-sm font-semibold">{c.name}</p><p className="text-xs text-muted-foreground">{c.subcategories.length} subcategories</p></div>
+                  <div className="relative w-28"><Input type="number" className="h-11 rounded-xl pr-8" min="0" max="50" value={catRates[c.id]} onChange={(e) => { setCatRates((r) => ({ ...r, [c.id]: e.target.value })); touch(); }} /><Percent className="absolute right-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-muted-foreground" /></div>
                 </div>
               ))}
             </div>
@@ -99,20 +100,21 @@ export default function CommissionsView() {
 
           <Panel title="Provider overrides" description="Special rates negotiated with individual providers">
             <div className="space-y-2">
-              {overrides.length === 0 && <p className="text-xs text-muted-foreground">No overrides yet.</p>}
+              {overrides.length === 0 && <p className="text-sm text-muted-foreground">No overrides yet.</p>}
               {overrides.map((o) => (
-                <div key={o.providerId} className="flex items-center justify-between gap-3 rounded-xl border border-border/70 px-3 py-2">
+                <div key={o.providerId} className="flex items-center justify-between gap-3 rounded-2xl border border-border/70 bg-background px-4 py-3">
                   <PersonCell name={getProvider(o.providerId)?.name ?? o.providerId} sub={o.reason} avatar={getProvider(o.providerId)?.avatar} />
-                  <div className="flex items-center gap-2"><span className="text-sm font-bold text-primary">{o.rate}%</span><Button variant="ghost" size="icon-sm" onClick={() => { setOverrides((x) => x.filter((p) => p.providerId !== o.providerId)); touch(); }} aria-label="Remove override"><Trash2 className="h-4 w-4" /></Button></div>
+                  <div className="flex items-center gap-2"><span className="text-base font-extrabold text-primary">{o.rate}%</span><Button variant="ghost" size="icon-sm" onClick={() => { setOverrides((x) => x.filter((p) => p.providerId !== o.providerId)); touch(); }} aria-label="Remove override"><Trash2 className="h-4 w-4" /></Button></div>
                 </div>
               ))}
-              <div className="grid gap-2 rounded-xl border border-dashed border-border p-3 sm:grid-cols-[1fr_80px]">
-                <select value={newOv.providerId} onChange={(e) => setNewOv((n) => ({ ...n, providerId: e.target.value }))} className="h-9 rounded-md border border-input bg-card px-2 text-xs">
-                  <option value="">Select provider…</option>{PROVIDERS.filter((p) => !overrides.some((o) => o.providerId === p.id)).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-                </select>
-                <Input type="number" placeholder="%" className="h-9" value={newOv.rate} onChange={(e) => setNewOv((n) => ({ ...n, rate: e.target.value }))} />
-                <Input placeholder="Reason (optional)" className="h-9 sm:col-span-2" value={newOv.reason} onChange={(e) => setNewOv((n) => ({ ...n, reason: e.target.value }))} />
-                <Button size="sm" variant="outline" className="sm:col-span-2" onClick={addOverride}><Plus className="h-4 w-4" />Add override</Button>
+              <div className="grid gap-3 rounded-2xl border border-dashed border-border p-4 sm:grid-cols-[1fr_100px]">
+                <Select value={newOv.providerId || undefined} onValueChange={(v) => setNewOv((n) => ({ ...n, providerId: v }))}>
+                  <SelectTrigger aria-label="Provider" className="h-12 rounded-xl text-sm"><SelectValue placeholder="Select provider…" /></SelectTrigger>
+                  <SelectContent>{PROVIDERS.filter((p) => !overrides.some((o) => o.providerId === p.id)).map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent>
+                </Select>
+                <Input type="number" placeholder="%" className="h-12 rounded-xl" value={newOv.rate} onChange={(e) => setNewOv((n) => ({ ...n, rate: e.target.value }))} />
+                <Input placeholder="Reason (optional)" className="h-12 rounded-xl sm:col-span-2" value={newOv.reason} onChange={(e) => setNewOv((n) => ({ ...n, reason: e.target.value }))} />
+                <Button variant="outline" className="h-11 rounded-xl sm:col-span-2" onClick={addOverride}><Plus className="h-4 w-4" />Add override</Button>
               </div>
             </div>
           </Panel>
@@ -129,8 +131,8 @@ export default function CommissionsView() {
             <Panel title="By category"><Donut data={byCategory.map((c) => ({ ...c, value: Math.round(c.value) }))} /></Panel>
           </div>
           <Panel title="Top providers by commission" bodyClassName="p-0">
-            <div className="overflow-x-auto"><table className="w-full min-w-[480px] text-left text-sm"><thead><tr className="border-b border-border/70 bg-muted/40 text-[11px] uppercase tracking-wide text-muted-foreground"><th className="px-5 py-3">Provider</th><th className="px-5 py-3 text-right">Orders</th><th className="px-5 py-3 text-right">Commission</th></tr></thead>
-              <tbody>{byProvider.map((p) => (<tr key={p.id} className="border-b border-border/50 last:border-0"><td className="px-5 py-3"><PersonCell name={getProvider(p.id)?.name ?? p.id} avatar={getProvider(p.id)?.avatar} /></td><td className="px-5 py-3 text-right">{p.orders}</td><td className="px-5 py-3 text-right font-semibold">{money(p.commission)}</td></tr>))}</tbody></table></div>
+            <div className="overflow-x-auto"><table className="w-full min-w-[480px] text-left text-sm"><thead><tr className="border-b border-border/60 bg-muted/40 text-xs uppercase tracking-wide text-muted-foreground"><th className="px-6 py-4">Provider</th><th className="px-6 py-4 text-right">Orders</th><th className="px-6 py-4 text-right">Commission</th></tr></thead>
+              <tbody>{byProvider.map((p) => (<tr key={p.id} className="border-b border-border/50 last:border-0"><td className="px-6 py-4"><PersonCell name={getProvider(p.id)?.name ?? p.id} avatar={getProvider(p.id)?.avatar} /></td><td className="px-6 py-4 text-right">{p.orders}</td><td className="px-6 py-4 text-right font-semibold">{money(p.commission)}</td></tr>))}</tbody></table></div>
           </Panel>
         </>
       )}

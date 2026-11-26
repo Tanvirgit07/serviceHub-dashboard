@@ -12,7 +12,7 @@ import { FLAG_WORDS, REVIEWS, type ReviewItem } from "@/data/reviewsData";
 import { getCustomer, getProvider, getService } from "@/data/adminData";
 
 function Stars({ n }: { n: number }) {
-  return <span className="inline-flex">{[1, 2, 3, 4, 5].map((i) => <Star key={i} className={`h-3.5 w-3.5 ${i <= n ? "fill-amber-400 text-amber-400" : "text-muted-foreground/30"}`} />)}</span>;
+  return <span className="inline-flex">{[1, 2, 3, 4, 5].map((i) => <Star key={i} className={`h-4 w-4 ${i <= n ? "fill-amber-400 text-amber-400" : "text-muted-foreground/30"}`} />)}</span>;
 }
 
 function Highlight({ text }: { text: string }) {
@@ -37,16 +37,16 @@ export default function ReviewsView() {
   const columns: Column<ReviewItem>[] = [
     { key: "rating", header: "Rating", sortable: true, value: (r) => r.rating, render: (r) => <Stars n={r.rating} /> },
     { key: "text", header: "Review", render: (r) => (
-      <div className="max-w-[360px]"><p className="line-clamp-2 text-xs"><Highlight text={r.text} /></p>{r.flagReason && <p className="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700"><Flag className="h-3 w-3" />{r.flagReason} · {r.reportCount} report{r.reportCount === 1 ? "" : "s"}</p>}</div>) },
+      <div className="max-w-[360px]"><p className="line-clamp-2 text-sm"><Highlight text={r.text} /></p>{r.flagReason && <p className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-amber-700"><Flag className="h-3.5 w-3.5" />{r.flagReason} · {r.reportCount} report{r.reportCount === 1 ? "" : "s"}</p>}</div>) },
     { key: "customer", header: "Customer", render: (r) => <PersonCell name={getCustomer(r.customerId)?.name ?? "—"} avatar={getCustomer(r.customerId)?.avatar} /> },
-    { key: "service", header: "Service / provider", render: (r) => <div><p className="line-clamp-1 text-xs font-medium">{getService(r.serviceId)?.title}</p><p className="text-[11px] text-muted-foreground">{getProvider(r.providerId)?.name}</p></div> },
-    { key: "date", header: "Date", sortable: true, value: (r) => r.date, render: (r) => <span className="text-xs text-muted-foreground">{shortDate(r.date)}</span> },
+    { key: "service", header: "Service / provider", render: (r) => <div><p className="line-clamp-1 text-sm font-medium">{getService(r.serviceId)?.title}</p><p className="text-xs text-muted-foreground">{getProvider(r.providerId)?.name}</p></div> },
+    { key: "date", header: "Date", sortable: true, value: (r) => r.date, render: (r) => <span className="text-sm text-muted-foreground">{shortDate(r.date)}</span> },
     { key: "status", header: "Status", render: (r) => <StatusBadge status={r.status === "FLAGGED" ? "FLAGGED" : r.status} /> },
     { key: "actions", header: "", align: "right", render: (r) => (
       <div className="flex justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
-        {r.status !== "PUBLISHED" && <Button size="sm" variant="outline" onClick={() => { setStatus([r.id], "PUBLISHED"); toast.success("Review approved & published"); }}>Approve</Button>}
-        {r.status !== "HIDDEN" && <Button size="icon-sm" variant="ghost" aria-label="Hide review" onClick={() => setConfirm({ ids: [r.id], mode: "hide" })}><EyeOff className="h-4 w-4" /></Button>}
-        <Button size="icon-sm" variant="ghost" className="text-destructive" aria-label="Delete review" onClick={() => setConfirm({ ids: [r.id], mode: "delete" })}><Trash2 className="h-4 w-4" /></Button>
+        {r.status !== "PUBLISHED" && <Button size="sm" variant="outline" className="rounded-xl" onClick={() => { setStatus([r.id], "PUBLISHED"); toast.success("Review approved & published"); }}>Approve</Button>}
+        {r.status !== "HIDDEN" && <Button size="icon" className="h-9 w-9 rounded-xl" variant="ghost" aria-label="Hide review" onClick={() => setConfirm({ ids: [r.id], mode: "hide" })}><EyeOff className="h-4 w-4" /></Button>}
+        <Button size="icon" variant="ghost" className="h-9 w-9 rounded-xl text-destructive" aria-label="Delete review" onClick={() => setConfirm({ ids: [r.id], mode: "delete" })}><Trash2 className="h-4 w-4" /></Button>
       </div>) },
   ];
 
@@ -65,13 +65,13 @@ export default function ReviewsView() {
           <DataTable key={tab} rows={visible} columns={columns} pageSize={8} selectable onSelectionChange={setSelected} searchPlaceholder="Search review text, customer, service…"
             searchText={(r) => `${r.text} ${getCustomer(r.customerId)?.name} ${getService(r.serviceId)?.title}`}
             filters={[{ key: "rating", label: "Rating", get: (r) => String(r.rating), options: [5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: `${n} star${n > 1 ? "s" : ""}` })) }]}
-            toolbar={selected.length > 0 ? <Button size="sm" variant="outline" onClick={() => setConfirm({ ids: selected, mode: "hide" })}><EyeOff className="h-4 w-4" />Hide {selected.length} selected</Button> : undefined} />
+            toolbar={selected.length > 0 ? <Button variant="outline" className="h-10 rounded-xl" onClick={() => setConfirm({ ids: selected, mode: "hide" })}><EyeOff className="h-4 w-4" />Hide {selected.length} selected</Button> : undefined} />
         </div>
         <div className="space-y-6">
           <Panel title="Rating distribution">
-            <div className="space-y-2.5">{dist.map((d) => (<div key={d.n} className="flex items-center gap-2 text-xs"><span className="w-6 font-semibold">{d.n}★</span><div className="h-2 flex-1 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-amber-400" style={{ width: `${(d.c / maxC) * 100}%` }} /></div><span className="w-6 text-right text-muted-foreground">{d.c}</span></div>))}</div>
+            <div className="space-y-2.5">{dist.map((d) => (<div key={d.n} className="flex items-center gap-3 text-sm"><span className="w-8 font-semibold">{d.n}★</span><div className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-amber-400" style={{ width: `${(d.c / maxC) * 100}%` }} /></div><span className="w-8 text-right text-muted-foreground">{d.c}</span></div>))}</div>
           </Panel>
-          <Panel title="Auto-flag keywords" description="Reviews containing these are flagged"><div className="flex flex-wrap gap-1.5">{FLAG_WORDS.map((w) => <span key={w} className="rounded-md bg-rose-500/10 px-2 py-1 text-[11px] font-medium text-rose-700">{w}</span>)}</div></Panel>
+          <Panel title="Auto-flag keywords" description="Reviews containing these are flagged"><div className="flex flex-wrap gap-1.5">{FLAG_WORDS.map((w) => <span key={w} className="rounded-full bg-rose-500/10 px-3 py-1 text-xs font-medium text-rose-700">{w}</span>)}</div></Panel>
         </div>
       </div>
 

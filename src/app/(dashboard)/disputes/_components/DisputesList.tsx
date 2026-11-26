@@ -18,15 +18,15 @@ export default function DisputesList() {
   const resolved = DISPUTES.filter((d) => d.status === "RESOLVED" || d.status === "CLOSED").length;
 
   const columns: Column<Dispute>[] = [
-    { key: "id", header: "Dispute", sortable: true, value: (d) => d.id, render: (d) => <div><p className="font-semibold">{d.id}</p><Link href={`/orders/${d.orderId}`} onClick={(e) => e.stopPropagation()} className="text-[11px] text-primary hover:underline">{orderOf(d)?.number}</Link></div> },
+    { key: "id", header: "Dispute", sortable: true, value: (d) => d.id, render: (d) => <div><p className="font-semibold">{d.id}</p><Link href={`/orders/${d.orderId}`} onClick={(e) => e.stopPropagation()} className="text-xs text-primary hover:underline">{orderOf(d)?.number}</Link></div> },
     { key: "type", header: "Type", sortable: true, value: (d) => d.type, render: (d) => <Badge variant="outline">{d.type}</Badge> },
     { key: "customer", header: "Customer", render: (d) => <PersonCell name={getCustomer(orderOf(d)?.customerId ?? "")?.name ?? "—"} avatar={getCustomer(orderOf(d)?.customerId ?? "")?.avatar} /> },
-    { key: "provider", header: "Provider", render: (d) => <span className="text-xs">{getProvider(orderOf(d)?.providerId ?? "")?.name}</span> },
+    { key: "provider", header: "Provider", render: (d) => <span className="text-sm">{getProvider(orderOf(d)?.providerId ?? "")?.name}</span> },
     { key: "amount", header: "Amount", align: "right", sortable: true, value: (d) => d.amount, render: (d) => <span className="font-semibold">{money(d.amount)}</span> },
     { key: "priority", header: "Priority", sortable: true, value: (d) => ["LOW", "MEDIUM", "HIGH", "URGENT"].indexOf(d.priority), render: (d) => <PriorityBadge priority={d.priority} /> },
-    { key: "sla", header: "SLA", render: (d) => { const s = slaState(d); return <span className={`text-xs font-semibold ${s.overdue ? "text-rose-600" : s.done ? "text-emerald-600" : "text-muted-foreground"}`}>{s.label}</span>; } },
+    { key: "sla", header: "SLA", render: (d) => { const s = slaState(d); return <span className={`text-sm font-semibold ${s.overdue ? "text-rose-600" : s.done ? "text-emerald-600" : "text-muted-foreground"}`}>{s.label}</span>; } },
     { key: "status", header: "Status", sortable: true, value: (d) => d.status, render: (d) => <StatusBadge status={d.status} /> },
-    { key: "opened", header: "Opened", sortable: true, value: (d) => d.openedAt, render: (d) => <span className="text-xs text-muted-foreground">{shortDate(d.openedAt)}</span> },
+    { key: "opened", header: "Opened", sortable: true, value: (d) => d.openedAt, render: (d) => <span className="text-sm text-muted-foreground">{shortDate(d.openedAt)}</span> },
   ];
 
   return (

@@ -19,13 +19,13 @@ export default function SupportInbox() {
   const today = TICKETS.filter((t) => t.status === "RESOLVED" && t.updatedAt === TODAY).length;
 
   const columns: Column<Ticket>[] = [
-    { key: "id", header: "Ticket", sortable: true, value: (t) => t.id, render: (t) => <div className="max-w-[280px]"><p className="font-semibold">{t.id}</p><p className="line-clamp-1 text-xs text-muted-foreground">{t.subject}</p></div> },
-    { key: "requester", header: "Requester", render: (t) => <div><p className="text-xs font-semibold">{t.requesterName}</p><p className="text-[11px] text-muted-foreground">{t.requesterType}</p></div> },
+    { key: "id", header: "Ticket", sortable: true, value: (t) => t.id, render: (t) => <div className="max-w-[280px]"><p className="font-semibold">{t.id}</p><p className="line-clamp-1 text-sm text-muted-foreground">{t.subject}</p></div> },
+    { key: "requester", header: "Requester", render: (t) => <div><p className="text-sm font-semibold">{t.requesterName}</p><p className="text-xs text-muted-foreground">{t.requesterType}</p></div> },
     { key: "category", header: "Category", sortable: true, value: (t) => t.category, render: (t) => <Badge variant="outline">{t.category}</Badge> },
     { key: "priority", header: "Priority", sortable: true, value: (t) => ["LOW", "MEDIUM", "HIGH", "URGENT"].indexOf(t.priority), render: (t) => <PriorityPill p={t.priority} /> },
-    { key: "assignee", header: "Assignee", render: (t) => (t.assignee ? <span className="text-xs">{t.assignee}</span> : <span className="text-xs font-semibold text-amber-600">Unassigned</span>) },
+    { key: "assignee", header: "Assignee", render: (t) => (t.assignee ? <span className="text-sm">{t.assignee}</span> : <span className="text-sm font-semibold text-amber-600">Unassigned</span>) },
     { key: "status", header: "Status", sortable: true, value: (t) => t.status, render: (t) => <StatusBadge status={t.status} /> },
-    { key: "updated", header: "Updated", sortable: true, value: (t) => t.updatedAt, render: (t) => <span className="text-xs text-muted-foreground">{shortDate(t.updatedAt)}</span> },
+    { key: "updated", header: "Updated", align: "right", sortable: true, value: (t) => t.updatedAt, render: (t) => <span className="whitespace-nowrap text-sm text-muted-foreground">{shortDate(t.updatedAt)}</span> },
   ];
 
   return (

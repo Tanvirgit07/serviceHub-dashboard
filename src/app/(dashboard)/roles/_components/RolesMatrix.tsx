@@ -9,7 +9,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import RichTextEditor from "@/components/admin/RichTextEditor";
+import { stripHtml } from "@/lib/richText";
+import { Pick } from "../../_components/kit-a";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ACTIONS, MODULES, type ActionName, type ModuleName, type Role } from "@/data/adminUsersData";
 import { useAdminUsers, useRoles } from "@/data/adminUsersStore";
@@ -47,41 +50,41 @@ export default function RolesMatrix() {
     if (!form.name.trim()) return toast.error("Role name is required");
     const src = roles.find((r) => r.id === form.copyFrom) ?? roles[0];
     const id = form.name.trim().toLowerCase().replace(/\s+/g, "_") + "_" + Date.now().toString().slice(-4);
-    setRoles([...roles, { id, name: form.name.trim(), description: form.description.trim() || "Custom role", system: false, permissions: JSON.parse(JSON.stringify(src.permissions)) }]);
+    setRoles([...roles, { id, name: form.name.trim(), description: stripHtml(form.description) ? form.description.trim() : "Custom role", system: false, permissions: JSON.parse(JSON.stringify(src.permissions)) }]);
     setCreating(false); setForm({ name: "", description: "", copyFrom: "support" }); select(id); toast.success("Role created");
   };
 
   return (
     <AdminPage>
       <PageHeader title="Staff & permissions" description="Define what each role can see and do across the console."
-        actions={<Button size="sm" onClick={() => setCreating(true)}><Plus className="h-4 w-4" />Create role</Button>} />
+        actions={<Button className="h-11 gap-2 rounded-xl px-5" onClick={() => setCreating(true)}><Plus className="h-4 w-4" />Create role</Button>} />
       <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
-        <div className="space-y-2">
+        <div className="space-y-3">
           {roles.map((r) => (
-            <button key={r.id} onClick={() => select(r.id)} className={cn("w-full rounded-2xl border p-4 text-left transition-colors", r.id === saved.id ? "border-primary bg-primary/5" : "border-border bg-card hover:bg-accent")}>
-              <div className="flex items-center justify-between gap-2"><p className="text-sm font-semibold">{r.name}</p>{r.system ? <Badge variant="muted"><Lock className="h-3 w-3" />System</Badge> : <Badge variant="info">Custom</Badge>}</div>
-              <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{r.description}</p>
-              <p className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground"><Users className="h-3.5 w-3.5" />{countFor(r.id)} {countFor(r.id) === 1 ? "user" : "users"}</p>
+            <button key={r.id} onClick={() => select(r.id)} className={cn("w-full rounded-3xl border p-5 text-left shadow-2xs transition-all hover:-translate-y-0.5", r.id === saved.id ? "border-primary bg-primary/5 shadow-sm" : "border-border/70 bg-card hover:border-primary/40")}>
+              <div className="flex items-center justify-between gap-2"><p className="text-base font-bold">{r.name}</p>{r.system ? <Badge variant="muted"><Lock className="h-3 w-3" />System</Badge> : <Badge variant="info">Custom</Badge>}</div>
+              <p className="mt-1.5 line-clamp-2 text-sm text-muted-foreground">{stripHtml(r.description)}</p>
+              <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><Users className="h-3.5 w-3.5" />{countFor(r.id)} {countFor(r.id) === 1 ? "user" : "users"}</p>
             </button>
           ))}
         </div>
 
         <Panel title={`${role.name} permissions`} description={locked ? "Super Admin always has full access and cannot be edited." : "Toggle what this role can do per module."} bodyClassName="p-0"
           action={<div className="flex gap-2">
-            {!role.system && <Button variant="outline" size="sm" onClick={() => setRemoving(true)}><Trash2 className="h-4 w-4" />Delete</Button>}
-            <Button size="sm" disabled={!dirty} onClick={() => { setRoles(roles.map((r) => (r.id === role.id ? role : r))); setDraft(null); toast.success(`${role.name} permissions saved`); }}><Save className="h-4 w-4" />Save changes</Button>
+            {!role.system && <Button variant="outline" className="h-10 gap-2 rounded-xl" onClick={() => setRemoving(true)}><Trash2 className="h-4 w-4" />Delete</Button>}
+            <Button className="h-10 gap-2 rounded-xl px-5" disabled={!dirty} onClick={() => { setRoles(roles.map((r) => (r.id === role.id ? role : r))); setDraft(null); toast.success(`${role.name} permissions saved`); }}><Save className="h-4 w-4" />Save changes</Button>
           </div>}>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
-              <thead><tr className="border-b border-border/70 bg-muted/40 text-[11px] uppercase tracking-wide text-muted-foreground">
-                <th className="px-5 py-3 text-left font-semibold">Module</th>
-                {ACTIONS.map((a) => (<th key={a} className="px-3 py-3 text-center font-semibold"><button disabled={locked} className="uppercase hover:text-foreground disabled:cursor-default" onClick={() => setColumn(a, !MODULES.every((m) => role.permissions[m][a]))}>{a}</button></th>))}
+              <thead><tr className="border-b border-border/60 bg-muted/40 text-xs uppercase tracking-wide text-muted-foreground">
+                <th className="px-6 py-4 text-left font-semibold">Module</th>
+                {ACTIONS.map((a) => (<th key={a} className="px-3 py-4 text-center font-semibold"><button disabled={locked} className="uppercase hover:text-foreground disabled:cursor-default" onClick={() => setColumn(a, !MODULES.every((m) => role.permissions[m][a]))}>{a}</button></th>))}
               </tr></thead>
               <tbody>
                 {MODULES.map((m) => (
-                  <tr key={m} className="border-b border-border/50 last:border-0 hover:bg-accent/40">
-                    <td className="px-5 py-3 font-medium">{m}</td>
-                    {ACTIONS.map((a) => (<td key={a} className="px-3 py-3 text-center"><input type="checkbox" className="h-4 w-4 accent-primary" checked={role.permissions[m][a]} disabled={locked} onChange={() => toggle(m, a)} aria-label={`${role.name} ${a} ${m}`} /></td>))}
+                  <tr key={m} className="border-b border-border/50 last:border-0 hover:bg-muted/30">
+                    <td className="px-6 py-4 text-sm font-semibold">{m}</td>
+                    {ACTIONS.map((a) => (<td key={a} className="px-3 py-4 text-center"><Checkbox className="size-5 rounded-md" checked={role.permissions[m][a]} disabled={locked} onCheckedChange={() => toggle(m, a)} aria-label={`${role.name} ${a} ${m}`} /></td>))}
                   </tr>
                 ))}
               </tbody>
@@ -91,14 +94,14 @@ export default function RolesMatrix() {
       </div>
 
       <Dialog open={creating} onOpenChange={setCreating}>
-        <DialogContent>
+        <DialogContent className="rounded-3xl sm:max-w-xl">
           <DialogHeader><DialogTitle>Create role</DialogTitle><DialogDescription>Start from an existing role and adjust permissions afterwards.</DialogDescription></DialogHeader>
-          <div className="space-y-3">
-            <div className="space-y-1.5"><Label>Role name</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Operations Lead" /></div>
-            <div className="space-y-1.5"><Label>Description</Label><Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
-            <div className="space-y-1.5"><Label>Copy permissions from</Label><select className="h-9 w-full rounded-md border border-input bg-card px-3 text-sm" value={form.copyFrom} onChange={(e) => setForm({ ...form, copyFrom: e.target.value })}>{roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></div>
+          <div className="space-y-5">
+            <div className="space-y-2"><Label className="text-sm font-semibold">Role name</Label><Input className="h-12 rounded-xl" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Operations Lead" /></div>
+            <div className="space-y-2"><Label className="text-sm font-semibold">Description</Label><RichTextEditor value={form.description} onChange={(v) => setForm({ ...form, description: v })} placeholder="What can this role do?" minHeight={120} /></div>
+            <div className="space-y-2"><Label className="text-sm font-semibold">Copy permissions from</Label><Pick label="Copy permissions from" value={form.copyFrom} onChange={(v) => setForm({ ...form, copyFrom: v })} options={roles.map((r) => ({ value: r.id, label: r.name }))} /></div>
           </div>
-          <DialogFooter><Button variant="outline" onClick={() => setCreating(false)}>Cancel</Button><Button onClick={create}>Create role</Button></DialogFooter>
+          <DialogFooter><Button variant="outline" className="h-11 rounded-xl" onClick={() => setCreating(false)}>Cancel</Button><Button className="h-11 rounded-xl px-6" onClick={create}>Create role</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 

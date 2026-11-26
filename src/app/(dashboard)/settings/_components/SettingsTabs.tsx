@@ -2,16 +2,17 @@
 
 import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { AlertTriangle, KeyRound, Percent, Save, Wrench } from "lucide-react";
-import { AdminPage, PageHeader, Panel } from "@/components/admin/ui";
-import { Tabs } from "@/components/ui/tabs";
+import { AlertTriangle, Bell, CalendarClock, Check, CreditCard, Globe, KeyRound, Lock, Receipt, Save, Settings2, ShieldCheck, UserRound, Wallet, Wrench } from "lucide-react";
+import { AdminPage } from "@/components/admin/ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
+import RichTextEditor from "@/components/admin/RichTextEditor";
+import { Pick } from "../../_components/kit-a";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useSession } from "next-auth/react";
+import { cn } from "@/lib/utils";
 
 const KEY = "sh_admin_settings_v1";
 const DEFAULTS = {
@@ -26,15 +27,35 @@ const DEFAULTS = {
 type Settings = typeof DEFAULTS;
 type Section = keyof Settings;
 
-const selectCls = "h-9 w-full rounded-md border border-input bg-card px-3 text-sm outline-none focus:ring-2 focus:ring-ring/40";
+
+function SPanel({ icon: Icon, title, description, children }: { icon: React.ElementType; title: string; description: string; children: React.ReactNode }) {
+  return (
+    <section className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs">
+      <div className="flex items-start gap-4 border-b border-border/60 bg-muted/30 px-6 py-5 sm:px-8">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Icon className="h-6 w-6" /></span>
+        <div><h2 className="text-xl font-bold tracking-tight">{title}</h2><p className="mt-0.5 text-sm text-muted-foreground">{description}</p></div>
+      </div>
+      <div className="p-6 sm:p-8">{children}</div>
+    </section>
+  );
+}
+function Affix({ prefix, suffix, children }: { prefix?: string; suffix?: string; children: React.ReactNode }) {
+  return (
+    <div className="relative">
+      {prefix && <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted-foreground">{prefix}</span>}
+      {children}
+      {suffix && <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs font-medium text-muted-foreground">{suffix}</span>}
+    </div>
+  );
+}
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
-  return <div className="space-y-1.5"><Label>{label}</Label>{children}{hint && <p className="text-[11px] text-muted-foreground">{hint}</p>}</div>;
+  return <div className="space-y-2"><Label className="text-sm font-semibold">{label}</Label>{children}{hint && <p className="text-xs text-muted-foreground">{hint}</p>}</div>;
 }
 function ToggleRow({ title, desc, checked, onChange }: { title: string; desc?: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <div className="flex items-center justify-between gap-4 rounded-xl border border-border p-3.5">
-      <div><p className="text-sm font-medium">{title}</p>{desc && <p className="text-xs text-muted-foreground">{desc}</p>}</div>
+    <div className={cn("flex items-center justify-between gap-4 rounded-2xl border p-4 transition-colors sm:p-5", checked ? "border-primary/30 bg-primary/5" : "border-border/70 bg-background")}>
+      <div><p className="text-sm font-semibold">{title}</p>{desc && <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{desc}</p>}</div>
       <Switch checked={checked} onCheckedChange={onChange} aria-label={title} />
     </div>
   );
@@ -44,17 +65,20 @@ export default function SettingsTabs() {
   const { data: session } = useSession();
   const [tab, setTab] = useState("general");
   const [s, setS] = useState<Settings>(DEFAULTS);
+  const [saved, setSaved] = useState<Settings>(DEFAULTS);
   const [pw, setPw] = useState({ current: "", next: "", confirm: "" });
   const [me, setMe] = useState({ name: "", email: "" });
 
-  useEffect(() => { try { const raw = localStorage.getItem(KEY); if (raw) setS({ ...DEFAULTS, ...JSON.parse(raw) }); } catch { /* ignore */ } }, []);
+  useEffect(() => { try { const raw = localStorage.getItem(KEY); if (raw) { const v = { ...DEFAULTS, ...JSON.parse(raw) }; setS(v); setSaved(v); } } catch { /* ignore */ } }, []);
   useEffect(() => { setMe((m) => ({ name: m.name || session?.user?.name || "", email: m.email || session?.user?.email || "" })); }, [session]);
 
   const upd = <K extends Section>(sec: K, patch: Partial<Settings[K]>) => setS((p) => ({ ...p, [sec]: { ...p[sec], ...patch } }));
-  const save = (label: string) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* ignore */ } toast.success(`${label} saved`); };
+  const save = (label: string) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* ignore */ } setSaved(s); toast.success(`${label} saved`); };
+  const dirty = JSON.stringify(s) !== JSON.stringify(saved);
+  const discard = () => { setS(saved); toast.message("Changes discarded"); };
   const num = (v: string) => (v === "" ? 0 : Number(v));
 
-  const SaveBar = ({ label }: { label: string }) => <div className="mt-6 flex justify-end border-t border-border/70 pt-4"><Button onClick={() => save(label)}><Save className="h-4 w-4" />Save {label.toLowerCase()}</Button></div>;
+  const SaveBar = ({ label }: { label: string }) => <div className="mt-8 flex justify-end"><Button className="h-12 gap-2 rounded-xl px-7 text-sm font-semibold" onClick={() => save(label)}><Save className="h-4 w-4" />Save {label.toLowerCase()}</Button></div>;
 
   const changePassword = () => {
     if (pw.next.length < s.security.minPasswordLength) return toast.error(`New password must be at least ${s.security.minPasswordLength} characters`);
@@ -65,108 +89,169 @@ export default function SettingsTabs() {
   };
 
   const tabs = [
-    { value: "general", label: "General" }, { value: "commission", label: "Commission & fees" }, { value: "booking", label: "Booking rules" },
-    { value: "payments", label: "Payments" }, { value: "notifications", label: "Notifications" }, { value: "security", label: "Security" },
-    { value: "maintenance", label: "Maintenance" }, { value: "account", label: "My account" },
+    { value: "general", label: "General", hint: "Brand & regional defaults", icon: Settings2 },
+    { value: "commission", label: "Commission & fees", hint: "Rates, payouts & tax", icon: Receipt },
+    { value: "booking", label: "Booking rules", hint: "Cancellation & scheduling", icon: CalendarClock },
+    { value: "payments", label: "Payments", hint: "Methods at checkout", icon: CreditCard },
+    { value: "notifications", label: "Notifications", hint: "Automatic emails & SMS", icon: Bell },
+    { value: "security", label: "Security", hint: "Admin security policy", icon: Lock },
+    { value: "maintenance", label: "Maintenance", hint: "Pause the public site", icon: Wrench },
+    { value: "account", label: "My account", hint: "Profile & password", icon: UserRound },
   ];
 
   return (
-    <AdminPage>
-      <PageHeader title="Platform settings" description="Configure how ServiceHub behaves for customers, providers and staff." />
-      <Tabs items={tabs} value={tab} onChange={setTab} />
+    <AdminPage className={dirty ? "pb-28" : undefined}>
+      {/* Hero: platform status + quick facts */}
+      <section className="relative overflow-hidden rounded-3xl border border-border/70 bg-card p-6 shadow-2xs sm:p-8">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-primary/10 blur-3xl" />
+        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="max-w-2xl">
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Platform settings</h1>
+              <span className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold", saved.maintenance.enabled ? "bg-amber-500/10 text-amber-600" : "bg-emerald-500/10 text-emerald-600")}>
+                <span className={cn("h-1.5 w-1.5 rounded-full", saved.maintenance.enabled ? "bg-amber-500" : "bg-emerald-500")} />{saved.maintenance.enabled ? "Maintenance mode" : "Platform live"}
+              </span>
+            </div>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">Configure how ServiceHub behaves for customers, providers and staff. Changes apply as soon as you save.</p>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:w-[600px]">
+            {[
+              { icon: Wallet, label: "Commission", value: `${saved.commission.defaultRate}%`, tab: "commission" },
+              { icon: CreditCard, label: "Payment methods", value: `${Object.values(saved.payments).filter(Boolean).length} on`, tab: "payments" },
+              { icon: ShieldCheck, label: "2FA for admins", value: saved.security.require2fa ? "Required" : "Optional", tab: "security" },
+              { icon: Globe, label: "Currency", value: saved.general.currency, tab: "general" },
+            ].map((t) => (
+              <button key={t.label} type="button" onClick={() => setTab(t.tab)} className="group rounded-2xl border border-border/70 bg-background p-4 text-left transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground"><t.icon className="h-[18px] w-[18px]" /></span>
+                <p className="mt-3 text-lg font-extrabold leading-none">{t.value}</p><p className="mt-1 text-xs text-muted-foreground">{t.label}</p>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <div className="grid items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+        <nav aria-label="Settings sections" className="rounded-3xl border border-border/70 bg-card p-3 shadow-2xs lg:sticky lg:top-24">
+          <p className="px-3 pb-2 pt-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">Settings</p>
+          <div className="flex gap-2 overflow-x-auto lg:flex-col lg:overflow-visible">
+            {tabs.map((t) => {
+              const Icon = t.icon; const active = tab === t.value;
+              return (
+                <button key={t.value} type="button" onClick={() => setTab(t.value)}
+                  className={cn("flex shrink-0 items-center gap-3 rounded-2xl px-3.5 py-3 text-left transition-all lg:w-full", active ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
+                  <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl", active ? "bg-primary-foreground/15" : "bg-muted")}><Icon className="h-[18px] w-[18px]" /></span>
+                  <span className="min-w-0"><span className="block whitespace-nowrap text-sm font-semibold lg:whitespace-normal">{t.label}</span><span className={cn("hidden text-xs lg:block", active ? "text-primary-foreground/75" : "text-muted-foreground")}>{t.hint}</span></span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+
+        <div className="min-w-0 space-y-6">
 
       {tab === "general" && (
-        <Panel title="General" description="Brand and regional defaults"><div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Platform name"><Input value={s.general.name} onChange={(e) => upd("general", { name: e.target.value })} /></Field>
-          <Field label="Support email"><Input type="email" value={s.general.supportEmail} onChange={(e) => upd("general", { supportEmail: e.target.value })} /></Field>
-          <Field label="Currency"><select className={selectCls} value={s.general.currency} onChange={(e) => upd("general", { currency: e.target.value })}>{["USD", "BDT", "EUR", "GBP"].map((c) => <option key={c}>{c}</option>)}</select></Field>
-          <Field label="Timezone"><select className={selectCls} value={s.general.timezone} onChange={(e) => upd("general", { timezone: e.target.value })}>{["Asia/Dhaka", "UTC", "Asia/Kolkata", "Europe/London"].map((c) => <option key={c}>{c}</option>)}</select></Field>
-          <Field label="Default language"><select className={selectCls} value={s.general.language} onChange={(e) => upd("general", { language: e.target.value })}>{["English", "Bangla"].map((c) => <option key={c}>{c}</option>)}</select></Field>
-          <Field label="Logo" hint="PNG or SVG, up to 1 MB"><div className="flex items-center gap-3"><div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground"><Wrench className="h-5 w-5" /></div><Button variant="outline" size="sm" onClick={() => toast.info("Logo upload is a demo placeholder")}>Upload new</Button></div></Field>
-        </div><SaveBar label="General settings" /></Panel>
+        <SPanel icon={Settings2} title="General" description="Brand and regional defaults"><div className="grid gap-6 sm:grid-cols-2">
+          <Field label="Platform name"><Input className="h-12 rounded-xl text-sm" value={s.general.name} onChange={(e) => upd("general", { name: e.target.value })} /></Field>
+          <Field label="Support email"><Input className="h-12 rounded-xl text-sm" type="email" value={s.general.supportEmail} onChange={(e) => upd("general", { supportEmail: e.target.value })} /></Field>
+          <Field label="Currency"><Pick label="Currency" value={s.general.currency} onChange={(v) => upd("general", { currency: v })} options={["USD", "BDT", "EUR", "GBP"].map((c) => ({ value: c, label: c }))} /></Field>
+          <Field label="Timezone"><Pick label="Timezone" value={s.general.timezone} onChange={(v) => upd("general", { timezone: v })} options={["Asia/Dhaka", "UTC", "Asia/Kolkata", "Europe/London"].map((c) => ({ value: c, label: c }))} /></Field>
+          <Field label="Default language"><Pick label="Default language" value={s.general.language} onChange={(v) => upd("general", { language: v })} options={["English", "Bangla"].map((c) => ({ value: c, label: c }))} /></Field>
+          <Field label="Logo" hint="PNG or SVG, up to 1 MB"><div className="flex items-center gap-4 rounded-2xl border border-border/70 bg-muted/20 p-3"><div className="flex h-12 w-28 items-center justify-center rounded-xl bg-background ring-1 ring-border">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/logo.png" alt="Current logo" className="h-7 w-auto" /></div><Button variant="outline" className="h-10 rounded-xl" onClick={() => toast.info("Logo upload is a demo placeholder")}>Upload new</Button></div></Field>
+        </div><SaveBar label="General settings" /></SPanel>
       )}
 
       {tab === "commission" && (
-        <Panel title="Commission & fees" description="Defaults used when a category has no custom rate"><div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Default commission (%)" hint="Charged to providers on each completed order"><div className="relative"><Input type="number" min={0} max={50} value={s.commission.defaultRate} onChange={(e) => upd("commission", { defaultRate: num(e.target.value) })} /><Percent className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /></div></Field>
-          <Field label="Customer platform fee ($)" hint="Flat fee added at checkout"><Input type="number" min={0} value={s.commission.platformFee} onChange={(e) => upd("commission", { platformFee: num(e.target.value) })} /></Field>
-          <Field label="Minimum payout ($)"><Input type="number" min={0} value={s.commission.minPayout} onChange={(e) => upd("commission", { minPayout: num(e.target.value) })} /></Field>
-          <Field label="Payout schedule"><select className={selectCls} value={s.commission.payoutSchedule} onChange={(e) => upd("commission", { payoutSchedule: e.target.value })}><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="biweekly">Every 2 weeks</option><option value="monthly">Monthly</option></select></Field>
-          <Field label="Tax / VAT (%)"><Input type="number" min={0} value={s.commission.taxRate} onChange={(e) => upd("commission", { taxRate: num(e.target.value) })} /></Field>
-        </div><SaveBar label="Commission settings" /></Panel>
+        <SPanel icon={Receipt} title="Commission & fees" description="Defaults used when a category has no custom rate"><div className="grid gap-6 sm:grid-cols-2">
+          <Field label="Default commission" hint="Charged to providers on each completed order"><Affix prefix="" suffix="%"><Input className="h-12 rounded-xl text-sm pr-10" type="number" min={0} max={50} value={s.commission.defaultRate} onChange={(e) => upd("commission", { defaultRate: num(e.target.value) })} /></Affix></Field>
+          <Field label="Customer platform fee" hint="Flat fee added at checkout"><Affix prefix="$" suffix=""><Input className="h-12 rounded-xl text-sm pl-9" type="number" min={0} value={s.commission.platformFee} onChange={(e) => upd("commission", { platformFee: num(e.target.value) })} /></Affix></Field>
+          <Field label="Minimum payout"><Affix prefix="$" suffix=""><Input className="h-12 rounded-xl text-sm pl-9" type="number" min={0} value={s.commission.minPayout} onChange={(e) => upd("commission", { minPayout: num(e.target.value) })} /></Affix></Field>
+          <Field label="Payout schedule"><Pick label="Payout schedule" value={s.commission.payoutSchedule} onChange={(v) => upd("commission", { payoutSchedule: v })} options={[{ value: "daily", label: "Daily" }, { value: "weekly", label: "Weekly" }, { value: "biweekly", label: "Every 2 weeks" }, { value: "monthly", label: "Monthly" }]} /></Field>
+          <Field label="Tax / VAT"><Affix prefix="" suffix="%"><Input className="h-12 rounded-xl text-sm pr-10" type="number" min={0} value={s.commission.taxRate} onChange={(e) => upd("commission", { taxRate: num(e.target.value) })} /></Affix></Field>
+        </div><SaveBar label="Commission settings" /></SPanel>
       )}
 
       {tab === "booking" && (
-        <Panel title="Booking rules" description="Cancellation and scheduling behaviour"><div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Free cancellation window (hours)"><Input type="number" min={0} value={s.booking.cancellationHours} onChange={(e) => upd("booking", { cancellationHours: num(e.target.value) })} /></Field>
-          <Field label="Auto-complete orders after (days)" hint="Mark service as completed if the customer does not respond"><Input type="number" min={1} value={s.booking.autoCompleteDays} onChange={(e) => upd("booking", { autoCompleteDays: num(e.target.value) })} /></Field>
-          <Field label="Max advance booking (days)"><Input type="number" min={1} value={s.booking.maxAdvanceDays} onChange={(e) => upd("booking", { maxAdvanceDays: num(e.target.value) })} /></Field>
+        <SPanel icon={CalendarClock} title="Booking rules" description="Cancellation and scheduling behaviour"><div className="grid gap-6 sm:grid-cols-2">
+          <Field label="Free cancellation window"><Affix prefix="" suffix="hours"><Input className="h-12 rounded-xl text-sm pr-16" type="number" min={0} value={s.booking.cancellationHours} onChange={(e) => upd("booking", { cancellationHours: num(e.target.value) })} /></Affix></Field>
+          <Field label="Auto-complete orders after" hint="Mark service as completed if the customer does not respond"><Affix prefix="" suffix="days"><Input className="h-12 rounded-xl text-sm pr-14" type="number" min={1} value={s.booking.autoCompleteDays} onChange={(e) => upd("booking", { autoCompleteDays: num(e.target.value) })} /></Affix></Field>
+          <Field label="Max advance booking"><Affix prefix="" suffix="days"><Input className="h-12 rounded-xl text-sm pr-14" type="number" min={1} value={s.booking.maxAdvanceDays} onChange={(e) => upd("booking", { maxAdvanceDays: num(e.target.value) })} /></Affix></Field>
         </div>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <ToggleRow title="Provider must accept requests" desc="Orders stay pending until accepted" checked={s.booking.requireProviderAccept} onChange={(v) => upd("booking", { requireProviderAccept: v })} />
           <ToggleRow title="Allow rescheduling" desc="Customers may request a new date or time" checked={s.booking.allowReschedule} onChange={(v) => upd("booking", { allowReschedule: v })} />
-        </div><SaveBar label="Booking rules" /></Panel>
+        </div><SaveBar label="Booking rules" /></SPanel>
       )}
 
       {tab === "payments" && (
-        <Panel title="Payment methods" description="Methods offered at checkout"><div className="grid gap-3 sm:grid-cols-2">
+        <SPanel icon={CreditCard} title="Payment methods" description="Methods offered at checkout"><div className="grid gap-3 sm:grid-cols-2">
           <ToggleRow title="Credit / debit card" desc="Visa, Mastercard, Amex" checked={s.payments.card} onChange={(v) => upd("payments", { card: v })} />
           <ToggleRow title="bKash" desc="Mobile wallet" checked={s.payments.bkash} onChange={(v) => upd("payments", { bkash: v })} />
           <ToggleRow title="Nagad" desc="Mobile wallet" checked={s.payments.nagad} onChange={(v) => upd("payments", { nagad: v })} />
           <ToggleRow title="Cash on service" desc="Customer pays the provider directly" checked={s.payments.cash} onChange={(v) => upd("payments", { cash: v })} />
         </div>
         {!Object.values(s.payments).some(Boolean) && <p className="mt-3 flex items-center gap-2 text-xs font-medium text-rose-600"><AlertTriangle className="h-4 w-4" />At least one payment method must stay enabled.</p>}
-        <SaveBar label="Payment settings" /></Panel>
+        <SaveBar label="Payment settings" /></SPanel>
       )}
 
       {tab === "notifications" && (
-        <Panel title="Notification templates" description="Automatic emails and SMS sent by the platform"><div className="grid gap-3 sm:grid-cols-2">
+        <SPanel icon={Bell} title="Notification templates" description="Automatic emails and SMS sent by the platform"><div className="grid gap-3 sm:grid-cols-2">
           <ToggleRow title="Order updates — email" checked={s.notifications.orderEmail} onChange={(v) => upd("notifications", { orderEmail: v })} />
           <ToggleRow title="Order updates — SMS" checked={s.notifications.orderSms} onChange={(v) => upd("notifications", { orderSms: v })} />
           <ToggleRow title="Payout alerts — email" checked={s.notifications.payoutEmail} onChange={(v) => upd("notifications", { payoutEmail: v })} />
           <ToggleRow title="Dispute alerts — email" checked={s.notifications.disputeEmail} onChange={(v) => upd("notifications", { disputeEmail: v })} />
           <ToggleRow title="Marketing emails" desc="Promotions and product news" checked={s.notifications.marketing} onChange={(v) => upd("notifications", { marketing: v })} />
           <ToggleRow title="Weekly platform report to admins" checked={s.notifications.weeklyReport} onChange={(v) => upd("notifications", { weeklyReport: v })} />
-        </div><SaveBar label="Notification settings" /></Panel>
+        </div><SaveBar label="Notification settings" /></SPanel>
       )}
 
       {tab === "security" && (
-        <Panel title="Security policy" description="Applies to every administrator"><div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Session timeout (minutes)"><Input type="number" min={5} value={s.security.sessionMinutes} onChange={(e) => upd("security", { sessionMinutes: num(e.target.value) })} /></Field>
-          <Field label="Minimum password length"><Input type="number" min={6} value={s.security.minPasswordLength} onChange={(e) => upd("security", { minPasswordLength: num(e.target.value) })} /></Field>
-          <Field label="Lock account after failed attempts"><Input type="number" min={3} value={s.security.lockoutAttempts} onChange={(e) => upd("security", { lockoutAttempts: num(e.target.value) })} /></Field>
+        <SPanel icon={Lock} title="Security policy" description="Applies to every administrator"><div className="grid gap-6 sm:grid-cols-2">
+          <Field label="Session timeout"><Affix prefix="" suffix="minutes"><Input className="h-12 rounded-xl text-sm pr-20" type="number" min={5} value={s.security.sessionMinutes} onChange={(e) => upd("security", { sessionMinutes: num(e.target.value) })} /></Affix></Field>
+          <Field label="Minimum password length"><Affix prefix="" suffix="characters"><Input className="h-12 rounded-xl text-sm pr-24" type="number" min={6} value={s.security.minPasswordLength} onChange={(e) => upd("security", { minPasswordLength: num(e.target.value) })} /></Affix></Field>
+          <Field label="Lock account after failed attempts"><Affix prefix="" suffix="attempts"><Input className="h-12 rounded-xl text-sm pr-20" type="number" min={3} value={s.security.lockoutAttempts} onChange={(e) => upd("security", { lockoutAttempts: num(e.target.value) })} /></Affix></Field>
         </div>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <ToggleRow title="Require 2FA for admins" desc="Enforced at next sign-in" checked={s.security.require2fa} onChange={(v) => upd("security", { require2fa: v })} />
           <ToggleRow title="Require a symbol in passwords" checked={s.security.requireSymbols} onChange={(v) => upd("security", { requireSymbols: v })} />
-        </div><SaveBar label="Security policy" /></Panel>
+        </div><SaveBar label="Security policy" /></SPanel>
       )}
 
       {tab === "maintenance" && (
-        <Panel title="Maintenance mode" description="Temporarily show a notice to customers and providers">
+        <SPanel icon={Wrench} title="Maintenance mode" description="Temporarily show a notice to customers and providers">
           <ToggleRow title="Enable maintenance mode" desc="The public website shows the message below" checked={s.maintenance.enabled} onChange={(v) => upd("maintenance", { enabled: v })} />
           {s.maintenance.enabled && <p className="mt-3 flex items-center gap-2 rounded-xl bg-amber-500/10 p-3 text-xs font-medium text-amber-700 dark:text-amber-400"><AlertTriangle className="h-4 w-4" />Maintenance mode is ON once you save. Customers will not be able to book.</p>}
-          <div className="mt-4"><Field label="Message shown to visitors"><Textarea value={s.maintenance.message} onChange={(e) => upd("maintenance", { message: e.target.value })} /></Field></div>
+          <div className="mt-4"><Field label="Message shown to visitors"><RichTextEditor value={s.maintenance.message} onChange={(v) => upd("maintenance", { message: v })} placeholder="Tell visitors what is happening and when you will be back…" minHeight={160} /></Field></div>
           <SaveBar label="Maintenance settings" />
-        </Panel>
+        </SPanel>
       )}
 
       {tab === "account" && (
         <div className="grid gap-6 lg:grid-cols-2">
-          <Panel title="My profile" description="Your administrator account">
+          <SPanel icon={UserRound} title="My profile" description="Your administrator account">
             <div className="mb-4 flex items-center gap-3"><Avatar className="h-14 w-14"><AvatarFallback className="bg-primary/10 text-base font-bold text-primary">{(me.name || "A").split(" ").map((p) => p[0]).join("").slice(0, 2).toUpperCase()}</AvatarFallback></Avatar>
               <div><p className="text-sm font-semibold">{me.name || "Admin"}</p><p className="text-xs uppercase tracking-wide text-primary">{session?.user?.role?.replace("_", " ")}</p></div></div>
-            <div className="space-y-4"><Field label="Full name"><Input value={me.name} onChange={(e) => setMe({ ...me, name: e.target.value })} /></Field><Field label="Email"><Input type="email" value={me.email} onChange={(e) => setMe({ ...me, email: e.target.value })} /></Field></div>
-            <div className="mt-6 flex justify-end border-t border-border/70 pt-4"><Button onClick={() => toast.success("Profile updated")}><Save className="h-4 w-4" />Save profile</Button></div>
-          </Panel>
-          <Panel title="Change password" description={`At least ${s.security.minPasswordLength} characters${s.security.requireSymbols ? " with a symbol" : ""}`}>
+            <div className="space-y-4"><Field label="Full name"><Input className="h-12 rounded-xl text-sm" value={me.name} onChange={(e) => setMe({ ...me, name: e.target.value })} /></Field><Field label="Email"><Input className="h-12 rounded-xl text-sm" type="email" value={me.email} onChange={(e) => setMe({ ...me, email: e.target.value })} /></Field></div>
+            <div className="mt-8 flex justify-end"><Button className="h-12 gap-2 rounded-xl px-7" onClick={() => toast.success("Profile updated")}><Save className="h-4 w-4" />Save profile</Button></div>
+          </SPanel>
+          <SPanel icon={KeyRound} title="Change password" description={`At least ${s.security.minPasswordLength} characters${s.security.requireSymbols ? " with a symbol" : ""}`}>
             <div className="space-y-4">
-              <Field label="Current password"><Input type="password" value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} /></Field>
-              <Field label="New password"><Input type="password" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} /></Field>
-              <Field label="Confirm new password"><Input type="password" value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} /></Field>
+              <Field label="Current password"><Input className="h-12 rounded-xl text-sm" type="password" value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} /></Field>
+              <Field label="New password"><Input className="h-12 rounded-xl text-sm" type="password" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} />
+                {pw.next && (() => { const rules = [pw.next.length >= s.security.minPasswordLength, /[A-Z]/.test(pw.next) && /[a-z]/.test(pw.next), /\d/.test(pw.next), /[^A-Za-z0-9]/.test(pw.next)]; const sc = rules.filter(Boolean).length; return (
+                  <div className="space-y-1.5 pt-1"><div className="flex gap-1.5">{[1, 2, 3, 4].map((i) => <span key={i} className={cn("h-1.5 flex-1 rounded-full", i <= sc ? (sc <= 1 ? "bg-rose-500" : sc <= 2 ? "bg-amber-500" : "bg-emerald-500") : "bg-muted")} />)}</div>
+                    <p className="text-xs text-muted-foreground">{["Too weak", "Weak", "Fair", "Good", "Strong"][sc]}</p></div>); })()}</Field>
+              <Field label="Confirm new password"><Input className="h-12 rounded-xl text-sm" type="password" value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} /></Field>
             </div>
-            <div className="mt-6 flex justify-end border-t border-border/70 pt-4"><Button onClick={changePassword}><KeyRound className="h-4 w-4" />Update password</Button></div>
-          </Panel>
+            <div className="mt-8 flex justify-end"><Button className="h-12 gap-2 rounded-xl px-7" onClick={changePassword}><KeyRound className="h-4 w-4" />Update password</Button></div>
+          </SPanel>
+        </div>
+      )}
+        </div>
+      </div>
+      {dirty && (
+        <div className="fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-2xl items-center justify-between gap-3 rounded-2xl border border-border bg-card/95 p-3 pl-5 shadow-2xl backdrop-blur lg:left-[calc(50%+144px)] lg:right-auto lg:w-[640px] lg:-translate-x-1/2">
+          <p className="flex items-center gap-2 text-sm font-medium"><span className="h-2 w-2 animate-pulse rounded-full bg-amber-500" />You have unsaved changes</p>
+          <div className="flex items-center gap-2"><Button variant="ghost" className="h-10 rounded-xl text-sm" onClick={discard}>Discard</Button><Button className="h-10 gap-2 rounded-xl px-5 text-sm font-semibold" onClick={() => save("Settings")}><Save className="h-4 w-4" />Save changes</Button></div>
         </div>
       )}
     </AdminPage>

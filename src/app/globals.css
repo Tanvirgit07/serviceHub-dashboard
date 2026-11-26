@@ -133,3 +133,24 @@
     letter-spacing: -0.015em;
   }
 }
+
+/* Rich text (Quill editor + rendered descriptions) */
+.rte .ql-toolbar.ql-snow { border: 1px solid var(--input); border-top-left-radius: 0.75rem; border-top-right-radius: 0.75rem; background: color-mix(in oklab, var(--muted) 60%, transparent); padding: 0.5rem 0.75rem; }
+.rte .ql-container.ql-snow { border: 1px solid var(--input); border-top: 0; border-bottom-left-radius: 0.75rem; border-bottom-right-radius: 0.75rem; background: var(--background); font-family: inherit; font-size: 0.9375rem; }
+.rte .ql-editor { min-height: var(--rte-min, 200px); line-height: 1.7; color: var(--foreground); padding: 1rem 1.1rem; }
+.rte .ql-editor.ql-blank::before { color: var(--muted-foreground); font-style: normal; }
+.rte .ql-snow .ql-stroke { stroke: var(--muted-foreground); }
+.rte .ql-snow .ql-fill { fill: var(--muted-foreground); }
+.rte .ql-snow .ql-picker { color: var(--muted-foreground); }
+.rte .ql-snow.ql-toolbar button:hover .ql-stroke, .rte .ql-snow.ql-toolbar button.ql-active .ql-stroke { stroke: var(--primary); }
+.rte .ql-snow.ql-toolbar button:hover .ql-fill, .rte .ql-snow.ql-toolbar button.ql-active .ql-fill { fill: var(--primary); }
+.rte:focus-within .ql-toolbar.ql-snow, .rte:focus-within .ql-container.ql-snow { border-color: var(--primary); }
+.rich-text > * + * { margin-top: 0.75rem; }
+.rich-text h1, .rich-text h2 { font-size: 1.25rem; font-weight: 700; }
+.rich-text h3 { font-size: 1.1rem; font-weight: 700; }
+.rich-text ul { list-style: disc; padding-left: 1.4rem; }
+.rich-text ol { list-style: decimal; padding-left: 1.4rem; }
+.rich-text li + li { margin-top: 0.25rem; }
+.rich-text blockquote { border-left: 3px solid var(--border); padding-left: 1rem; font-style: italic; color: var(--muted-foreground); }
+.rich-text a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+.rich-text strong, .rich-text b { font-weight: 700; }
