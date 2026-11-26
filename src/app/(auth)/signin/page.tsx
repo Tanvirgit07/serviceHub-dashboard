@@ -1,12 +1,7 @@
-import React from "react";
-import LoginForm from "./_components/SignInForm";
+import SignInForm from "./SignInForm";
 
-function page() {
-  return (
-    <div>
-      <LoginForm />
-    </div>
-  );
+export const metadata = { title: "Sign in - ServiceHub Admin" };
+
+export default function SignInPage() {
+  return <SignInForm />;
 }
-
-export default page;
