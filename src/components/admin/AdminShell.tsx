@@ -23,6 +23,8 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
     setOpen((o) => ({ ...o, ...next }));
   }, [pathname]);
 
+
+  
   return (
     <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-4">
       {NAV.map((g) => {
