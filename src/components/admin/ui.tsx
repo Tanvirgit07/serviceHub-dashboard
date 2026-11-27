@@ -111,9 +111,10 @@ const STATUS_TONE: Record<string, BadgeVariant> = {
   INACTIVE: "muted", CLOSED: "muted", DRAFT: "muted",
 };
 
-export function StatusBadge({ status, label }: { status: string; label?: string }) {
-  const key = status.toUpperCase().replace(/[\s-]+/g, "_");
-  const text = label ?? status.toLowerCase().replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase());
+export function StatusBadge({ status, label }: { status?: string | null; label?: string }) {
+  const raw = typeof status === "string" && status.trim() ? status : "UNKNOWN";
+  const key = raw.toUpperCase().replace(/[\s-]+/g, "_");
+  const text = label ?? raw.toLowerCase().replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase());
   return <Badge variant={STATUS_TONE[key] ?? "muted"}><span className="h-1.5 w-1.5 rounded-full bg-current" />{text}</Badge>;
 }
 

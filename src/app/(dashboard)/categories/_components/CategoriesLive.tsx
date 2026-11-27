@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { ArrowDown, ArrowUp, Ban, Check, Inbox, Layers, Loader2, Pencil, Percent, Plus, RefreshCw, Search, Tags, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Ban, Check, Eye, ImageIcon, Inbox, Layers, Loader2, Pencil, Percent, Plus, RefreshCw, Search, Tags, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,35 +20,221 @@ import {
   useReviewRequest, useSetCategoryStatus, useUpdateCategory,
 } from "@/features/categories/hooks";
 import { useSettings } from "@/features/settings/hooks";
-import { categoryImage } from "../../_market/covers";
 import { FilterPills } from "../../_market/parts";
 import ImagePicker from "./ImagePicker";
 
-interface Draft { id?: string; name: string; description: string; commissionRate: string; image: string | null }
-const EMPTY: Draft = { name: "", description: "", commissionRate: "", image: null };
+interface Draft { id?: string; name: string; description: string; commissionRate: string; image: string | null; subCategories: { name: string }[] }
+const EMPTY: Draft = { name: "", description: "", commissionRate: "", image: null, subCategories: [{ name: "" }, { name: "" }, { name: "" }] };
 type Filter = "all" | "on" | "off";
 
 function RequestsPanel({ rows }: { rows: ApiCategoryRequest[] }) {
   const review = useReviewRequest();
+  const [inspecting, setInspecting] = useState<ApiCategoryRequest | null>(null);
+  const [editedName, setEditedName] = useState("");
   const [rejecting, setRejecting] = useState<ApiCategoryRequest | null>(null);
   const [note, setNote] = useState("");
+
+  const openDetails = (r: ApiCategoryRequest) => {
+    setInspecting(r);
+    setEditedName(r.name);
+  };
+  const inspectingItems = inspecting
+    ? (inspecting.suggestedItems?.length
+        ? inspecting.suggestedItems
+        : (inspecting.suggestedSubCategories ?? []).map((name) => ({ name, description: "", icon: null, image: null })))
+    : [];
+
   return (
-    <Panel title="Category requests" description="Providers asked for these categories. Approving creates the category right away.">
+    <Panel title="Category & service type requests" description="Providers asked for these categories or service types. Review details before approving.">
       <ul className="divide-y divide-border/60">
-        {rows.map((r) => (
-          <li key={r.id} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0">
-              <p className="font-semibold">{r.name}</p>
-              <p className="text-xs text-muted-foreground">by {r.provider.name} · {new Date(r.createdAt).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" })}</p>
-              {r.reason && <RichText html={r.reason} className="mt-1 text-sm text-muted-foreground" />}
-            </div>
-            <div className="flex shrink-0 gap-2">
-              <Button variant="outline" className="h-10 rounded-xl" disabled={review.isPending} onClick={() => { setRejecting(r); setNote(""); }}>Reject</Button>
-              <Button className="h-10 gap-1.5 rounded-xl" disabled={review.isPending} onClick={() => review.mutate({ id: r.id, decision: "approve" })}><Check className="h-4 w-4" />Approve</Button>
-            </div>
-          </li>
-        ))}
+        {rows.map((r) => {
+          const items = r.suggestedItems?.length ? r.suggestedItems : (r.suggestedSubCategories ?? []).map((name) => ({ name, description: "", icon: null, image: null }));
+          return (
+            <li key={r.id} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex min-w-0 items-start gap-3">
+                {r.image && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={r.image} alt={r.name} className="h-14 w-20 shrink-0 rounded-xl border border-border object-cover" />
+                )}
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-semibold">{r.name}</p>
+                    <span className="rounded-full border border-border bg-muted/60 px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground">
+                      {r.targetCategory ? `Service Type under ${r.targetCategory.name}` : "New Category"}
+                    </span>
+                    {r.icon && (
+                      <span className="rounded-full border border-border bg-primary/5 px-2 py-0.5 text-[11px] font-medium text-primary">
+                        icon: {r.icon}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-muted-foreground">by {r.provider.name} · {new Date(r.createdAt).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" })}</p>
+                  {r.reason && <RichText html={r.reason} className="mt-1 line-clamp-2 text-sm text-muted-foreground" />}
+                  {items.length > 0 && (
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      <span className="text-xs font-medium text-muted-foreground">{items.length} service type{items.length === 1 ? "" : "s"}:</span>
+                      {items.map((sub) => (
+                        <span key={sub.name} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/40 px-2.5 py-0.5 text-xs font-medium">
+                          {sub.image && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={sub.image} alt={sub.name} className="h-4 w-4 rounded-full object-cover" />
+                          )}
+                          {sub.name}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+              <div className="flex shrink-0 flex-wrap gap-2">
+                <Button variant="outline" className="h-10 gap-1.5 rounded-xl" onClick={() => openDetails(r)}>
+                  <Eye className="h-4 w-4" />View Details
+                </Button>
+                <Button variant="outline" className="h-10 rounded-xl" disabled={review.isPending} onClick={() => { setRejecting(r); setNote(""); }}>Reject</Button>
+                <Button className="h-10 gap-1.5 rounded-xl" disabled={review.isPending} onClick={() => review.mutate({ id: r.id, decision: "approve" })}><Check className="h-4 w-4" />Approve</Button>
+              </div>
+            </li>
+          );
+        })}
       </ul>
+
+      <Dialog open={!!inspecting} onOpenChange={(o) => !o && setInspecting(null)}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto rounded-3xl p-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden sm:max-w-3xl">
+          {inspecting && (
+            <>
+              <div className="relative h-52 w-full overflow-hidden bg-muted">
+                {inspecting.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={inspecting.image} alt={inspecting.name} className="h-full w-full object-cover" />
+                ) : (
+                  <div className="flex h-full flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-primary/10 via-muted to-muted text-muted-foreground">
+                    <ImageIcon className="h-8 w-8 opacity-60" />
+                    <span className="text-xs font-medium">No cover image provided</span>
+                  </div>
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/10" />
+                <div className="absolute left-6 top-5 flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold text-neutral-900 backdrop-blur">
+                    {inspecting.targetCategory ? `Service Type · ${inspecting.targetCategory.name}` : "New Category Request"}
+                  </span>
+                  <span className="rounded-full bg-amber-400/95 px-3 py-1 text-[11px] font-bold text-amber-950">
+                    Pending Review
+                  </span>
+                </div>
+                <div className="absolute inset-x-6 bottom-5 text-white">
+                  <DialogHeader className="text-left">
+                    <DialogTitle className="text-2xl font-extrabold tracking-tight text-white">{inspecting.name}</DialogTitle>
+                    <DialogDescription className="text-xs text-white/80">
+                      Requested by <span className="font-semibold text-white">{inspecting.provider.name}</span> ({inspecting.provider.email}) ·{" "}
+                      {new Date(inspecting.createdAt).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" })}
+                    </DialogDescription>
+                  </DialogHeader>
+                </div>
+              </div>
+
+              <div className="space-y-5 p-6">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-1.5 rounded-2xl border border-border/70 bg-muted/20 p-4">
+                    <Label htmlFor="req-edit-name" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                      {inspecting.targetCategory ? "Service type name" : "Category name"}
+                    </Label>
+                    <Input
+                      id="req-edit-name"
+                      value={editedName}
+                      maxLength={60}
+                      onChange={(e) => setEditedName(e.target.value)}
+                      className="h-10 rounded-xl bg-background text-sm font-semibold"
+                    />
+                    <p className="text-[11px] text-muted-foreground">You can fix spelling before approving.</p>
+                  </div>
+
+                  <div className="space-y-1.5 rounded-2xl border border-border/70 bg-muted/20 p-4">
+                    <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Provider reason / description</Label>
+                    {inspecting.reason && !isRichTextEmpty(inspecting.reason)
+                      ? <RichText html={inspecting.reason} className="text-sm leading-relaxed text-foreground/90" />
+                      : <p className="text-sm text-muted-foreground">No description provided.</p>}
+                  </div>
+                </div>
+
+                {!inspecting.targetCategory && (
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                        Requested service types ({inspectingItems.length})
+                      </Label>
+                    </div>
+                    {inspectingItems.length === 0 ? (
+                      <p className="rounded-2xl border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
+                        No service types were included with this request.
+                      </p>
+                    ) : (
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        {inspectingItems.map((sub, i) => (
+                          <div key={`${sub.name}-${i}`} className="flex items-start gap-3 rounded-2xl border border-border/70 bg-card p-3.5 shadow-2xs">
+                            <div className="relative flex h-14 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-muted/40">
+                              {sub.image ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img src={sub.image} alt={sub.name} className="h-full w-full object-cover" />
+                              ) : (
+                                <ImageIcon className="h-5 w-5 text-muted-foreground opacity-60" />
+                              )}
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <p className="truncate text-sm font-bold text-foreground">{sub.name}</p>
+                                {sub.icon && (
+                                  <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                                    {sub.icon}
+                                  </span>
+                                )}
+                              </div>
+                              <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-muted-foreground">
+                                {sub.description || "No description provided."}
+                              </p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <DialogFooter className="gap-2 border-t border-border/60 pt-4 sm:gap-2">
+                  <Button variant="outline" className="h-11 rounded-xl" onClick={() => setInspecting(null)}>Close</Button>
+                  <Button
+                    variant="outline"
+                    className="h-11 rounded-xl text-rose-600 hover:bg-rose-500/10 hover:text-rose-600"
+                    disabled={review.isPending}
+                    onClick={() => {
+                      const target = inspecting;
+                      setInspecting(null);
+                      setRejecting(target);
+                      setNote("");
+                    }}
+                  >
+                    Reject
+                  </Button>
+                  <Button
+                    className="h-11 gap-1.5 rounded-xl px-6"
+                    disabled={review.isPending || editedName.trim().length < 2}
+                    onClick={() => {
+                      const trimmed = editedName.trim();
+                      review.mutate(
+                        { id: inspecting.id, decision: "approve", ...(trimmed !== inspecting.name ? { name: trimmed } : {}) },
+                        { onSuccess: () => setInspecting(null) },
+                      );
+                    }}
+                  >
+                    {review.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+                    Approve &amp; Publish
+                  </Button>
+                </DialogFooter>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+
       <Dialog open={!!rejecting} onOpenChange={(o) => !o && setRejecting(null)}>
         <DialogContent className="rounded-3xl sm:max-w-md">
           <DialogHeader><DialogTitle>Reject “{rejecting?.name}”?</DialogTitle><DialogDescription>Tell the provider why — they will see this note.</DialogDescription></DialogHeader>
@@ -137,7 +323,8 @@ export default function CategoriesLive() {
     if (name.length < 2) return toast.error("Category name must be at least 2 characters");
     if (commissionRate !== null && (Number.isNaN(commissionRate) || commissionRate < 0 || commissionRate > 50)) return toast.error("Commission must be between 0 and 50%");
     const description = isRichTextEmpty(draft.description) ? "" : draft.description.trim();
-    const data = { name, description, image: draft.image, commissionRate };
+    const subCategories = draft.subCategories.map((s) => ({ name: s.name.trim() })).filter((s) => s.name.length >= 2);
+    const data = { name, description, image: draft.image, commissionRate, ...(draft.id ? {} : { subCategories }) };
     const done = { onSuccess: () => setDraft(null) };
     if (draft.id) update.mutate({ id: draft.id, data }, done); else create.mutate(data, done);
   };
@@ -184,10 +371,22 @@ export default function CategoriesLive() {
             const idx = cats.findIndex((x) => x.id === c.id);
             return (
               <li key={c.id} className={cn("overflow-hidden rounded-3xl border bg-card shadow-2xs transition-all hover:-translate-y-0.5 hover:shadow-lg", c.status === "ACTIVE" ? "border-border/70" : "border-dashed border-border")}>
-                <div className="relative h-44 overflow-hidden">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={c.image ?? categoryImage(c.name)} alt={c.name} className={cn("h-full w-full object-cover transition-transform duration-700 hover:scale-105", c.status !== "ACTIVE" && "grayscale")} />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
+                <div className="relative h-44 overflow-hidden bg-muted/60">
+                  {c.image ? (
+                    <>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={c.image} alt={c.name} className={cn("h-full w-full object-cover transition-transform duration-700 hover:scale-105", c.status !== "ACTIVE" && "grayscale")} />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
+                    </>
+                  ) : (
+                    <>
+                      <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 pb-8 text-muted-foreground">
+                        <ImageIcon className="h-7 w-7 opacity-60" />
+                        <span className="text-xs font-medium">No image</span>
+                      </div>
+                      <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/70 to-transparent" />
+                    </>
+                  )}
                   <span className={cn("absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold backdrop-blur", c.status === "ACTIVE" ? "bg-emerald-500/90 text-white" : "bg-background/90 text-muted-foreground")}>
                     <span className={cn("h-1.5 w-1.5 rounded-full", c.status === "ACTIVE" ? "bg-white" : "bg-muted-foreground")} />{c.status === "ACTIVE" ? "Active" : "Disabled"}
                   </span>
@@ -232,7 +431,7 @@ export default function CategoriesLive() {
                       <Button variant="outline" size="icon" className="h-10 w-10 rounded-xl" disabled={idx === cats.length - 1 || reorder.isPending} onClick={() => move(c.id, 1)} aria-label="Move down"><ArrowDown className="h-4 w-4" /></Button>
                     </div>
                     <div className="flex gap-2">
-                      <Button variant="outline" className="h-10 gap-2 rounded-xl" onClick={() => setDraft({ id: c.id, name: c.name, description: c.description, commissionRate: c.commissionRate === null ? "" : String(c.commissionRate), image: c.image })}><Pencil className="h-4 w-4" />Edit</Button>
+                      <Button variant="outline" className="h-10 gap-2 rounded-xl" onClick={() => setDraft({ id: c.id, name: c.name, description: c.description, commissionRate: c.commissionRate === null ? "" : String(c.commissionRate), image: c.image, subCategories: [] })}><Pencil className="h-4 w-4" />Edit</Button>
                       <Button variant="outline" className="h-10 gap-2 rounded-xl text-rose-600 hover:bg-rose-500/10 hover:text-rose-600" onClick={() => setRemove(c)}><Trash2 className="h-4 w-4" />Delete</Button>
                     </div>
                   </div>
@@ -248,13 +447,41 @@ export default function CategoriesLive() {
           <DialogHeader><DialogTitle className="text-lg font-bold">{draft?.id ? "Edit category" : "New category"}</DialogTitle><DialogDescription>Customers see the photo, name and description when browsing.</DialogDescription></DialogHeader>
           {draft && <div className="space-y-5">
             <div className="space-y-2"><Label className="text-sm font-semibold">Cover photo</Label>
-              <ImagePicker value={draft.image} onChange={(image) => setDraft((d) => (d ? { ...d, image } : d))} onUpload={async (f) => (await categoriesApi.uploadImage(f)).url} fallback={draft.name.trim() ? categoryImage(draft.name.trim()) : undefined} /></div>
+              <ImagePicker value={draft.image} onChange={(image) => setDraft((d) => (d ? { ...d, image } : d))} onUpload={async (f) => (await categoriesApi.uploadImage(f)).url} /></div>
             <div className="grid gap-5 sm:grid-cols-[1fr_200px]">
               <div className="space-y-2"><Label htmlFor="cn" className="text-sm font-semibold">Name</Label><Input id="cn" value={draft.name} maxLength={60} onChange={(e) => setDraft({ ...draft, name: e.target.value })} className="h-12 rounded-xl text-sm" /></div>
               <div className="space-y-2"><Label htmlFor="cr" className="text-sm font-semibold">Commission rate (%)</Label>
                 <Input id="cr" type="number" min={0} max={50} step="0.5" value={draft.commissionRate} placeholder={defaultRate === undefined ? "Default" : `Default (${defaultRate})`} onChange={(e) => setDraft({ ...draft, commissionRate: e.target.value })} className="h-12 rounded-xl text-sm" />
                 <p className="text-xs text-muted-foreground">Leave empty to use the platform default.</p></div>
             </div>
+            {!draft.id && (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm font-semibold">Service types (optional)</Label>
+                  {draft.subCategories.length < 10 && (
+                    <button
+                      type="button"
+                      onClick={() => setDraft((d) => (d ? { ...d, subCategories: [...d.subCategories, { name: "" }] } : d))}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                    >
+                      <Plus className="h-3.5 w-3.5" />Add more
+                    </button>
+                  )}
+                </div>
+                <div className="grid gap-2 sm:grid-cols-3">
+                  {draft.subCategories.map((sub, i) => (
+                    <Input
+                      key={i}
+                      maxLength={60}
+                      value={sub.name}
+                      onChange={(e) => setDraft((d) => (d ? { ...d, subCategories: d.subCategories.map((x, idx) => (idx === i ? { name: e.target.value } : x)) } : d))}
+                      placeholder={`Service type ${i + 1}`}
+                      className="h-11 rounded-xl text-sm"
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
             <div className="space-y-2"><Label className="text-sm font-semibold">Description</Label>
               <RichTextEditor value={draft.description} onChange={(v) => setDraft((d) => (d ? { ...d, description: v } : d))} placeholder="Describe what services belong in this category…" minHeight={160} /></div>
           </div>}

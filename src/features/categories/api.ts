@@ -4,13 +4,19 @@ export interface ApiCategory {
   id: string; name: string; slug: string; description: string; image: string | null; status: "ACTIVE" | "INACTIVE";
   /** null = uses the platform default commission from Settings */
   commissionRate: number | null; sortOrder: number; servicesCount: number;
-  subCategories: { id: string; name: string }[]; createdAt: string; updatedAt: string;
+  subCategories: { id: string; name: string; description?: string; icon?: string | null; image?: string | null }[]; createdAt: string; updatedAt: string;
 }
 export interface ApiCategoryRequest {
   id: string; name: string; reason: string; status: "PENDING" | "APPROVED" | "REJECTED"; reviewNote: string | null; createdAt: string;
+  image?: string | null; icon?: string | null;
+  targetCategoryId?: string | null; targetCategory?: { id: string; name: string } | null;
+  suggestedSubCategories?: string[]; suggestedItems?: { name: string; description?: string; icon?: string | null; image?: string | null }[] | null;
   provider: { id: string; name: string; email: string };
 }
-export interface CategoryInput { name: string; description: string; image: string | null; commissionRate: number | null }
+export interface CategoryInput {
+  name: string; description: string; image: string | null; commissionRate: number | null;
+  subCategories?: { name: string; icon?: string | null }[];
+}
 
 const PAGE = 100;
 
