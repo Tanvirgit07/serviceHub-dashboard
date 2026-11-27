@@ -13,8 +13,10 @@ import { BarCompare, Donut } from "@/components/admin/charts";
 import { CATEGORIES, ORDERS, PROVIDERS, REVENUE_TREND, getProvider, getService } from "@/data/adminData";
 import { INITIAL_OVERRIDES, INITIAL_TIERS, type ProviderOverride, type Tier } from "@/data/financeData";
 import { downloadCsv } from "@/data/a3Rng";
+import { USE_BACKEND_PAYMENTS } from "@/lib/backend";
+import CommissionsLive from "./CommissionsLive";
 
-export default function CommissionsView() {
+function CommissionsDummy() {
   const [tab, setTab] = useState("settings");
   const [defaultRate, setDefaultRate] = useState("10");
   const [minFee, setMinFee] = useState("1.50");
@@ -138,4 +140,8 @@ export default function CommissionsView() {
       )}
     </AdminPage>
   );
+}
+
+export default function CommissionsView() {
+  return USE_BACKEND_PAYMENTS ? <CommissionsLive /> : <CommissionsDummy />;
 }

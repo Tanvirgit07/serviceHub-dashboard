@@ -6,7 +6,7 @@ let s = 987654321;
 const r = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
 const pick = <T,>(a: readonly T[]): T => a[Math.floor(r() * a.length)];
 
-export type AuditCategory = "User" | "Business" | "Service" | "Order" | "Finance" | "Settings" | "Auth";
+export type AuditCategory = "User" | "Business" | "Service" | "Order" | "Finance" | "Settings" | "Auth" | "Other";
 export interface AuditLog {
   id: string; actorId: string; actor: string; action: string; category: AuditCategory; entityType: string; entityId: string; entityLabel: string;
   entityHref?: string; ip: string; device: string; timestamp: string; before: Record<string, unknown> | null; after: Record<string, unknown> | null;

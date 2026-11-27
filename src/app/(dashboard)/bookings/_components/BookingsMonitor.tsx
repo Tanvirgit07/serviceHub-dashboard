@@ -10,6 +10,8 @@ import { AdminPage, EmptyState, PageHeader, Panel, PersonCell, StatCard, StatusB
 import { DataTable, type Column } from "@/components/admin/DataTable";
 import { cn } from "@/lib/utils";
 import { PROVIDERS, TODAY, getCustomer, getProvider, getService, getBusiness, type OrderStatus } from "@/data/adminData";
+import { USE_BACKEND_ORDERS } from "@/lib/backend";
+import BookingsLive from "./BookingsLive";
 import { BOOKINGS, type Booking } from "@/data/bookingsData";
 
 const CHIP: Record<OrderStatus, string> = {
@@ -33,7 +35,7 @@ const columns: Column<Booking>[] = [
   { key: "status", header: "Status", align: "right", render: (b) => <div className="flex justify-end"><StatusBadge status={b.status} /></div> },
 ];
 
-export default function BookingsMonitor() {
+function BookingsDummy() {
   const [view, setView] = useState<"calendar" | "table">("calendar");
   const [status, setStatus] = useState("all");
   const [provider, setProvider] = useState("all");
@@ -148,4 +150,8 @@ function BookingRow({ b, showRisk }: { b: Booking; showRisk?: boolean }) {
       </Link>
     </li>
   );
+}
+
+export default function BookingsMonitor() {
+  return USE_BACKEND_ORDERS ? <BookingsLive /> : <BookingsDummy />;
 }

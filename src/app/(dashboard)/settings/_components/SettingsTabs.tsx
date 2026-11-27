@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { AlertTriangle, Bell, CalendarClock, Check, CreditCard, Globe, KeyRound, Lock, Receipt, Save, Settings2, ShieldCheck, UserRound, Wallet, Wrench } from "lucide-react";
+import { AlertTriangle, Bell, Loader2, RefreshCw, CalendarClock, Check, CreditCard, Globe, KeyRound, Lock, Receipt, Save, Settings2, ShieldCheck, UserRound, Wallet, Wrench } from "lucide-react";
 import { AdminPage } from "@/components/admin/ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +13,11 @@ import { Pick } from "../../_components/kit-a";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useSession } from "next-auth/react";
 import { cn } from "@/lib/utils";
+import { useQueryClient } from "@tanstack/react-query";
+import { USE_BACKEND_SETTINGS } from "@/lib/backend";
+import { settingsApi, type SettingsGroup } from "@/features/settings/api";
+import { SETTINGS_KEY, useSettings } from "@/features/settings/hooks";
+import { errorMessage } from "@/features/customers/hooks";
 
 const KEY = "sh_admin_settings_v1";
 const DEFAULTS = {
@@ -69,16 +74,42 @@ export default function SettingsTabs() {
   const [pw, setPw] = useState({ current: "", next: "", confirm: "" });
   const [me, setMe] = useState({ name: "", email: "" });
 
-  useEffect(() => { try { const raw = localStorage.getItem(KEY); if (raw) { const v = { ...DEFAULTS, ...JSON.parse(raw) }; setS(v); setSaved(v); } } catch { /* ignore */ } }, []);
+  const qc = useQueryClient();
+  const remote = useSettings();
+  const [saving, setSaving] = useState(false);
+
+  // Live mode: the server is the source of truth. Dummy mode keeps using localStorage.
+  useEffect(() => { if (USE_BACKEND_SETTINGS && remote.data) { const v = { ...DEFAULTS, ...remote.data } as Settings; setS(v); setSaved(v); } }, [remote.data]);
+  useEffect(() => { if (USE_BACKEND_SETTINGS) return; try { const raw = localStorage.getItem(KEY); if (raw) { const v = { ...DEFAULTS, ...JSON.parse(raw) }; setS(v); setSaved(v); } } catch { /* ignore */ } }, []);
   useEffect(() => { setMe((m) => ({ name: m.name || session?.user?.name || "", email: m.email || session?.user?.email || "" })); }, [session]);
 
   const upd = <K extends Section>(sec: K, patch: Partial<Settings[K]>) => setS((p) => ({ ...p, [sec]: { ...p[sec], ...patch } }));
-  const save = (label: string) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* ignore */ } setSaved(s); toast.success(`${label} saved`); };
+  const save = async (label: string) => {
+    if (USE_BACKEND_SETTINGS) {
+      // Send only the groups that changed; each PATCH is validated and audited by the server.
+      const changed = (Object.keys(s) as SettingsGroup[]).filter((k) => JSON.stringify(s[k]) !== JSON.stringify(saved[k]));
+      if (changed.length === 0) return toast.message("Nothing to save");
+      setSaving(true);
+      const done: Partial<Settings> = {};
+      try {
+        for (const k of changed) { (done as Record<string, unknown>)[k] = await settingsApi.update(k, s[k]); }
+        toast.success(`${label} saved`);
+      } catch (e) { toast.error(errorMessage(e)); }
+      // Groups that saved take the server's (validated / sanitized) value; a failed group keeps the admin's edits.
+      setSaved((cur) => ({ ...cur, ...done }));
+      setS((cur) => ({ ...cur, ...done }));
+      setSaving(false);
+      qc.invalidateQueries({ queryKey: SETTINGS_KEY });
+      qc.invalidateQueries({ queryKey: ["admin", "audit"] });
+      return;
+    }
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* ignore */ } setSaved(s); toast.success(`${label} saved`); };
   const dirty = JSON.stringify(s) !== JSON.stringify(saved);
+  const loadingRemote = USE_BACKEND_SETTINGS && remote.isLoading;
   const discard = () => { setS(saved); toast.message("Changes discarded"); };
   const num = (v: string) => (v === "" ? 0 : Number(v));
 
-  const SaveBar = ({ label }: { label: string }) => <div className="mt-8 flex justify-end"><Button className="h-12 gap-2 rounded-xl px-7 text-sm font-semibold" onClick={() => save(label)}><Save className="h-4 w-4" />Save {label.toLowerCase()}</Button></div>;
+  const SaveBar = ({ label }: { label: string }) => <div className="mt-8 flex justify-end"><Button disabled={saving} className="h-12 gap-2 rounded-xl px-7 text-sm font-semibold" onClick={() => save(label)}><Save className="h-4 w-4" />Save {label.toLowerCase()}</Button></div>;
 
   const changePassword = () => {
     if (pw.next.length < s.security.minPasswordLength) return toast.error(`New password must be at least ${s.security.minPasswordLength} characters`);
@@ -98,6 +129,11 @@ export default function SettingsTabs() {
     { value: "maintenance", label: "Maintenance", hint: "Pause the public site", icon: Wrench },
     { value: "account", label: "My account", hint: "Profile & password", icon: UserRound },
   ];
+
+  if (loadingRemote) return <AdminPage><div className="flex items-center justify-center gap-3 py-24 text-muted-foreground"><Loader2 className="h-6 w-6 animate-spin" />Loading settings…</div></AdminPage>;
+  if (USE_BACKEND_SETTINGS && remote.isError) {
+    return <AdminPage><div className="flex flex-col items-center gap-4 py-24 text-center"><p className="font-semibold">Could not load settings</p><p className="text-sm text-muted-foreground">{errorMessage(remote.error)}</p><Button variant="outline" className="h-11 gap-2 rounded-xl" onClick={() => remote.refetch()}><RefreshCw className="h-4 w-4" />Try again</Button></div></AdminPage>;
+  }
 
   return (
     <AdminPage className={dirty ? "pb-28" : undefined}>
@@ -251,7 +287,7 @@ export default function SettingsTabs() {
       {dirty && (
         <div className="fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-2xl items-center justify-between gap-3 rounded-2xl border border-border bg-card/95 p-3 pl-5 shadow-2xl backdrop-blur lg:left-[calc(50%+144px)] lg:right-auto lg:w-[640px] lg:-translate-x-1/2">
           <p className="flex items-center gap-2 text-sm font-medium"><span className="h-2 w-2 animate-pulse rounded-full bg-amber-500" />You have unsaved changes</p>
-          <div className="flex items-center gap-2"><Button variant="ghost" className="h-10 rounded-xl text-sm" onClick={discard}>Discard</Button><Button className="h-10 gap-2 rounded-xl px-5 text-sm font-semibold" onClick={() => save("Settings")}><Save className="h-4 w-4" />Save changes</Button></div>
+          <div className="flex items-center gap-2"><Button variant="ghost" className="h-10 rounded-xl text-sm" onClick={discard}>Discard</Button><Button disabled={saving} className="h-10 gap-2 rounded-xl px-5 text-sm font-semibold" onClick={() => save("Settings")}><Save className="h-4 w-4" />Save changes</Button></div>
         </div>
       )}
     </AdminPage>

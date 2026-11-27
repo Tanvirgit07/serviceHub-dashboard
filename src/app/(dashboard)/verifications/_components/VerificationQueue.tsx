@@ -14,6 +14,8 @@ import { AdminPage, DetailList, PageHeader, PersonCell, StatCard, StatusBadge, s
 import { DataTable, type Column } from "@/components/admin/DataTable";
 import { cn } from "@/lib/utils";
 import { BUSINESSES, TODAY, getProvider } from "@/data/adminData";
+import { USE_BACKEND_BUSINESSES } from "@/lib/backend";
+import VerificationLive from "./VerificationLive";
 import { VERIFICATION_REQUESTS, daysBetween, type VerificationRequest, type VerificationRow, type VerificationStatus } from "@/data/verificationData";
 
 function SlaBadge({ days }: { days: number }) {
@@ -21,7 +23,7 @@ function SlaBadge({ days }: { days: number }) {
   return <Badge variant={v}><Clock className="h-3 w-3" />{days === 0 ? "Today" : `${days}d waiting`}</Badge>;
 }
 
-export default function VerificationQueue() {
+function VerificationDummy() {
   const [requests, setRequests] = useState<VerificationRequest[]>(VERIFICATION_REQUESTS);
   const [tab, setTab] = useState<VerificationStatus>("PENDING");
   const [selected, setSelected] = useState<string[]>([]);
@@ -151,4 +153,8 @@ export default function VerificationQueue() {
       </Dialog>
     </AdminPage>
   );
+}
+
+export default function VerificationQueue() {
+  return USE_BACKEND_BUSINESSES ? <VerificationLive /> : <VerificationDummy />;
 }

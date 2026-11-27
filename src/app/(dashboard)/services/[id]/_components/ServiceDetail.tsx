@@ -12,6 +12,8 @@ import { isRichTextEmpty } from "@/lib/richText";
 import { RichConfirmDialog, SectionTitle } from "../../../_market/parts";
 import { BarCompare } from "@/components/admin/charts";
 import { cn } from "@/lib/utils";
+import { USE_BACKEND_SERVICES } from "@/lib/backend";
+import ServiceDetailLive from "./ServiceDetailLive";
 import { CUSTOMERS, MONTHS, ORDERS, TODAY, daysAgo, getBusiness, getProvider, getService, type ServiceStatus } from "@/data/adminData";
 
 type Action = "approve" | "suspend" | "unpublish" | "reinstate";
@@ -20,7 +22,7 @@ const TONE = { blue: "bg-primary", emerald: "bg-emerald-500", rose: "bg-rose-500
 const GALLERY = ["photo-1621905251189-08b45d6a269e", "photo-1581578731548-c64695cc6952", "photo-1585704032915-c3400ca199e7", "photo-1621905251189-08b45d6a269e"];
 const REVIEW_TEXT = ["Arrived on time and did a very clean job.", "Good value for the price. Will book again.", "Professional and polite, explained everything.", "Took a bit longer than expected but the result is great."];
 
-export default function ServiceDetail({ id }: { id: string }) {
+function ServiceDetailDummy({ id }: { id: string }) {
   const service = getService(id);
   const [status, setStatus] = useState<ServiceStatus | null>(service?.status ?? null);
   const [featured, setFeatured] = useState(false);
@@ -228,4 +230,8 @@ export default function ServiceDetail({ id }: { id: string }) {
         destructive={dlg[dialog].destructive} withReason={dlg[dialog].reason} onConfirm={(r) => run(dialog, r)} />}
     </AdminPage>
   );
+}
+
+export default function ServiceDetail({ id }: { id: string }) {
+  return USE_BACKEND_SERVICES ? <ServiceDetailLive id={id} /> : <ServiceDetailDummy id={id} />;
 }

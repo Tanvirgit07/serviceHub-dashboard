@@ -12,10 +12,12 @@ import { DataTable, type Column } from "@/components/admin/DataTable";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { PAYOUTS, type Payout, type PayoutStatus } from "@/data/financeData";
 import { PROVIDERS, getProvider } from "@/data/adminData";
+import { USE_BACKEND_PAYMENTS } from "@/lib/backend";
+import PayoutsLive from "./PayoutsLive";
 
 const labels: Record<PayoutStatus, string> = { REQUESTED: "Requests", SCHEDULED: "Scheduled", PAID: "Paid", FAILED: "Failed" };
 
-export default function PayoutsView() {
+function PayoutsDummy() {
   const [rows, setRows] = useState<Payout[]>(PAYOUTS);
   const [tab, setTab] = useState<PayoutStatus>("REQUESTED");
   const [selected, setSelected] = useState<string[]>([]);
@@ -87,4 +89,8 @@ export default function PayoutsView() {
         withReason reasonLabel="Transaction note (optional)" confirmLabel="Mark paid" onConfirm={() => { if (dialog) { patch([dialog.p.id], "PAID"); toast.success("Payout marked as paid"); } setDialog(null); }} />
     </AdminPage>
   );
+}
+
+export default function PayoutsView() {
+  return USE_BACKEND_PAYMENTS ? <PayoutsLive /> : <PayoutsDummy />;
 }

@@ -7,6 +7,8 @@ import { AdminPage, PageHeader, PersonCell, StatCard, StatusBadge, money, shortD
 import { DataTable, type Column, type FilterDef } from "@/components/admin/DataTable";
 import { FilterPills } from "../../_market/parts";
 import { useState } from "react";
+import { USE_BACKEND_ORDERS } from "@/lib/backend";
+import OrdersLive from "./OrdersLive";
 import { ORDERS, getCustomer, getProvider, getService, type Order } from "@/data/adminData";
 
 const label = (s: string) => s.charAt(0) + s.slice(1).toLowerCase().replace(/_/g, " ");
@@ -40,7 +42,7 @@ function exportCsv() {
 
 type Tab = "ALL" | "PENDING" | "CONFIRMED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
 
-export default function OrdersTable() {
+function OrdersDummy() {
   const [tab, setTab] = useState<Tab>("ALL");
   const count = (st: Tab) => (st === "ALL" ? ORDERS.length : ORDERS.filter((o) => o.status === st).length);
   const rows = tab === "ALL" ? ORDERS : ORDERS.filter((o) => o.status === tab);
@@ -64,4 +66,8 @@ export default function OrdersTable() {
         searchText={(o) => `${o.number} ${getCustomer(o.customerId)?.name ?? ""} ${getProvider(o.providerId)?.name ?? ""} ${getService(o.serviceId)?.title ?? ""}`} />
     </AdminPage>
   );
+}
+
+export default function OrdersTable() {
+  return USE_BACKEND_ORDERS ? <OrdersLive /> : <OrdersDummy />;
 }

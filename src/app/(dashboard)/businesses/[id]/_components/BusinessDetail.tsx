@@ -15,6 +15,8 @@ import { usePersistedState } from "@/data/adminUsersStore";
 import { cn } from "@/lib/utils";
 import { getBusiness, getProvider, ordersOfProvider, servicesOfBusiness, TODAY, type BusinessStatus } from "@/data/adminData";
 import { historyForBusiness, type HistoryEvent } from "@/data/verificationData";
+import { USE_BACKEND_BUSINESSES } from "@/lib/backend";
+import BusinessDetailLive from "./BusinessDetailLive";
 
 type Action = "verify" | "reject" | "suspend" | "reactivate";
 const u = (id: string) => `https://images.unsplash.com/${id}?q=80&w=1600&auto=format&fit=crop`;
@@ -32,7 +34,7 @@ const COVERS: Record<string, string> = {
 };
 const TONE = { blue: "bg-primary", emerald: "bg-emerald-500", rose: "bg-rose-500", amber: "bg-amber-500" } as const;
 
-export default function BusinessDetail({ id }: { id: string }) {
+function BusinessDetailDummy({ id }: { id: string }) {
   const business = getBusiness(id);
   const [status, setStatus] = useState<BusinessStatus | null>(business?.status ?? null);
   const [history, setHistory] = useState<HistoryEvent[]>(() => (business ? historyForBusiness(business) : []));
@@ -248,4 +250,8 @@ export default function BusinessDetail({ id }: { id: string }) {
       )}
     </AdminPage>
   );
+}
+
+export default function BusinessDetail({ id }: { id: string }) {
+  return USE_BACKEND_BUSINESSES ? <BusinessDetailLive id={id} /> : <BusinessDetailDummy id={id} />;
 }

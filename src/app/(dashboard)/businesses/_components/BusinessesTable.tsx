@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { AdminPage, PageHeader, Panel, PersonCell, StatCard, StatusBadge, shortDate } from "@/components/admin/ui";
 import { DataTable, type Column, type FilterDef } from "@/components/admin/DataTable";
 import { BUSINESSES, getProvider, type Business } from "@/data/adminData";
+import { USE_BACKEND_BUSINESSES } from "@/lib/backend";
+import BusinessesLive from "./BusinessesLive";
 
 const uniq = (xs: string[]) => Array.from(new Set(xs)).sort().map((v) => ({ value: v, label: v }));
 
@@ -25,7 +27,7 @@ const filters: FilterDef<Business>[] = [
   { key: "city", label: "City", get: (b) => b.city, options: uniq(BUSINESSES.map((b) => b.city)) },
 ];
 
-export default function BusinessesTable() {
+function BusinessesDummy() {
   const count = (s: Business["status"]) => BUSINESSES.filter((b) => b.status === s).length;
   const pending = BUSINESSES.filter((b) => b.status === "PENDING").slice(0, 4);
   const cats = Array.from(new Set(BUSINESSES.map((b) => b.category))).map((c) => ({ c, n: BUSINESSES.filter((b) => b.category === c).length })).sort((a, b) => b.n - a.n).slice(0, 5);
@@ -75,4 +77,8 @@ export default function BusinessesTable() {
         searchText={(b) => `${b.name} ${b.email} ${b.category} ${getProvider(b.ownerId)?.name ?? ""}`} />
     </AdminPage>
   );
+}
+
+export default function BusinessesTable() {
+  return USE_BACKEND_BUSINESSES ? <BusinessesLive /> : <BusinessesDummy />;
 }

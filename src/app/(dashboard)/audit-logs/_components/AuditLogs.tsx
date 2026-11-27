@@ -12,11 +12,13 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AUDIT_LOGS, type AuditCategory, type AuditLog } from "@/data/auditData";
 import { fmtDateTime } from "@/data/format";
+import { USE_BACKEND_AUDIT } from "@/lib/backend";
+import AuditLogsLive from "./AuditLogsLive";
 
-const TONE: Record<AuditCategory, BadgeVariant> = { User: "info", Business: "purple", Service: "success", Order: "warning", Finance: "success", Settings: "muted", Auth: "danger" };
-const NOW = new Date("2026-11-26T10:00:00Z").getTime();
+const TONE: Record<AuditCategory, BadgeVariant> = { User: "info", Business: "purple", Service: "success", Order: "warning", Finance: "success", Settings: "muted", Auth: "danger", Other: "muted" };
+const DUMMY_NOW = new Date("2026-11-26T10:00:00Z").getTime();
 
-function Diff({ before, after }: { before: Record<string, unknown> | null; after: Record<string, unknown> | null }) {
+export function Diff({ before, after }: { before: Record<string, unknown> | null; after: Record<string, unknown> | null }) {
   const keys = Array.from(new Set([...Object.keys(before ?? {}), ...Object.keys(after ?? {})]));
   const box = "overflow-x-auto rounded-2xl border p-4 font-mono text-xs leading-relaxed";
   return (
@@ -29,18 +31,21 @@ function Diff({ before, after }: { before: Record<string, unknown> | null; after
   );
 }
 
-export default function AuditLogs() {
+/** Shared by the dummy page and the live (API) page; only the data source differs. */
+export function AuditLogsView({ all, now = DUMMY_NOW, onExport, renderDiff }: {
+  all: AuditLog[]; now?: number; onExport?: () => void; renderDiff?: (row: AuditLog) => React.ReactNode;
+}) {
   const [range, setRange] = useState("all");
   const [open, setOpen] = useState<AuditLog | null>(null);
 
   const rows = useMemo(() => {
-    if (range === "all") return AUDIT_LOGS;
+    if (range === "all") return all;
     const days = Number(range);
-    return AUDIT_LOGS.filter((l) => (NOW - new Date(l.timestamp).getTime()) / 86400000 <= days);
-  }, [range]);
+    return all.filter((l) => (now - new Date(l.timestamp).getTime()) / 86400000 <= days);
+  }, [range, all, now]);
 
-  const actors = Array.from(new Set(AUDIT_LOGS.map((l) => l.actor)));
-  const actions = Array.from(new Set(AUDIT_LOGS.map((l) => l.action)));
+  const actors = Array.from(new Set(all.map((l) => l.actor)));
+  const actions = Array.from(new Set(all.map((l) => l.action)));
 
   const columns: Column<AuditLog>[] = [
     { key: "time", header: "Time", sortable: true, value: (r) => r.timestamp, render: (r) => <span className="whitespace-nowrap text-muted-foreground">{fmtDateTime(r.timestamp)}</span> },
@@ -54,7 +59,7 @@ export default function AuditLogs() {
   const filters: FilterDef<AuditLog>[] = [
     { key: "action", label: "Action", get: (r) => r.action, options: actions.map((a) => ({ value: a, label: a })) },
     { key: "actor", label: "Actor", get: (r) => r.actor, options: actors.map((a) => ({ value: a, label: a })) },
-    { key: "category", label: "Category", get: (r) => r.category, options: (["User", "Business", "Service", "Order", "Finance", "Settings", "Auth"] as const).map((c) => ({ value: c, label: c })) },
+    { key: "category", label: "Category", get: (r) => r.category, options: (["User", "Business", "Service", "Order", "Finance", "Settings", "Auth", "Other"] as const).map((c) => ({ value: c, label: c })) },
   ];
 
   const exportCsv = () => {
@@ -67,7 +72,7 @@ export default function AuditLogs() {
 
   return (
     <AdminPage>
-      <PageHeader title="Audit logs" description="A tamper-evident record of administrator activity." actions={<Button variant="outline" className="h-11 rounded-xl px-5" onClick={exportCsv}><Download className="h-4 w-4" />Export CSV</Button>} />
+      <PageHeader title="Audit logs" description="A tamper-evident record of administrator activity." actions={<Button variant="outline" className="h-11 rounded-xl px-5" onClick={onExport ?? exportCsv}><Download className="h-4 w-4" />Export CSV</Button>} />
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard label="Events in range" value={rows.length} icon={ScrollText} />
         <StatCard label="Active admins" value={new Set(rows.map((r) => r.actorId)).size} icon={Users} tone="violet" />
@@ -82,11 +87,16 @@ export default function AuditLogs() {
             <DialogHeader><DialogTitle>{open.action}</DialogTitle><DialogDescription>{open.actor} · {fmtDateTime(open.timestamp)} · {open.ip} · {open.device}</DialogDescription></DialogHeader>
             <div className="space-y-4">
               <div className="rounded-2xl bg-muted/50 p-4 text-sm"><span className="text-muted-foreground">{open.entityType}: </span>{open.entityHref ? <Link href={open.entityHref} className="font-semibold text-primary hover:underline">{open.entityLabel}</Link> : <span className="font-semibold">{open.entityLabel}</span>}<span className="ml-2 text-xs text-muted-foreground">({open.entityId})</span></div>
-              <Diff before={open.before} after={open.after} />
+              {renderDiff ? renderDiff(open) : <Diff before={open.before} after={open.after} />}
             </div>
           </>)}
         </DialogContent>
       </Dialog>
     </AdminPage>
   );
+}
+
+/** NEXT_PUBLIC_ADMIN_BACKEND_AUDIT=true → real API, otherwise the dummy data. */
+export default function AuditLogs() {
+  return USE_BACKEND_AUDIT ? <AuditLogsLive /> : <AuditLogsView all={AUDIT_LOGS} />;
 }

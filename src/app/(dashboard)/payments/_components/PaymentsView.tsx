@@ -13,8 +13,10 @@ import { AreaTrend, Donut } from "@/components/admin/charts";
 import { PAYMENTS, customerName, providerName, type Payment, type PaymentStatus } from "@/data/financeData";
 import { downloadCsv } from "@/data/a3Rng";
 import { getCustomer, getProvider } from "@/data/adminData";
+import { USE_BACKEND_PAYMENTS } from "@/lib/backend";
+import PaymentsLive from "./PaymentsLive";
 
-export default function PaymentsView() {
+function PaymentsDummy() {
   const [rows, setRows] = useState<Payment[]>(PAYMENTS);
   const [open, setOpen] = useState<Payment | null>(null);
   const [refunding, setRefunding] = useState<Payment | null>(null);
@@ -118,4 +120,8 @@ export default function PaymentsView() {
         withReason destructive confirmLabel="Refund" onConfirm={() => { if (refunding) set(refunding.id, "REFUNDED", "Payment refunded"); setRefunding(null); }} />
     </AdminPage>
   );
+}
+
+export default function PaymentsView() {
+  return USE_BACKEND_PAYMENTS ? <PaymentsLive /> : <PaymentsDummy />;
 }

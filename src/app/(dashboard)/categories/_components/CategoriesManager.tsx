@@ -17,12 +17,14 @@ import { cn } from "@/lib/utils";
 import { CATEGORIES, SERVICES, type Category } from "@/data/adminData";
 import { FilterPills } from "../../_market/parts";
 import { categoryImage } from "../../_market/covers";
+import { USE_BACKEND_CATEGORIES } from "@/lib/backend";
+import CategoriesLive from "./CategoriesLive";
 
 interface Draft { id?: string; name: string; description: string; commissionRate: string }
 const EMPTY: Draft = { name: "", description: "", commissionRate: "10" };
 type Filter = "all" | "on" | "off";
 
-export default function CategoriesManager() {
+function CategoriesDummy() {
   const [cats, setCats] = useState<Category[]>(CATEGORIES);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [disable, setDisable] = useState<string | null>(null);
@@ -200,4 +202,9 @@ export default function CategoriesManager() {
         onConfirm={() => { setCats((cs) => cs.filter((c) => c.id !== remove)); toast.success("Category deleted"); }} />}
     </AdminPage>
   );
+}
+
+/** NEXT_PUBLIC_ADMIN_BACKEND_CATEGORIES=true → real API, otherwise the dummy data above. */
+export default function CategoriesManager() {
+  return USE_BACKEND_CATEGORIES ? <CategoriesLive /> : <CategoriesDummy />;
 }

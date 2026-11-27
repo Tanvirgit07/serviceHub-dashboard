@@ -9,7 +9,7 @@ export class ApiError extends Error {
 
 export interface ApiResult<T> {
   data: T;
-  meta?: { page: number; limit: number; total: number; totalPages: number };
+  meta?: { page: number; limit: number; total: number; totalPages: number; counts?: Record<string, number> };
 }
 
 interface RequestOptions {
@@ -28,8 +28,9 @@ const buildUrl = (path: string, query?: RequestOptions["query"]) => {
 async function send(path: string, { method = "GET", data, query }: RequestOptions, token?: string) {
   return fetch(buildUrl(path, query), {
     method,
-    headers: { ...(data !== undefined ? { "Content-Type": "application/json" } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-    body: data !== undefined ? JSON.stringify(data) : undefined,
+    // FormData (file uploads): let the browser set the multipart boundary itself.
+    headers: { ...(data !== undefined && !(data instanceof FormData) ? { "Content-Type": "application/json" } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: data === undefined ? undefined : data instanceof FormData ? data : JSON.stringify(data),
   });
 }
 
@@ -64,6 +65,9 @@ export const api = {
   get: <T>(path: string, query?: RequestOptions["query"]) => apiRequest<T>(path, { query }).then((r) => r.data),
   list: <T>(path: string, query?: RequestOptions["query"]) => apiRequest<T[]>(path, { query }),
   post: <T>(path: string, data?: unknown) => apiRequest<T>(path, { method: "POST", data: data ?? {} }).then((r) => r.data),
+  /** multipart upload, e.g. `api.upload("/admin/categories/image", "image", file)` */
+  upload: <T>(path: string, field: string, file: File) => { const f = new FormData(); f.append(field, file); return apiRequest<T>(path, { method: "POST", data: f }).then((r) => r.data); },
+  put: <T>(path: string, data?: unknown) => apiRequest<T>(path, { method: "PUT", data: data ?? {} }).then((r) => r.data),
   patch: <T>(path: string, data?: unknown) => apiRequest<T>(path, { method: "PATCH", data: data ?? {} }).then((r) => r.data),
   delete: <T>(path: string, data?: unknown) => apiRequest<T>(path, { method: "DELETE", data }).then((r) => r.data),
   /** Raw text (CSV exports). */

@@ -8,6 +8,8 @@ import { AdminPage, PageHeader, StatCard, StatusBadge, money } from "@/component
 import { DataTable, type Column, type FilterDef } from "@/components/admin/DataTable";
 import { CATEGORIES, PROVIDERS, SERVICES, getBusiness, getProvider, type Service } from "@/data/adminData";
 import { FilterPills } from "../../_market/parts";
+import { USE_BACKEND_SERVICES } from "@/lib/backend";
+import ServicesLive from "./ServicesLive";
 
 const columns: Column<Service>[] = [
   {
@@ -35,7 +37,7 @@ const filters: FilterDef<Service>[] = [
 
 type Tab = "ALL" | "PUBLISHED" | "PENDING_APPROVAL" | "SUSPENDED";
 
-export default function ServicesTable() {
+function ServicesDummy() {
   const [tab, setTab] = useState<Tab>("ALL");
   const n = (s: Service["status"]) => SERVICES.filter((x) => x.status === s).length;
   const rows = tab === "ALL" ? SERVICES : SERVICES.filter((s) => s.status === tab);
@@ -62,4 +64,8 @@ export default function ServicesTable() {
         searchPlaceholder="Search service, category, provider…" searchText={(s) => `${s.title} ${s.category} ${s.subcategory} ${getBusiness(s.businessId)?.name ?? ""}`} />
     </AdminPage>
   );
+}
+
+export default function ServicesTable() {
+  return USE_BACKEND_SERVICES ? <ServicesLive /> : <ServicesDummy />;
 }

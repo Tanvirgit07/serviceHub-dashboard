@@ -9,6 +9,8 @@ import { AdminPage, Panel, PageHeader, PersonCell, StatCard, StatusBadge, shortD
 import { DataTable, type Column } from "@/components/admin/DataTable";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { FLAG_WORDS, REVIEWS, type ReviewItem } from "@/data/reviewsData";
+import { USE_BACKEND_REVIEWS } from "@/lib/backend";
+import ReviewsLive from "./ReviewsLive";
 import { getCustomer, getProvider, getService } from "@/data/adminData";
 
 function Stars({ n }: { n: number }) {
@@ -20,7 +22,7 @@ function Highlight({ text }: { text: string }) {
   return <>{text.split(re).map((part, i) => (FLAG_WORDS.includes(part.toLowerCase()) ? <mark key={i} className="rounded bg-rose-500/15 px-0.5 text-rose-700">{part}</mark> : <span key={i}>{part}</span>))}</>;
 }
 
-export default function ReviewsView() {
+function ReviewsDummy() {
   const [rows, setRows] = useState<ReviewItem[]>(REVIEWS);
   const [tab, setTab] = useState("all");
   const [selected, setSelected] = useState<string[]>([]);
@@ -82,4 +84,8 @@ export default function ReviewsView() {
         onConfirm={() => { if (!confirm) return; if (confirm.mode === "delete") setRows((rs) => rs.filter((r) => !confirm.ids.includes(r.id))); else setStatus(confirm.ids, "HIDDEN"); toast.success(confirm.mode === "delete" ? "Review deleted" : "Review hidden"); setSelected([]); setConfirm(null); }} />
     </AdminPage>
   );
+}
+
+export default function ReviewsView() {
+  return USE_BACKEND_REVIEWS ? <ReviewsLive /> : <ReviewsDummy />;
 }

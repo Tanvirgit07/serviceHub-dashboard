@@ -10,6 +10,8 @@ import { AdminPage, EmptyState, PageHeader, StatCard, StatusBadge, money, shortD
 import RichText from "@/components/admin/RichText";
 import { FilterPills, RichConfirmDialog } from "../../_market/parts";
 import { cn } from "@/lib/utils";
+import { USE_BACKEND_SERVICES } from "@/lib/backend";
+import ModerationLive from "./ModerationLive";
 import { SERVICES, getBusiness, type Service } from "@/data/adminData";
 
 interface Flag { key: string; label: string; icon: React.ElementType }
@@ -41,7 +43,7 @@ function autoChecks(s: Service): Flag[] {
 type Kind = "reject" | "changes";
 type Tab = "pending" | "reported";
 
-export default function ModerationQueue() {
+function ModerationDummy() {
   const [pending, setPending] = useState<Service[]>(() => SERVICES.filter((s) => s.status === "PENDING_APPROVAL"));
   const [reported, setReported] = useState<Service[]>(() => SERVICES.filter((s) => s.status === "SUSPENDED"));
   const [decided, setDecided] = useState<{ s: Service; result: string }[]>([]);
@@ -239,4 +241,8 @@ export default function ModerationQueue() {
       )}
     </AdminPage>
   );
+}
+
+export default function ModerationQueue() {
+  return USE_BACKEND_SERVICES ? <ModerationLive /> : <ModerationDummy />;
 }

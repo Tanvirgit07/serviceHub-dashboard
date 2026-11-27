@@ -14,11 +14,13 @@ import { AdminPage, Panel, PageHeader, PersonCell, StatCard, StatusBadge, money,
 import { DataTable, type Column } from "@/components/admin/DataTable";
 import { REFUNDS, customerName, providerName, type Refund, type RefundStatus } from "@/data/financeData";
 import { getCustomer, TODAY } from "@/data/adminData";
+import { USE_BACKEND_PAYMENTS } from "@/lib/backend";
+import RefundsLive from "./RefundsLive";
 
 const label: Record<RefundStatus, string> = { REQUESTED: "Requested", APPROVED: "Approved", REJECTED: "Rejected", PROCESSED: "Processed" };
 const ageDays = (iso: string) => Math.max(0, Math.round((new Date(`${TODAY}T00:00:00Z`).getTime() - new Date(`${iso}T00:00:00Z`).getTime()) / 86400000));
 
-export default function RefundsView() {
+function RefundsDummy() {
   const [rows, setRows] = useState<Refund[]>(REFUNDS);
   const [tab, setTab] = useState<RefundStatus>("REQUESTED");
   const [selected, setSelected] = useState<string[]>([]);
@@ -110,4 +112,8 @@ export default function RefundsView() {
       </Dialog>
     </AdminPage>
   );
+}
+
+export default function RefundsView() {
+  return USE_BACKEND_PAYMENTS ? <RefundsLive /> : <RefundsDummy />;
 }

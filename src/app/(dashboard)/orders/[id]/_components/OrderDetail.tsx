@@ -11,6 +11,8 @@ import RichText from "@/components/admin/RichText";
 import { isRichTextEmpty, stripHtml } from "@/lib/richText";
 import { RichConfirmDialog, SectionTitle } from "../../../_market/parts";
 import { cn } from "@/lib/utils";
+import { USE_BACKEND_ORDERS } from "@/lib/backend";
+import OrderDetailLive from "./OrderDetailLive";
 import { getOrder, getCustomer, getProvider, getService, TODAY, daysAgo, type OrderStatus, type PaymentStatus } from "@/data/adminData";
 
 const PLATFORM_FEE = 5; // flat customer service fee included in every order amount
@@ -19,7 +21,7 @@ interface Log { id: string; text: string; date: string; by: string }
 
 const addDays = (iso: string, n: number) => { const d = new Date(`${iso}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 
-export default function OrderDetail({ id }: { id: string }) {
+function OrderDetailDummy({ id }: { id: string }) {
   const order = getOrder(id);
   const [status, setStatus] = useState<OrderStatus | null>(order?.status ?? null);
   const [payment, setPayment] = useState<PaymentStatus | null>(order?.paymentStatus ?? null);
@@ -175,6 +177,10 @@ export default function OrderDetail({ id }: { id: string }) {
         destructive={dlg[dialog].destructive} withReason={dlg[dialog].reason} onConfirm={(r) => run(dialog, r)} />}
     </AdminPage>
   );
+}
+
+export default function OrderDetail({ id }: { id: string }) {
+  return USE_BACKEND_ORDERS ? <OrderDetailLive id={id} /> : <OrderDetailDummy id={id} />;
 }
 
 function Row({ k, v, bold, muted }: { k: string; v: string; bold?: boolean; muted?: boolean }) {
