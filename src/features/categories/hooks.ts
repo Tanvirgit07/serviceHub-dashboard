@@ -37,4 +37,4 @@ export const useAddSub = () => useCategoryMutation((v: { id: string; name: strin
 export const useRenameSub = () => useCategoryMutation((v: { id: string; subId: string; name: string }) => categoriesApi.renameSub(v.id, v.subId, v.name), "Sub-category renamed");
 export const useRemoveSub = () => useCategoryMutation((v: { id: string; subId: string }) => categoriesApi.removeSub(v.id, v.subId), "Sub-category removed");
 export const useReviewRequest = () =>
-  useCategoryMutation((v: { id: string; decision: "approve" | "reject"; note?: string }) => categoriesApi.reviewRequest(v.id, v), (v) => (v.decision === "approve" ? "Approved — the category is now live" : "Request rejected"), true);
+  useCategoryMutation((v: { id: string; decision: "approve" | "reject"; note?: string }) => categoriesApi.reviewRequest(v.id, { decision: v.decision, ...(v.note ? { note: v.note } : {}) }), (v) => (v.decision === "approve" ? "Approved — the category is now live" : "Request rejected"), true);

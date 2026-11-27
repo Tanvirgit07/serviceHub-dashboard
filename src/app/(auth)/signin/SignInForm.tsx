@@ -41,7 +41,7 @@ function Feature({ icon: Icon, text }: { icon: React.ElementType; text: string }
 export default function SignInForm() {
   const router = useRouter();
   const prefill = process.env.NODE_ENV !== "production";
-  const backend = process.env.NEXT_PUBLIC_ADMIN_BACKEND_AUTH === "true";
+  const backend = process.env.NEXT_PUBLIC_ADMIN_BACKEND_AUTH !== "false";
   const [email, setEmail] = useState(prefill ? "admin@servicehub.com" : "");
   const [password, setPassword] = useState(prefill ? (backend ? "Admin@12345" : "admin123") : "");
   const [show, setShow] = useState(false);

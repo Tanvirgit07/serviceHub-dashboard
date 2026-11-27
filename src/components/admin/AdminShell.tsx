@@ -14,6 +14,9 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { NAV, isActivePath, pageTitleFor } from "./nav";
+import { USE_BACKEND_NOTIFICATIONS } from "@/lib/backend";
+import RealtimeProvider from "@/features/notifications/RealtimeProvider";
+import NotificationBellLive from "./NotificationBellLive";
 
 /* -------------------------------------------------------------------------- */
 /* Sidebar state (collapse + mobile drawer), shared with the header            */
@@ -246,6 +249,9 @@ function Header() {
         </Button>
 
         {/* Notifications */}
+        {USE_BACKEND_NOTIFICATIONS ? (
+          <NotificationBellLive open={menu === "notif"} onToggle={() => setMenu(menu === "notif" ? null : "notif")} onClose={() => setMenu(null)} />
+        ) : (
         <div className="relative">
           <Button variant="ghost" size="icon" onClick={() => setMenu(menu === "notif" ? null : "notif")} title="Notifications" className="relative h-9 w-9 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground">
             <Bell className="h-[18px] w-[18px]" />
@@ -274,6 +280,7 @@ function Header() {
             </div>
           )}
         </div>
+        )}
 
         {/* Profile */}
         <div className="relative">
@@ -316,6 +323,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
 
   return (
     <Ctx.Provider value={{ collapsed, toggleCollapse, mobileOpen, setMobileOpen }}>
+      <RealtimeProvider>
       <div className="flex min-h-screen bg-muted/20 text-foreground">
         <aside className={cn("sticky top-0 z-30 hidden h-screen shrink-0 flex-col border-r border-border/60 bg-sidebar transition-all duration-300 ease-in-out lg:flex", collapsed ? "w-[80px]" : "w-72")}>
           <Brand collapsed={collapsed} onToggle={toggleCollapse} />
@@ -340,6 +348,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           <main className="flex-1">{children}</main>
         </div>
       </div>
+      </RealtimeProvider>
     </Ctx.Provider>
   );
 }

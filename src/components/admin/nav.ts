@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, Users, Building2, Store, ShoppingBag, CalendarDays, Wallet, Repeat, Scale, Star,
-  LifeBuoy, BarChart3, ShieldCheck, ScrollText, Settings, type LucideIcon,
+  LifeBuoy, BarChart3, ShieldCheck, ScrollText, Settings, Bell, type LucideIcon,
 } from "lucide-react";
 
 export interface NavLeaf { title: string; href: string }
@@ -34,6 +34,7 @@ export const NAV: NavGroup[] = [
   { title: "Disputes & Complaints", icon: Scale, href: "/disputes" },
   { title: "Reviews & Moderation", icon: Star, href: "/reviews" },
   { title: "Support Tickets", icon: LifeBuoy, href: "/support" },
+  { title: "Notifications", icon: Bell, href: "/notifications" },
   { title: "Analytics & Reports", icon: BarChart3, href: "/reports" },
   { title: "Staff & Permissions", icon: ShieldCheck, href: "/roles" },
   { title: "Audit Logs", icon: ScrollText, href: "/audit-logs" },

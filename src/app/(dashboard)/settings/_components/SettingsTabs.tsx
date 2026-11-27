@@ -124,7 +124,7 @@ export default function SettingsTabs() {
     { value: "commission", label: "Commission & fees", hint: "Rates, payouts & tax", icon: Receipt },
     { value: "booking", label: "Booking rules", hint: "Cancellation & scheduling", icon: CalendarClock },
     { value: "payments", label: "Payments", hint: "Methods at checkout", icon: CreditCard },
-    { value: "notifications", label: "Notifications", hint: "Automatic emails & SMS", icon: Bell },
+    { value: "notifications", label: "Notifications", hint: "Automatic emails", icon: Bell },
     { value: "security", label: "Security", hint: "Admin security policy", icon: Lock },
     { value: "maintenance", label: "Maintenance", hint: "Pause the public site", icon: Wrench },
     { value: "account", label: "My account", hint: "Profile & password", icon: UserRound },
@@ -230,9 +230,8 @@ export default function SettingsTabs() {
       )}
 
       {tab === "notifications" && (
-        <SPanel icon={Bell} title="Notification templates" description="Automatic emails and SMS sent by the platform"><div className="grid gap-3 sm:grid-cols-2">
+        <SPanel icon={Bell} title="Notification templates" description="Automatic emails sent by the platform"><div className="grid gap-3 sm:grid-cols-2">
           <ToggleRow title="Order updates — email" checked={s.notifications.orderEmail} onChange={(v) => upd("notifications", { orderEmail: v })} />
-          <ToggleRow title="Order updates — SMS" checked={s.notifications.orderSms} onChange={(v) => upd("notifications", { orderSms: v })} />
           <ToggleRow title="Payout alerts — email" checked={s.notifications.payoutEmail} onChange={(v) => upd("notifications", { payoutEmail: v })} />
           <ToggleRow title="Dispute alerts — email" checked={s.notifications.disputeEmail} onChange={(v) => upd("notifications", { disputeEmail: v })} />
           <ToggleRow title="Marketing emails" desc="Promotions and product news" checked={s.notifications.marketing} onChange={(v) => upd("notifications", { marketing: v })} />
