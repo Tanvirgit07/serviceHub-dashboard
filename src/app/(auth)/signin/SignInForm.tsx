@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
 import {
   Eye, EyeOff, Loader2, ShieldCheck, Mail, Lock,
   BarChart3, Users, ClipboardList, Zap, Droplets, Home, Wrench,
@@ -39,11 +38,8 @@ function Feature({ icon: Icon, text }: { icon: React.ElementType; text: string }
 }
 
 export default function SignInForm() {
-  const router = useRouter();
-  const prefill = process.env.NODE_ENV !== "production";
-  const backend = process.env.NEXT_PUBLIC_ADMIN_BACKEND_AUTH !== "false";
-  const [email, setEmail] = useState(prefill ? "admin@servicehub.com" : "");
-  const [password, setPassword] = useState(prefill ? (backend ? "Admin@12345" : "admin123") : "");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -51,11 +47,15 @@ export default function SignInForm() {
     e.preventDefault();
     setLoading(true);
     const res = await signIn("credentials", { email, password, redirect: false });
-    setLoading(false);
-    if (res?.error) return toast.error(res.error);
+    if (res?.error || !res?.ok) {
+      setLoading(false);
+      return toast.error(res?.error || "Sign in failed. Please try again.");
+    }
     toast.success("Welcome back!");
-    router.push("/");
-    router.refresh();
+    // Full navigation so the fresh session cookie is sent to the server/middleware (no stale router cache).
+    const cb = new URLSearchParams(window.location.search).get("callbackUrl");
+    const target = cb && cb.startsWith("/") && !cb.startsWith("//") && !cb.startsWith("/signin") ? cb : "/";
+    window.location.assign(target);
   }
 
   return (
@@ -198,7 +198,7 @@ export default function SignInForm() {
                 <Input
                   id="email"
                   type="email"
-                  autoComplete="email"
+                  autoComplete="username"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="admin@servicehub.com"

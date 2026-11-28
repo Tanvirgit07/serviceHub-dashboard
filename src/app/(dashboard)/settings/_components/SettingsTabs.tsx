@@ -25,6 +25,7 @@ const DEFAULTS = {
   commission: { defaultRate: 10, platformFee: 5, minPayout: 50, payoutSchedule: "weekly", taxRate: 0 },
   booking: { cancellationHours: 24, autoCompleteDays: 3, maxAdvanceDays: 30, requireProviderAccept: true, allowReschedule: true },
   payments: { card: true, bkash: true, nagad: true, cash: true },
+  cash: { maxOrderAmount: 500, maxProviderDue: 300, maxNoShows: 3, noShowWindowDays: 90 },
   notifications: { orderEmail: true, orderSms: false, payoutEmail: true, disputeEmail: true, marketing: false, weeklyReport: true },
   security: { require2fa: true, sessionMinutes: 120, minPasswordLength: 10, requireSymbols: true, lockoutAttempts: 5 },
   maintenance: { enabled: false, message: "We are performing scheduled maintenance and will be back shortly." },
@@ -226,6 +227,17 @@ export default function SettingsTabs() {
           <ToggleRow title="Cash on service" desc="Customer pays the provider directly" checked={s.payments.cash} onChange={(v) => upd("payments", { cash: v })} />
         </div>
         {!Object.values(s.payments).some(Boolean) && <p className="mt-3 flex items-center gap-2 text-xs font-medium text-rose-600"><AlertTriangle className="h-4 w-4" />At least one payment method must stay enabled.</p>}
+
+        <div className="mt-8 border-t border-border/60 pt-6">
+          <h3 className="text-base font-bold">Cash on service — safety limits</h3>
+          <p className="mt-1 text-sm text-muted-foreground">Cash is collected by the provider, so the platform protects itself and customers. Amounts are in the platform currency. Enter 0 for no limit. Cash jobs are always completed with a 4-digit code the customer reads out.</p>
+          <div className="mt-4 grid gap-5 sm:grid-cols-2">
+            <Field label="Largest cash order" hint="Bigger bookings must be paid by card"><Affix prefix="$" suffix=""><Input className="h-12 rounded-xl text-sm pl-9" type="number" min={0} value={s.cash.maxOrderAmount} onChange={(e) => upd("cash", { maxOrderAmount: num(e.target.value) })} /></Affix></Field>
+            <Field label="Provider cash dues limit" hint="A provider who owes this much commission gets no new cash bookings until it is netted off their card earnings"><Affix prefix="$" suffix=""><Input className="h-12 rounded-xl text-sm pl-9" type="number" min={0} value={s.cash.maxProviderDue} onChange={(e) => upd("cash", { maxProviderDue: num(e.target.value) })} /></Affix></Field>
+            <Field label="Customer no-shows allowed" hint="At this many no-shows the customer loses the cash option"><Input className="h-12 rounded-xl text-sm" type="number" min={0} max={50} value={s.cash.maxNoShows} onChange={(e) => upd("cash", { maxNoShows: Math.round(num(e.target.value)) })} /></Field>
+            <Field label="No-show look-back period" hint="Only no-shows inside this window count"><Affix prefix="" suffix="days"><Input className="h-12 rounded-xl text-sm pr-14" type="number" min={1} max={365} value={s.cash.noShowWindowDays} onChange={(e) => upd("cash", { noShowWindowDays: Math.round(num(e.target.value)) })} /></Affix></Field>
+          </div>
+        </div>
         <SaveBar label="Payment settings" /></SPanel>
       )}
 

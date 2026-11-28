@@ -6,6 +6,7 @@ export interface ApiSettings {
   commission: { defaultRate: number; platformFee: number; minPayout: number; payoutSchedule: string; taxRate: number };
   booking: { cancellationHours: number; autoCompleteDays: number; maxAdvanceDays: number; requireProviderAccept: boolean; allowReschedule: boolean };
   payments: { card: boolean; bkash: boolean; nagad: boolean; cash: boolean };
+  cash: { maxOrderAmount: number; maxProviderDue: number; maxNoShows: number; noShowWindowDays: number };
   notifications: { orderEmail: boolean; orderSms: boolean; payoutEmail: boolean; disputeEmail: boolean; marketing: boolean; weeklyReport: boolean };
   security: { require2fa: boolean; sessionMinutes: number; minPasswordLength: number; requireSymbols: boolean; lockoutAttempts: number };
   maintenance: { enabled: boolean; message: string };

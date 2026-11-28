@@ -1,6 +1,7 @@
 import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { BACKEND_URL, USE_BACKEND_AUTH } from "./backend";
+import { SESSION_COOKIE_NAME } from "./authCookie";
 
 /**
  * Admin authentication.
@@ -49,7 +50,7 @@ export const authOptions: NextAuthOptions = {
   pages: { signIn: "/signin" },
   cookies: {
     sessionToken: {
-      name: "next-auth.session-token-servicehub-admin",
+      name: SESSION_COOKIE_NAME,
       options: { httpOnly: true, sameSite: "lax", path: "/", secure: process.env.NODE_ENV === "production" },
     },
   },
