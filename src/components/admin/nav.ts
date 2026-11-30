@@ -16,6 +16,7 @@ export const NAV: NavGroup[] = [
   { title: "Business Management", icon: Building2, children: [
     { title: "All Businesses", href: "/businesses" },
     { title: "Verification Requests", href: "/verifications" },
+    { title: "Job Circulars", href: "/jobs" },
   ] },
   { title: "Marketplace", icon: Store, children: [
     { title: "Services", href: "/services" },
