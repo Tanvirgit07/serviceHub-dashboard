@@ -11,12 +11,13 @@ export interface ApiReschedule {
 export interface ApiOrder {
   id: string; number: string; status: ApiOrderStatus; paymentStatus: ApiPaymentStatus; paymentMethod: "CARD" | "BKASH" | "NAGAD" | "CASH" | null;
   scheduledAt: string | null; endsAt: string | null; date: string | null; slot: string | null; durationMinutes: number | null;
-  service: { id: string; title: string; image: string | null; category: { id: string; name: string } | null };
+  service: { id: string; title: string; staffCommissionPercent?: number; image: string | null; category: { id: string; name: string } | null };
   provider: { id: string; businessId: string | null; name: string; logoUrl: string | null; phone: string | null; city: string | null };
   customer: { id: string; name: string; email: string; phone: string | null };
   address: { label: string | null; line1: string | null; area: string | null; city: string | null } | null;
   notes: string | null; amount: number; platformFee: number; tax: number; travelFee: number; total: number;
   assignedStaff: { id: string; name: string; role: string | null } | null;
+  assignedTeam?: { id: string; name: string; role: string | null; isLead: boolean }[];
   startedAt: string | null; completedAt: string | null; cancelledAt: string | null;
   cancelledBy: "CUSTOMER" | "PROVIDER" | "ADMIN" | "SYSTEM" | null; cancelReason: string | null; lateCancellation: boolean;
   pendingReschedule: ApiReschedule | null; createdAt: string; updatedAt: string;
@@ -25,7 +26,11 @@ export interface ApiOrderEvent {
   id: string; type: string; title: string | null; note: string | null; actor: { id: string; name: string; role: string } | null;
   fromStatus: ApiOrderStatus | null; toStatus: ApiOrderStatus | null; internal: boolean; createdAt: string;
 }
-export interface ApiOrderDetail extends ApiOrder { events: ApiOrderEvent[]; reschedules: ApiReschedule[] }
+export interface ApiStaffPayoutLine {
+  id: string; staffId: string; staffName: string; staffRole: string;
+  amount: number; status: "UNPAID" | "PAID"; note: string; paidAt: string | null;
+}
+export interface ApiOrderDetail extends ApiOrder { events: ApiOrderEvent[]; reschedules: ApiReschedule[]; staffPayouts?: ApiStaffPayoutLine[] }
 export interface ApiBlockedDate { id: string; date: string; reason: string | null; createdAt: string }
 export interface ApiCalendar { from: string; to: string; timezone: string; orders: ApiOrder[]; blockedDates?: ApiBlockedDate[] }
 export interface ApiProviderOption { id: string; name: string; businessName: string | null; email: string }

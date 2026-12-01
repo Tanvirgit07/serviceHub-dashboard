@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Ban, Calendar, CreditCard, Clock, History, Loader2, Lock, MapPin, Mail, NotebookPen, Package, Phone, ReceiptText, RefreshCw, Repeat, ShoppingBag, Store, Truck, UserRound } from "lucide-react";
+import { Ban, Calendar, CreditCard, Clock, History, Loader2, Lock, MapPin, Mail, NotebookPen, Package, Phone, ReceiptText, RefreshCw, Repeat, ShoppingBag, Store, Truck, UserCheck, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -107,13 +107,43 @@ export default function OrderDetailLive({ id }: { id: string }) {
                 { label: "Scheduled date", value: <span className="inline-flex items-center gap-1.5"><Calendar className="h-4 w-4 text-primary" />{dayLabel(o.date)}</span> },
                 { label: "Time slot", value: <span className="inline-flex items-center gap-1.5"><Clock className="h-4 w-4 text-primary" />{o.slot ?? "—"}{o.durationMinutes ? ` (${o.durationMinutes} min)` : ""}</span> },
                 { label: "Service address", value: <span className="inline-flex items-start gap-1.5"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />{addressLabel(o.address)}</span> },
-                { label: "Assigned staff", value: o.assignedStaff ? `${o.assignedStaff.name}${o.assignedStaff.role ? ` · ${o.assignedStaff.role}` : ""}` : "Not assigned" },
+                { label: "Assigned team", value: (o.assignedTeam?.length ? o.assignedTeam : o.assignedStaff ? [{ ...o.assignedStaff, isLead: true }] : []).length > 0
+                  ? (o.assignedTeam?.length ? o.assignedTeam : [{ ...o.assignedStaff!, isLead: true }])
+                      .map((m) => `${m.name}${m.isLead && (o.assignedTeam?.length ?? 0) > 1 ? " (Lead)" : ""}${m.role ? ` · ${m.role.replace(/_/g, " ")}` : ""}`)
+                      .join(", ")
+                  : "Not assigned" },
                 { label: "Customer notes", value: <span className="whitespace-pre-wrap">{o.notes || "None"}</span> },
                 { label: "Started", value: o.startedAt ? dateTime(o.startedAt) : "—" },
                 { label: "Completed", value: o.completedAt ? dateTime(o.completedAt) : "—" },
               ]} />
             </div>
           </section>
+
+          {o.staffPayouts && o.staffPayouts.length > 0 && (
+            <section className={card}>
+              <div className={head}>
+                <SectionTitle icon={UserCheck} title={`Staff payout breakdown (${o.service.staffCommissionPercent ?? 40}% pool)`} />
+              </div>
+              <div className="divide-y p-6">
+                {o.staffPayouts.map((p) => (
+                  <div key={p.id} className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0 text-sm">
+                    <div>
+                      <p className="font-semibold">{p.staffName}</p>
+                      <p className="text-xs text-muted-foreground">{p.staffRole.replace(/_/g, " ")}{p.note ? ` · ${p.note}` : ""}</p>
+                    </div>
+                    <div className="flex items-center gap-2.5">
+                      <span className="font-bold tabular-nums">{money(p.amount)}</span>
+                      <span className={p.status === "PAID"
+                        ? "rounded-md bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-700"
+                        : "rounded-md bg-amber-500/15 px-2 py-0.5 text-xs font-semibold text-amber-700"}>
+                        {p.status}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
 
           {(o.status === "CANCELLED" || o.cancelledAt) && (
             <section className="overflow-hidden rounded-3xl border border-rose-500/30 bg-rose-500/5 shadow-2xs">
