@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Banknote, CheckCheck, Landmark, Loader2, Lock, Search } from "lucide-react";
+import { Banknote, CheckCheck, Landmark, Loader2, Lock, Search, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs } from "@/components/ui/tabs";
@@ -10,7 +10,7 @@ import { AdminPage, DetailList, PageHeader, Panel, StatCard, StatusBadge, money 
 import { DateRange, LIMIT, ListState, NoteDialog, Pager, ProviderPicker, card, th, useDebounced } from "../../_finance/parts";
 import type { ApiAdminPayout, PayoutStatus } from "@/features/payments/api";
 import { dateTime, label, loadMessage } from "@/features/payments/adapter";
-import { useAdminPayout, useAdminPayouts, useApprovePayout, useMarkPayoutPaid, useRejectPayout } from "@/features/payments/hooks";
+import { useAdminPayout, useAdminPayouts, useApprovePayout, useAutoPayBatch, useAutoPayPayout, useMarkPayoutPaid, useRejectPayout } from "@/features/payments/hooks";
 
 const TABS: PayoutStatus[] = ["REQUESTED", "APPROVED", "PROCESSING", "PAID", "REJECTED"];
 const badge = (p: { status: PayoutStatus }) => <StatusBadge status={p.status === "REQUESTED" ? "PENDING" : p.status} label={label(p.status)} />;
@@ -18,7 +18,7 @@ const canReject = (s: PayoutStatus) => s === "REQUESTED" || s === "APPROVED";
 
 type Action = { p: ApiAdminPayout; mode: "approve" | "reject" | "paid" };
 
-function Detail({ id, onClose, onAction }: { id: string; onClose: () => void; onAction: (a: Action) => void }) {
+function Detail({ id, onClose, onAction, onAutoPay, autoPaying }: { id: string; onClose: () => void; onAction: (a: Action) => void; onAutoPay: (id: string) => void; autoPaying: boolean }) {
   const q = useAdminPayout(id);
   const p = q.data;
   const b = p?.providerBalance;
@@ -51,9 +51,15 @@ function Detail({ id, onClose, onAction }: { id: string; onClose: () => void; on
             <p className="flex items-start gap-2 rounded-xl border border-border/70 bg-muted/30 px-4 py-3 text-xs text-muted-foreground"><Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />Full account numbers are never shown to admins. To send the money, ask the provider or use your bank portal, then enter the transfer reference with “Mark as paid”.</p>
           </div>)}
         <DialogFooter className="gap-2 border-t border-border/60 bg-muted/30 px-6 py-4 sm:justify-between">
-          <div className="flex gap-2">
-            {p?.status === "REQUESTED" && <Button className="h-10 rounded-xl" onClick={() => onAction({ p, mode: "approve" })}>Approve</Button>}
-            {p?.status === "APPROVED" && <Button className="h-10 rounded-xl" onClick={() => onAction({ p, mode: "paid" })}>Mark as paid</Button>}
+          <div className="flex flex-wrap gap-2">
+            {p && (p.status === "REQUESTED" || p.status === "APPROVED") && (
+              <Button className="h-10 gap-1.5 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700" disabled={autoPaying} onClick={() => onAutoPay(p.id)}>
+                {autoPaying ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4" />}
+                Auto-Pay Now
+              </Button>
+            )}
+            {p?.status === "REQUESTED" && <Button variant="outline" className="h-10 rounded-xl" onClick={() => onAction({ p, mode: "approve" })}>Approve</Button>}
+            {p?.status === "APPROVED" && <Button variant="outline" className="h-10 rounded-xl" onClick={() => onAction({ p, mode: "paid" })}>Mark as paid</Button>}
             {p && canReject(p.status) && <Button variant="outline" className="h-10 rounded-xl" onClick={() => onAction({ p, mode: "reject" })}>Reject</Button>}
           </div>
           <Button variant="outline" className="h-10 rounded-xl" onClick={onClose}>Close</Button>
@@ -78,6 +84,8 @@ export default function PayoutsLive() {
   const approve = useApprovePayout();
   const reject = useRejectPayout();
   const markPaid = useMarkPayoutPaid();
+  const autoPay = useAutoPayPayout();
+  const autoPayBatch = useAutoPayBatch();
 
   const q = useAdminPayouts({ page, limit: LIMIT, status: tab, search: dSearch.trim() || undefined, providerId: provider?.id, from: from || undefined, to: to || undefined });
   const counts = q.data?.meta?.counts ?? {};
@@ -95,11 +103,27 @@ export default function PayoutsLive() {
     else if (action.mode === "reject") reject.mutate({ id, note: note ?? "" }, cb);
     else markPaid.mutate({ id, reference: note ?? "" }, cb);
   };
-  const pending = approve.isPending || reject.isPending || markPaid.isPending;
+  const pending = approve.isPending || reject.isPending || markPaid.isPending || autoPay.isPending || autoPayBatch.isPending;
+  const openCount = (counts.REQUESTED ?? 0) + (counts.APPROVED ?? 0);
 
   return (
     <AdminPage>
-      <PageHeader title="Payouts" description="Approve provider withdrawals, then mark them as paid once the money has been sent." />
+      <PageHeader
+        title="Payouts"
+        description="Auto-pay withdrawals in one click via Payout Gateway, or approve and mark them paid manually."
+        actions={
+          openCount > 0 ? (
+            <Button
+              disabled={pending}
+              onClick={() => autoPayBatch.mutate()}
+              className="gap-2 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700"
+            >
+              {autoPayBatch.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4" />}
+              Auto-Pay All Open ({openCount})
+            </Button>
+          ) : undefined
+        }
+      />
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard label="Open payouts" value={money(totals?.open ?? 0)} icon={Banknote} tone="amber" hint={`${(counts.REQUESTED ?? 0) + (counts.APPROVED ?? 0) + (counts.PROCESSING ?? 0)} requests`} />
         <StatCard label="Awaiting transfer" value={counts.APPROVED ?? 0} icon={Landmark} hint="approved, not yet paid" />
@@ -127,15 +151,36 @@ export default function PayoutsLive() {
                 <tbody>{rows.map((r) => (
                   <tr key={r.id} onClick={() => setOpenId(r.id)} className="cursor-pointer border-b border-border/50 transition-colors last:border-0 hover:bg-muted/30">
                     <td className="px-5 py-4"><p className="font-semibold">{r.number}</p><p className="text-xs text-muted-foreground">{r.reference ?? "—"}</p></td>
-                    <td className="px-5 py-4"><p className="text-sm font-semibold">{r.provider.name}</p><p className="text-xs text-muted-foreground">{r.provider.email}</p></td>
+                    <td className="px-5 py-4">
+                      <div className="flex items-center gap-1.5">
+                        <p className="text-sm font-semibold">{r.provider.name}</p>
+                        {r.provider.stripeConnected && (
+                          <span className="rounded-md bg-indigo-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-600">
+                            Stripe Connect
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-muted-foreground">{r.provider.email}</p>
+                    </td>
                     <td className="px-5 py-4"><span className="inline-flex items-center gap-1.5 text-sm"><Landmark className="h-4 w-4 text-muted-foreground" />{r.method.type} {r.method.masked}</span></td>
                     <td className="px-5 py-4 text-right font-semibold">{money(r.amount)}</td>
                     <td className="px-5 py-4 text-sm text-muted-foreground">{dateTime(r.requestedAt)}</td>
                     <td className="px-5 py-4">{badge(r)}</td>
                     <td className="px-5 py-4 text-right" onClick={(e) => e.stopPropagation()}>
                       <div className="flex justify-end gap-1.5">
-                        {r.status === "REQUESTED" && <Button size="sm" onClick={() => start({ p: r, mode: "approve" })}>Approve</Button>}
-                        {r.status === "APPROVED" && <Button size="sm" onClick={() => start({ p: r, mode: "paid" })}>Mark as paid</Button>}
+                        {(r.status === "REQUESTED" || r.status === "APPROVED") && (
+                          <Button
+                            size="sm"
+                            disabled={pending}
+                            className="gap-1 bg-emerald-600 text-white hover:bg-emerald-700"
+                            onClick={() => autoPay.mutate(r.id)}
+                          >
+                            <Zap className="h-3.5 w-3.5" />
+                            Auto-Pay
+                          </Button>
+                        )}
+                        {r.status === "REQUESTED" && <Button size="sm" variant="outline" onClick={() => start({ p: r, mode: "approve" })}>Approve</Button>}
+                        {r.status === "APPROVED" && <Button size="sm" variant="outline" onClick={() => start({ p: r, mode: "paid" })}>Mark as paid</Button>}
                         {canReject(r.status) && <Button size="sm" variant="outline" onClick={() => start({ p: r, mode: "reject" })}>Reject</Button>}
                       </div>
                     </td>
@@ -154,7 +199,7 @@ export default function PayoutsLive() {
         </Panel>
       </div>
 
-      {openId && !action && <Detail id={openId} onClose={() => setOpenId(null)} onAction={start} />}
+      {openId && !action && <Detail id={openId} onClose={() => setOpenId(null)} onAction={start} onAutoPay={(id) => autoPay.mutate(id, { onSuccess: () => setOpenId(null) })} autoPaying={autoPay.isPending} />}
       {action?.mode === "approve" && (
         <NoteDialog title={`Approve ${action.p.number}?`} description={`${money(action.p.amount)} for ${action.p.provider.name}. The amount is reserved from their balance until you mark it as paid.`} fieldLabel="Note to the provider" confirmLabel="Approve payout" pending={pending} error={error} onCancel={close} onConfirm={confirm} />
       )}

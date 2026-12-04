@@ -41,7 +41,7 @@ export interface ApiPayoutMethod { id: string; type: "BANK" | "BKASH" | "NAGAD";
 export interface ApiAdminPayout {
   id: string; number: string; amount: number; currency: string; status: PayoutStatus; method: ApiPayoutMethod; reference: string | null;
   requestedAt: string; decidedAt: string | null; decisionNote: string | null; processedAt: string | null;
-  provider: { id: string; name: string; email: string }; decidedBy: { id: string; name: string } | null;
+  provider: { id: string; name: string; email: string; stripeConnected?: boolean }; decidedBy: { id: string; name: string } | null;
   providerBalance?: { available: number; pending: number; reserved: number; ledger: number };
 }
 export interface ApiCommissionRule {
@@ -85,6 +85,8 @@ export const payoutsApi = {
   approve: (id: string, note?: string) => api.post<ApiAdminPayout>(`/admin/payouts/${id}/approve`, note ? { note } : {}),
   reject: (id: string, note: string) => api.post<ApiAdminPayout>(`/admin/payouts/${id}/reject`, { note }),
   markPaid: (id: string, reference: string) => api.post<ApiAdminPayout>(`/admin/payouts/${id}/mark-paid`, { reference }),
+  autoPay: (id: string) => api.post<ApiAdminPayout>(`/admin/payouts/${id}/auto-pay`, {}),
+  autoPayBatch: () => api.post<{ total: number; paidCount: number; failedCount: number }>("/admin/payouts/auto-pay-batch", {}),
 };
 
 export const commissionsApi = {

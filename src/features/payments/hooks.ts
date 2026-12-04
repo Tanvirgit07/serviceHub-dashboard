@@ -50,6 +50,8 @@ export const useRejectRefund = () => useFinanceMutation((v: { id: string; note: 
 export const useApprovePayout = () => useFinanceMutation((v: { id: string; note?: string }) => payoutsApi.approve(v.id, v.note), "Payout approved");
 export const useRejectPayout = () => useFinanceMutation((v: { id: string; note: string }) => payoutsApi.reject(v.id, v.note), "Payout rejected");
 export const useMarkPayoutPaid = () => useFinanceMutation((v: { id: string; reference: string }) => payoutsApi.markPaid(v.id, v.reference), "Payout marked as paid and recorded in the ledger");
+export const useAutoPayPayout = () => useFinanceMutation((id: string) => payoutsApi.autoPay(id), "Payout auto-paid via gateway and recorded in the ledger");
+export const useAutoPayBatch = () => useFinanceMutation((_v?: void) => payoutsApi.autoPayBatch(), "Batch auto-payout completed");
 export const useCreateRule = () => useFinanceMutation((d: RuleInput) => commissionsApi.create(d), "Commission rule created");
 export const useUpdateRule = () => useFinanceMutation((v: { id: string; data: Parameters<typeof commissionsApi.update>[1] }) => commissionsApi.update(v.id, v.data), "Commission rule updated");
 export const useDeleteRule = () => useFinanceMutation((id: string) => commissionsApi.remove(id), "Commission rule deleted");
