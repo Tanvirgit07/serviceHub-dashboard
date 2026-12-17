@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SessionProvider } from "next-auth/react";
 import { ReactNode, useEffect, useState } from "react";
 import { Toaster } from "sonner";
+import { AdminRealtimeProvider } from "@/components/admin/AdminRealtimeProvider";
 import { detectCountryCurrency, initCurrencySync, useCurrency } from "@/lib/currency";
 interface Props {
   children: ReactNode;
@@ -23,7 +24,7 @@ const AppProvider = ({ children }: Props) => {
   const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: false, retry: 1 } } }));
   return (
     <QueryClientProvider client={queryClient}>
-      <SessionProvider><CurrencyBootstrap>{children}</CurrencyBootstrap></SessionProvider>
+      <SessionProvider><AdminRealtimeProvider><CurrencyBootstrap>{children}</CurrencyBootstrap></AdminRealtimeProvider></SessionProvider>
 
       <Toaster richColors position="top-right" />
     </QueryClientProvider>
