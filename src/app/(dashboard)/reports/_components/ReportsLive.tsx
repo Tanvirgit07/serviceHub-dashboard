@@ -11,10 +11,11 @@ import { analyticsApi, RANGE_ITEMS, REPORT_TABS, type Range, type Report, type R
 import { useReport } from "@/features/analytics/hooks";
 import { ApiError } from "@/lib/apiClient";
 import { Pills } from "../../_components/kit-a";
+import { formatMoney, type CurrencyCode } from "@/lib/currency";
 
 const cell = (v: string | number | undefined, type: Report["columns"][number]["type"], cur: string) => {
   if (v === undefined || v === "") return "—";
-  if (type === "money") return `${cur === "USD" ? "$" : `${cur} `}${Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  if (type === "money") return formatMoney(Number(v), { minimumFractionDigits: 2, maximumFractionDigits: 2, fromCurrency: cur as CurrencyCode });
   if (type === "percent") return `${v}%`;
   if (type === "number") return Number(v).toLocaleString("en-US");
   return String(v);

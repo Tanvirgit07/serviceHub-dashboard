@@ -130,5 +130,7 @@ export function PersonCell({ name, sub, avatar }: { name: string; sub?: string; 
   );
 }
 
-export const money = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+import { formatMoney } from "@/lib/currency";
+
+export const money = (n: number) => formatMoney(n, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 export const shortDate = (iso: string) => new Date(iso).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" });

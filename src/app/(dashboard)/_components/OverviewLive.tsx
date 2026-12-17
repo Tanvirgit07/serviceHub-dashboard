@@ -11,8 +11,9 @@ import { cn } from "@/lib/utils";
 import { RANGE_ITEMS, type Range } from "@/features/analytics/api";
 import { useOverview } from "@/features/analytics/hooks";
 import { Pills } from "./kit-a";
+import { formatMoney, type CurrencyCode } from "@/lib/currency";
 
-const fmt = (n: number, cur = "USD") => `${cur === "USD" ? "$" : `${cur} `}${n.toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
+const fmt = (n: number, cur = "USD") => formatMoney(n, { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2, fromCurrency: cur as CurrencyCode });
 
 /** Platform overview computed by the API from the real orders, accounts and queues (NEXT_PUBLIC_ADMIN_BACKEND_ANALYTICS=true). */
 export default function OverviewLive() {

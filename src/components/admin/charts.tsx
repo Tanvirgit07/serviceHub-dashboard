@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { formatMoney, formatShortMoney } from "@/lib/currency";
 
 export const CHART_COLORS = ["#2563eb", "#10b981", "#f59e0b", "#8b5cf6", "#f43f5e", "#06b6d4"];
 
@@ -21,8 +22,8 @@ export function AreaTrend({ data, xKey = "label", series, height = 280, money }:
         </defs>
         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
         <XAxis dataKey={xKey} tick={axis} tickLine={false} axisLine={false} />
-        <YAxis tick={axis} tickLine={false} axisLine={false} tickFormatter={(v) => (money ? `$${v >= 1000 ? `${v / 1000}k` : v}` : String(v))} />
-        <Tooltip {...tip} formatter={(v: number) => (money ? `$${v.toLocaleString()}` : v.toLocaleString())} />
+        <YAxis tick={axis} tickLine={false} axisLine={false} tickFormatter={(v) => (money ? formatShortMoney(Number(v)) : String(v))} />
+        <Tooltip {...tip} formatter={(v: number) => (money ? formatMoney(Number(v), { minimumFractionDigits: 0, maximumFractionDigits: 2 }) : v.toLocaleString())} />
         {series.length > 1 && <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />}
         {series.map((s, i) => <Area key={s.key} type="monotone" dataKey={s.key} name={s.label} stroke={s.color || CHART_COLORS[i]} strokeWidth={2.5} fill={`url(#g-${s.key})`} />)}
       </AreaChart>
@@ -36,8 +37,8 @@ export function BarCompare({ data, xKey = "label", series, height = 280, money, 
       <BarChart data={data} margin={{ left: -12, right: 8, top: 8 }}>
         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
         <XAxis dataKey={xKey} tick={axis} tickLine={false} axisLine={false} />
-        <YAxis tick={axis} tickLine={false} axisLine={false} tickFormatter={(v) => (money ? `$${v >= 1000 ? `${v / 1000}k` : v}` : String(v))} />
-        <Tooltip {...tip} cursor={{ fill: "rgba(37,99,235,.06)" }} formatter={(v: number) => (money ? `$${v.toLocaleString()}` : v.toLocaleString())} />
+        <YAxis tick={axis} tickLine={false} axisLine={false} tickFormatter={(v) => (money ? formatShortMoney(Number(v)) : String(v))} />
+        <Tooltip {...tip} cursor={{ fill: "rgba(37,99,235,.06)" }} formatter={(v: number) => (money ? formatMoney(Number(v), { minimumFractionDigits: 0, maximumFractionDigits: 2 }) : v.toLocaleString())} />
         {series.length > 1 && <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />}
         {series.map((s, i) => <Bar key={s.key} dataKey={s.key} name={s.label} fill={s.color || CHART_COLORS[i]} radius={[6, 6, 0, 0]} stackId={stacked ? "a" : undefined} maxBarSize={36} />)}
       </BarChart>

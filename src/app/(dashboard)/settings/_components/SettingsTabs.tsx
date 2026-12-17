@@ -18,6 +18,7 @@ import { USE_BACKEND_SETTINGS } from "@/lib/backend";
 import { settingsApi, type SettingsGroup } from "@/features/settings/api";
 import { SETTINGS_KEY, useSettings } from "@/features/settings/hooks";
 import { errorMessage } from "@/features/customers/hooks";
+import { CURRENCY_LIST, useCurrency, type CurrencyCode } from "@/lib/currency";
 
 const KEY = "sh_admin_settings_v1";
 const DEFAULTS = {
@@ -69,6 +70,7 @@ function ToggleRow({ title, desc, checked, onChange }: { title: string; desc?: s
 
 export default function SettingsTabs() {
   const { data: session } = useSession();
+  const { currency: viewCurrency, manual: manualCurrency, country: detectedCountry, setCurrency: setViewCurrency, resetAuto: resetViewCurrency } = useCurrency();
   const [tab, setTab] = useState("general");
   const [s, setS] = useState<Settings>(DEFAULTS);
   const [saved, setSaved] = useState<Settings>(DEFAULTS);
@@ -190,7 +192,27 @@ export default function SettingsTabs() {
         <SPanel icon={Settings2} title="General" description="Brand and regional defaults"><div className="grid gap-6 sm:grid-cols-2">
           <Field label="Platform name"><Input className="h-12 rounded-xl text-sm" value={s.general.name} onChange={(e) => upd("general", { name: e.target.value })} /></Field>
           <Field label="Support email"><Input className="h-12 rounded-xl text-sm" type="email" value={s.general.supportEmail} onChange={(e) => upd("general", { supportEmail: e.target.value })} /></Field>
-          <Field label="Currency"><Pick label="Currency" value={s.general.currency} onChange={(v) => upd("general", { currency: v })} options={["USD", "BDT", "EUR", "GBP"].map((c) => ({ value: c, label: c }))} /></Field>
+          <Field label="Currency"><Pick label="Currency" value={s.general.currency} onChange={(v) => upd("general", { currency: v })} options={["USD", "BDT", "INR", "EUR", "GBP", "AED"].map((c) => ({ value: c, label: c }))} /></Field>
+          <Field label="Your view currency" hint={detectedCountry ? `Auto-detected: ${detectedCountry.name}` : "Auto-detected by country"}>
+            <div className="flex items-center gap-2">
+              <div className="flex-1">
+                <Pick
+                  label="Your view currency"
+                  value={viewCurrency}
+                  onChange={(v) => {
+                    setViewCurrency(v as CurrencyCode);
+                    toast.success(`Dashboard currency switched to ${v}`);
+                  }}
+                  options={CURRENCY_LIST.map((c) => ({ value: c.code, label: `${c.symbol.trim()} · ${c.code} — ${c.name}` }))}
+                />
+              </div>
+              {manualCurrency && (
+                <Button type="button" variant="outline" className="h-12 rounded-xl" onClick={() => { resetViewCurrency(); toast.success("Reset to auto-detected currency"); }}>
+                  Auto
+                </Button>
+              )}
+            </div>
+          </Field>
           <Field label="Timezone"><Pick label="Timezone" value={s.general.timezone} onChange={(v) => upd("general", { timezone: v })} options={["Asia/Dhaka", "UTC", "Asia/Kolkata", "Europe/London"].map((c) => ({ value: c, label: c }))} /></Field>
           <Field label="Default language"><Pick label="Default language" value={s.general.language} onChange={(v) => upd("general", { language: v })} options={["English", "Bangla"].map((c) => ({ value: c, label: c }))} /></Field>
           <Field label="Logo" hint="PNG or SVG, up to 1 MB"><div className="flex items-center gap-4 rounded-2xl border border-border/70 bg-muted/20 p-3"><div className="flex h-12 w-28 items-center justify-center rounded-xl bg-background ring-1 ring-border">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/logo.png" alt="Current logo" className="h-7 w-auto" /></div><Button variant="outline" className="h-10 rounded-xl" onClick={() => toast.info("Logo upload is a demo placeholder")}>Upload new</Button></div></Field>

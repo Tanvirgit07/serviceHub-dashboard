@@ -75,7 +75,9 @@ export const paymentsApi = {
 
 export const refundsApi = {
   list: (q: RefundsFilter & PageQuery) => api.list<ApiAdminRefund>("/admin/refunds", { ...q }).then((r) => paged<ApiAdminRefund, { counts?: Partial<Record<RefundStatus, number>>; totals?: { requested: number; processed: number } }>(r)),
-  approve: (id: string, note?: string) => api.post<ApiAdminRefund>(`/admin/refunds/${id}/approve`, note ? { note } : {}),
+  get: (id: string) => api.get<ApiAdminRefund>(`/admin/refunds/${id}`),
+  approve: (id: string, note?: string, amount?: number) =>
+    api.post<ApiAdminRefund>(`/admin/refunds/${id}/approve`, { ...(note ? { note } : {}), ...(amount !== undefined ? { amount } : {}) }),
   reject: (id: string, note: string) => api.post<ApiAdminRefund>(`/admin/refunds/${id}/reject`, { note }),
 };
 
