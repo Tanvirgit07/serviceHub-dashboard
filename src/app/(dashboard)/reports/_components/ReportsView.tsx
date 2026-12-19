@@ -86,18 +86,18 @@ export default function ReportsView() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel title="Top services" bodyClassName="p-0">
-          <ul>{topServices.map((s, i) => <li key={s.id} className="flex items-center gap-3 border-b border-border/50 px-6 py-4 last:border-0"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-sm font-bold text-primary">{i + 1}</span><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{s.title}</p><p className="text-xs text-muted-foreground">{s.category} · {getProvider(s.providerId)?.name}</p></div><span className="text-sm font-semibold">{s.orders} orders</span></li>)}</ul>
+          <ul>{topServices.map((s, i) => <li key={s.id} className="flex items-center gap-3 border-b border-border/50 px-6 py-4 last:border-0"><span className="flex h-9 w-9 items-center justify-center rounded-md bg-primary/10 text-sm font-bold text-primary">{i + 1}</span><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{s.title}</p><p className="text-xs text-muted-foreground">{s.category} · {getProvider(s.providerId)?.name}</p></div><span className="text-sm font-semibold">{s.orders} orders</span></li>)}</ul>
         </Panel>
         <Panel title="Conversion funnel" description="From visit to paid booking">
-          <div className="space-y-2.5">{FUNNEL.map(([label, pct], i) => <div key={label}><div className="mb-1.5 flex justify-between text-sm"><span className="font-semibold">{label}</span><span className="text-muted-foreground">{pct}%{i > 0 && ` · ${Math.round((pct / FUNNEL[i - 1][1]) * 100)}% of previous`}</span></div><div className="h-8 overflow-hidden rounded-xl bg-muted"><div className="h-full rounded-xl bg-primary" style={{ width: `${pct}%`, opacity: 1 - i * 0.14 }} /></div></div>)}</div>
+          <div className="space-y-2.5">{FUNNEL.map(([label, pct], i) => <div key={label}><div className="mb-1.5 flex justify-between text-sm"><span className="font-semibold">{label}</span><span className="text-muted-foreground">{pct}%{i > 0 && ` · ${Math.round((pct / FUNNEL[i - 1][1]) * 100)}% of previous`}</span></div><div className="h-8 overflow-hidden rounded-md bg-muted"><div className="h-full rounded-md bg-primary" style={{ width: `${pct}%`, opacity: 1 - i * 0.14 }} /></div></div>)}</div>
         </Panel>
       </div>
 
       <Panel title="Report library" description="Generate and download CSV reports for the selected range">
         <div className="grid gap-3 sm:grid-cols-2">{reports.map((r) => (
-          <div key={r.name} className="flex items-center justify-between gap-3 rounded-2xl border border-border/70 p-5 transition-all hover:border-primary/40 hover:shadow-sm">
-            <div className="flex items-start gap-4"><div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary"><FileText className="h-5 w-5" /></div><div><p className="text-base font-bold">{r.name}</p><p className="text-sm text-muted-foreground">{r.desc}</p></div></div>
-            <Button className="h-10 rounded-xl" variant="outline" onClick={() => { downloadCsv(`${r.name.toLowerCase().replace(/\s+/g, "-")}-${range}.csv`, r.rows()); toast.success(`${r.name} downloaded`); }}><Download className="h-4 w-4" />Generate</Button>
+          <div key={r.name} className="flex items-center justify-between gap-3 rounded-md border border-border/70 p-5 transition-all hover:border-primary/40 hover:shadow-sm">
+            <div className="flex items-start gap-4"><div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary"><FileText className="h-5 w-5" /></div><div><p className="text-base font-bold">{r.name}</p><p className="text-sm text-muted-foreground">{r.desc}</p></div></div>
+            <Button className="h-10 rounded-md" variant="outline" onClick={() => { downloadCsv(`${r.name.toLowerCase().replace(/\s+/g, "-")}-${range}.csv`, r.rows()); toast.success(`${r.name} downloaded`); }}><Download className="h-4 w-4" />Generate</Button>
           </div>))}</div>
       </Panel>
     </AdminPage>

@@ -17,7 +17,7 @@ const columns: Column<Service>[] = [
     render: (s) => (
       <div className="flex min-w-0 items-center gap-3.5">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={s.image} alt="" className="h-14 w-14 shrink-0 rounded-2xl object-cover" />
+        <img src={s.image} alt="" className="h-14 w-14 shrink-0 rounded-md object-cover" />
         <div className="min-w-0"><p className="truncate text-sm font-bold">{s.title}</p><p className="truncate text-sm text-muted-foreground">{s.subcategory}</p></div>
       </div>
     ),
@@ -46,7 +46,7 @@ function ServicesDummy() {
   return (
     <AdminPage>
       <PageHeader title="Services" description="All services listed by providers across the marketplace."
-        actions={<Button asChild className="h-11 gap-2 rounded-xl px-5 font-semibold"><Link href="/moderation"><ShieldAlert className="h-4 w-4" />Open moderation queue</Link></Button>} />
+        actions={<Button asChild className="h-11 gap-2 rounded-md px-5 font-semibold"><Link href="/moderation"><ShieldAlert className="h-4 w-4" />Open moderation queue</Link></Button>} />
 
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <StatCard label="Total services" value={SERVICES.length} icon={Store} hint={`${avgRating.toFixed(1)} avg. rating`} />

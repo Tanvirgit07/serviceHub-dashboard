@@ -16,13 +16,29 @@ export default function ProvidersTableLive() {
 
   const header = <PageHeader title="Providers" description="Service professionals and business owners on the marketplace." />;
 
-  if (q.isLoading) return <AdminPage>{header}<div className="flex items-center justify-center gap-3 py-24 text-muted-foreground"><Loader2 className="h-6 w-6 animate-spin" />Loading providers…</div></AdminPage>;
+  if (q.isLoading) {
+    return (
+      <AdminPage>
+        {header}
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="h-28 animate-pulse rounded-md border border-border/80 bg-card" />
+          ))}
+        </div>
+        <div className="grid gap-6 lg:grid-cols-5">
+          <div className="h-72 animate-pulse rounded-md border border-border/80 bg-card lg:col-span-3" />
+          <div className="h-72 animate-pulse rounded-md border border-border/80 bg-card lg:col-span-2" />
+        </div>
+        <div className="h-80 animate-pulse rounded-md border border-border/80 bg-card" />
+      </AdminPage>
+    );
+  }
   if (q.isError) {
     return (
       <AdminPage>
         {header}
         <EmptyState icon={Ban} title="Could not load providers" description={q.error instanceof Error ? q.error.message : "Please try again."} />
-        <div className="flex justify-center"><Button variant="outline" className="h-11 gap-2 rounded-xl" onClick={() => q.refetch()}><RefreshCw className="h-4 w-4" />Try again</Button></div>
+        <div className="flex justify-center"><Button variant="outline" className="h-11 gap-2 rounded-md" onClick={() => q.refetch()}><RefreshCw className="h-4 w-4" />Try again</Button></div>
       </AdminPage>
     );
   }
@@ -59,7 +75,7 @@ export default function ProvidersTableLive() {
             <ul className="space-y-1">
               {top.map((p, i) => (
                 <li key={p.id}>
-                  <Link href={`/providers/${p.id}`} className="flex items-center gap-4 rounded-2xl p-2.5 transition-colors hover:bg-muted/50">
+                  <Link href={`/providers/${p.id}`} className="flex items-center gap-4 rounded-md p-2.5 transition-colors hover:bg-muted/50">
                     <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${i === 0 ? "bg-amber-400/20 text-amber-600" : "bg-muted text-muted-foreground"}`}>{i + 1}</span>
                     <div className="min-w-0 flex-1"><PersonCell name={p.name} sub={p.businessName} avatar={p.avatar} /></div>
                     <span className="text-base font-extrabold tracking-tight">{p.jobs} <span className="text-sm font-normal text-muted-foreground">orders</span></span>

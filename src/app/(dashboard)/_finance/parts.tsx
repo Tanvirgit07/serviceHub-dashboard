@@ -13,7 +13,7 @@ import { useFinanceProviderOptions } from "@/features/payments/hooks";
 import type { PagedMeta } from "@/features/payments/api";
 
 export const LIMIT = 10;
-export const card = "overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs";
+export const card = "overflow-hidden rounded-md border border-border/80 bg-card";
 export const th = "px-5 py-4 font-semibold";
 
 export function useDebounced<T>(value: T, ms = 350) {
@@ -28,14 +28,14 @@ export function ProviderPicker({ value, onChange, placeholder = "Provider…" }:
   const [open, setOpen] = useState(false);
   const q = useFinanceProviderOptions(useDebounced(text));
   if (value) {
-    return <span className="inline-flex h-12 items-center gap-2 rounded-xl border border-border bg-muted/30 px-4 text-sm font-medium">{value.name}<button type="button" aria-label="Clear provider" onClick={() => onChange(null)}><X className="h-4 w-4 text-muted-foreground" /></button></span>;
+    return <span className="inline-flex h-9 items-center gap-2 rounded-md border border-border bg-muted/30 px-3 text-sm font-medium">{value.name}<button type="button" aria-label="Clear provider" onClick={() => onChange(null)}><X className="h-4 w-4 text-muted-foreground" /></button></span>;
   }
   return (
     <div className="relative">
       <Input value={text} onChange={(e) => { setText(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)}
-        placeholder={placeholder} aria-label="Filter by provider" className="h-12 w-[200px] rounded-xl text-sm" />
+        placeholder={placeholder} aria-label="Filter by provider" className="h-9 w-[200px] rounded-md text-sm" />
       {open && (
-        <ul className="absolute z-30 mt-1 max-h-64 w-72 overflow-y-auto rounded-xl border border-border bg-popover p-1 shadow-lg">
+        <ul className="absolute z-30 mt-1 max-h-64 w-72 overflow-y-auto rounded-md border border-border bg-popover p-1 shadow-lg">
           {q.isLoading && <li className="px-3 py-2 text-sm text-muted-foreground">Searching…</li>}
           {q.data?.length === 0 && <li className="px-3 py-2 text-sm text-muted-foreground">No providers found</li>}
           {q.data?.map((p) => (
@@ -52,9 +52,9 @@ export function ProviderPicker({ value, onChange, placeholder = "Provider…" }:
 export function DateRange({ from, to, onFrom, onTo, what = "Date" }: { from: string; to: string; onFrom: (v: string) => void; onTo: (v: string) => void; what?: string }) {
   return (
     <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-      <Input type="date" value={from} max={to || undefined} onChange={(e) => onFrom(e.target.value)} aria-label={`${what} from`} className="h-12 w-[150px] rounded-xl text-sm" />
+      <Input type="date" value={from} max={to || undefined} onChange={(e) => onFrom(e.target.value)} aria-label={`${what} from`} className="h-9 w-[150px] rounded-md text-sm" />
       <span>to</span>
-      <Input type="date" value={to} min={from || undefined} onChange={(e) => onTo(e.target.value)} aria-label={`${what} to`} className="h-12 w-[150px] rounded-xl text-sm" />
+      <Input type="date" value={to} min={from || undefined} onChange={(e) => onTo(e.target.value)} aria-label={`${what} to`} className="h-9 w-[150px] rounded-md text-sm" />
     </div>
   );
 }
@@ -65,9 +65,33 @@ export function Pager({ meta, page, onPage }: { meta?: PagedMeta; page: number; 
     <div className="flex flex-col items-center justify-between gap-2 border-t border-border/60 px-5 py-4 text-sm text-muted-foreground sm:flex-row">
       <span>{!meta || meta.total === 0 ? "0 results" : `Showing ${(meta.page - 1) * meta.limit + 1}–${Math.min(meta.page * meta.limit, meta.total)} of ${meta.total}`}</span>
       <div className="flex items-center gap-1.5">
-        <Button variant="outline" size="icon" className="h-9 w-9 rounded-xl" disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label="Previous page"><ChevronLeft className="h-4 w-4" /></Button>
-        <span className="px-2 font-medium text-foreground">{page} / {pages}</span>
-        <Button variant="outline" size="icon" className="h-9 w-9 rounded-xl" disabled={page >= pages} onClick={() => onPage(page + 1)} aria-label="Next page"><ChevronRight className="h-4 w-4" /></Button>
+        <Button variant="outline" size="icon" className="h-9 w-9 rounded-sm" disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label="Previous page"><ChevronLeft className="h-4 w-4" /></Button>
+        {Array.from({ length: pages }, (_, i) => i + 1)
+          .filter((p) => p === 1 || p === pages || Math.abs(p - page) <= 1)
+          .reduce<(number | "...")[]>((acc, p, idx, arr) => {
+            if (idx > 0 && p - arr[idx - 1]! > 1) acc.push("...");
+            acc.push(p);
+            return acc;
+          }, [])
+          .map((item, idx) =>
+            item === "..." ? (
+              <span key={`dots-${idx}`} className="flex h-9 w-9 items-center justify-center text-xs text-muted-foreground">…</span>
+            ) : (
+              <button
+                key={item}
+                type="button"
+                onClick={() => onPage(item)}
+                className={`flex h-9 w-9 items-center justify-center rounded-sm text-xs font-semibold transition-colors ${
+                  item === page
+                    ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900"
+                    : "border border-border/80 bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
+                }`}
+              >
+                {item}
+              </button>
+            ),
+          )}
+        <Button variant="outline" size="icon" className="h-9 w-9 rounded-sm" disabled={page >= pages} onClick={() => onPage(page + 1)} aria-label="Next page"><ChevronRight className="h-4 w-4" /></Button>
       </div>
     </div>
   );
@@ -75,15 +99,23 @@ export function Pager({ meta, page, onPage }: { meta?: PagedMeta; page: number; 
 
 /** Loading / error / no-access / empty states for a list card. Renders children when there are rows. */
 export function ListState({ q, rows, noun, children }: {
-  q: { isLoading: boolean; isError: boolean; error: unknown; refetch: () => unknown }; rows: number; noun: string; children: React.ReactNode;
+  q: { isLoading: boolean; isFetching?: boolean; isPlaceholderData?: boolean; isError: boolean; error: unknown; refetch: () => unknown }; rows: number; noun: string; children: React.ReactNode;
 }) {
-  if (q.isLoading) return <div className="flex items-center justify-center gap-3 py-24 text-muted-foreground"><Loader2 className="h-6 w-6 animate-spin" />Loading {noun}…</div>;
+  if (q.isLoading || (q.isFetching && q.isPlaceholderData)) {
+    return (
+      <div className="space-y-3 p-5">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <div key={i} className="h-12 animate-pulse rounded-md bg-muted" />
+        ))}
+      </div>
+    );
+  }
   if (q.isError) {
     const forbidden = isForbidden(q.error);
     return (
       <div className="space-y-4 p-6">
         <EmptyState icon={forbidden ? Lock : Ban} title={forbidden ? "No access" : `Could not load ${noun}`} description={loadMessage(q.error)} />
-        {!forbidden && <div className="flex justify-center"><Button variant="outline" className="h-11 gap-2 rounded-xl" onClick={() => q.refetch()}><RefreshCw className="h-4 w-4" />Try again</Button></div>}
+        {!forbidden && <div className="flex justify-center"><Button variant="outline" className="h-9 gap-2 rounded-md" onClick={() => q.refetch()}><RefreshCw className="h-4 w-4" />Try again</Button></div>}
       </div>
     );
   }
@@ -109,19 +141,19 @@ export function NoteDialog({ title, description, fieldLabel, placeholder, confir
   };
   return (
     <Dialog open onOpenChange={(o) => !o && !pending && onCancel()}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto rounded-3xl sm:max-w-xl">
+      <DialogContent className="max-h-[92vh] overflow-y-auto rounded-md sm:max-w-lg">
         <DialogHeader><DialogTitle>{title}</DialogTitle>{description && <DialogDescription>{description}</DialogDescription>}</DialogHeader>
         {children}
         <div className="space-y-2">
           <label htmlFor="note-field" className="text-sm font-semibold">{fieldLabel} {!required && <span className="font-normal text-muted-foreground">(optional)</span>}</label>
           {single
-            ? <Input id="note-field" value={note} onChange={(e) => setNote(e.target.value)} maxLength={maxLength} placeholder={placeholder} className="h-12 rounded-xl" />
-            : <Textarea id="note-field" value={note} onChange={(e) => setNote(e.target.value)} maxLength={maxLength} rows={4} placeholder={placeholder} />}
+            ? <Input id="note-field" value={note} onChange={(e) => setNote(e.target.value)} maxLength={maxLength} placeholder={placeholder} className="h-9 rounded-md" />
+            : <Textarea id="note-field" value={note} onChange={(e) => setNote(e.target.value)} maxLength={maxLength} rows={4} placeholder={placeholder} className="rounded-md" />}
         </div>
-        {error && <p role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">{error}</p>}
-        <DialogFooter className="gap-2 sm:gap-0">
-          <Button variant="outline" className="h-11 rounded-xl" disabled={pending} onClick={onCancel}>Cancel</Button>
-          <Button variant={destructive ? "destructive" : "default"} className="h-11 gap-2 rounded-xl px-6" disabled={pending} onClick={submit}>{pending && <Loader2 className="h-4 w-4 animate-spin" />}{confirmLabel}</Button>
+        {error && <p role="alert" className="rounded-md border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">{error}</p>}
+        <DialogFooter className="gap-2 sm:gap-2">
+          <Button variant="outline" className="h-9 rounded-md" disabled={pending} onClick={onCancel}>Cancel</Button>
+          <Button variant={destructive ? "destructive" : "default"} className="h-9 gap-2 rounded-md px-5" disabled={pending} onClick={submit}>{pending && <Loader2 className="h-4 w-4 animate-spin" />}{confirmLabel}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

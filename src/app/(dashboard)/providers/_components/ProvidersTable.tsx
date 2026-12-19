@@ -48,7 +48,7 @@ function ProvidersTableDummy() {
           <ul className="space-y-1">
             {top.map((p, i) => (
               <li key={p.id}>
-                <Link href={`/providers/${p.id}`} className="flex items-center gap-4 rounded-2xl p-2.5 transition-colors hover:bg-muted/50">
+                <Link href={`/providers/${p.id}`} className="flex items-center gap-4 rounded-md p-2.5 transition-colors hover:bg-muted/50">
                   <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${i === 0 ? "bg-amber-400/20 text-amber-600" : "bg-muted text-muted-foreground"}`}>{i + 1}</span>
                   <div className="min-w-0 flex-1"><PersonCell name={p.name} sub={getBusiness(p.businessId)?.name} avatar={p.avatar} /></div>
                   <span className="hidden items-center gap-1 text-sm font-semibold sm:inline-flex"><Star className="h-4 w-4 fill-amber-400 text-amber-400" />{p.rating}</span>

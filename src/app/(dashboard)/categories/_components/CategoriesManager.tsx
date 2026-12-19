@@ -93,7 +93,7 @@ function CategoriesDummy() {
   return (
     <AdminPage>
       <PageHeader title="Categories" description="Organise the marketplace taxonomy and set per-category commission."
-        actions={<Button className="h-11 gap-2 rounded-xl px-5 font-semibold" onClick={() => setDraft(EMPTY)}><Plus className="h-4 w-4" />New category</Button>} />
+        actions={<Button className="h-11 gap-2 rounded-md px-5 font-semibold" onClick={() => setDraft(EMPTY)}><Plus className="h-4 w-4" />New category</Button>} />
 
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <StatCard label="Categories" value={cats.length} icon={Layers} />
@@ -102,10 +102,10 @@ function CategoriesDummy() {
         <StatCard label="Avg. commission" value={`${avgRate}%`} icon={Percent} tone="amber" />
       </div>
 
-      <div className="flex flex-col gap-3 rounded-3xl border border-border/70 bg-card p-4 shadow-2xs sm:p-5 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 rounded-md border border-border/70 bg-card p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
         <div className="relative lg:w-96">
           <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search categories or subcategories…" aria-label="Search categories" className="h-12 rounded-xl bg-muted/30 pl-11 pr-11 text-sm" />
+          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search categories or subcategories…" aria-label="Search categories" className="h-12 rounded-md bg-muted/30 pl-11 pr-11 text-sm" />
           {query && <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"><X className="h-4 w-4" /></button>}
         </div>
         <FilterPills<Filter> value={filter} onChange={setFilter} items={[{ value: "all", label: "All", count: counts.all }, { value: "on", label: "Active", count: counts.on }, { value: "off", label: "Disabled", count: counts.off }]} />
@@ -117,7 +117,7 @@ function CategoriesDummy() {
             const idx = cats.findIndex((x) => x.id === c.id);
             const sv = servicesIn(c.name);
             return (
-              <li key={c.id} className={cn("overflow-hidden rounded-3xl border bg-card shadow-2xs transition-all hover:-translate-y-0.5 hover:shadow-lg", c.status === "ACTIVE" ? "border-border/70" : "border-dashed border-border")}>
+              <li key={c.id} className={cn("overflow-hidden rounded-md border bg-card transition-all hover:-translate-y-0.5 hover:shadow-lg", c.status === "ACTIVE" ? "border-border/70" : "border-dashed border-border")}>
                 {/* Photo header */}
                 <div className="relative h-44 overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -146,7 +146,7 @@ function CategoriesDummy() {
                   <div className="flex flex-wrap items-center gap-2.5">
                     {c.subcategories.map((s) => editSub?.id === s.id ? (
                       <span key={s.id} className="inline-flex items-center gap-1">
-                        <Input autoFocus value={editSub.value} onChange={(e) => setEditSub({ ...editSub, value: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter") saveSub(); if (e.key === "Escape") setEditSub(null); }} className="h-10 w-40 rounded-xl text-sm" />
+                        <Input autoFocus value={editSub.value} onChange={(e) => setEditSub({ ...editSub, value: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter") saveSub(); if (e.key === "Escape") setEditSub(null); }} className="h-10 w-40 rounded-md text-sm" />
                         <Button size="icon" variant="ghost" className="h-9 w-9" onClick={saveSub} aria-label="Save"><Check className="h-4 w-4" /></Button>
                       </span>
                     ) : (
@@ -158,18 +158,18 @@ function CategoriesDummy() {
                   </div>
 
                   <div className="flex gap-2">
-                    <Input value={newSub[c.id] ?? ""} onChange={(e) => setNewSub((n) => ({ ...n, [c.id]: e.target.value }))} onKeyDown={(e) => e.key === "Enter" && addSub(c)} placeholder="Add subcategory…" aria-label={`Add subcategory to ${c.name}`} className="h-11 rounded-xl text-sm" />
-                    <Button size="icon" variant="outline" className="h-11 w-11 shrink-0 rounded-xl" onClick={() => addSub(c)} aria-label="Add subcategory"><Plus className="h-4 w-4" /></Button>
+                    <Input value={newSub[c.id] ?? ""} onChange={(e) => setNewSub((n) => ({ ...n, [c.id]: e.target.value }))} onKeyDown={(e) => e.key === "Enter" && addSub(c)} placeholder="Add subcategory…" aria-label={`Add subcategory to ${c.name}`} className="h-11 rounded-md text-sm" />
+                    <Button size="icon" variant="outline" className="h-11 w-11 shrink-0 rounded-md" onClick={() => addSub(c)} aria-label="Add subcategory"><Plus className="h-4 w-4" /></Button>
                   </div>
 
                   <div className="flex items-center justify-between border-t border-border/60 pt-4">
                     <div className="flex gap-1.5">
-                      <Button variant="outline" size="icon" className="h-10 w-10 rounded-xl" disabled={idx === 0} onClick={() => move(c.id, -1)} aria-label="Move up"><ArrowUp className="h-4 w-4" /></Button>
-                      <Button variant="outline" size="icon" className="h-10 w-10 rounded-xl" disabled={idx === cats.length - 1} onClick={() => move(c.id, 1)} aria-label="Move down"><ArrowDown className="h-4 w-4" /></Button>
+                      <Button variant="outline" size="icon" className="h-10 w-10 rounded-md" disabled={idx === 0} onClick={() => move(c.id, -1)} aria-label="Move up"><ArrowUp className="h-4 w-4" /></Button>
+                      <Button variant="outline" size="icon" className="h-10 w-10 rounded-md" disabled={idx === cats.length - 1} onClick={() => move(c.id, 1)} aria-label="Move down"><ArrowDown className="h-4 w-4" /></Button>
                     </div>
                     <div className="flex gap-2">
-                      <Button variant="outline" className="h-10 gap-2 rounded-xl" onClick={() => setDraft({ id: c.id, name: c.name, description: c.description, commissionRate: String(c.commissionRate) })}><Pencil className="h-4 w-4" />Edit</Button>
-                      <Button variant="outline" className="h-10 gap-2 rounded-xl text-rose-600 hover:bg-rose-500/10 hover:text-rose-600" onClick={() => setRemove(c.id)}><Trash2 className="h-4 w-4" />Delete</Button>
+                      <Button variant="outline" className="h-10 gap-2 rounded-md" onClick={() => setDraft({ id: c.id, name: c.name, description: c.description, commissionRate: String(c.commissionRate) })}><Pencil className="h-4 w-4" />Edit</Button>
+                      <Button variant="outline" className="h-10 gap-2 rounded-md text-rose-600 hover:bg-rose-500/10 hover:text-rose-600" onClick={() => setRemove(c.id)}><Trash2 className="h-4 w-4" />Delete</Button>
                     </div>
                   </div>
                 </div>
@@ -180,17 +180,17 @@ function CategoriesDummy() {
       )}
 
       <Dialog open={!!draft} onOpenChange={(o) => !o && setDraft(null)}>
-        <DialogContent className="rounded-3xl sm:max-w-2xl">
+        <DialogContent className="rounded-md sm:sm:max-w-lg">
           <DialogHeader><DialogTitle className="text-lg font-bold">{draft?.id ? "Edit category" : "New category"}</DialogTitle><DialogDescription>Customers see the name and description when browsing.</DialogDescription></DialogHeader>
           {draft && <div className="space-y-5">
             <div className="grid gap-5 sm:grid-cols-[1fr_200px]">
-              <div className="space-y-2"><Label htmlFor="cn" className="text-sm font-semibold">Name</Label><Input id="cn" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} className="h-12 rounded-xl text-sm" /></div>
-              <div className="space-y-2"><Label htmlFor="cr" className="text-sm font-semibold">Commission rate (%)</Label><Input id="cr" type="number" min={0} max={50} value={draft.commissionRate} onChange={(e) => setDraft({ ...draft, commissionRate: e.target.value })} className="h-12 rounded-xl text-sm" /></div>
+              <div className="space-y-2"><Label htmlFor="cn" className="text-sm font-semibold">Name</Label><Input id="cn" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} className="h-12 rounded-md text-sm" /></div>
+              <div className="space-y-2"><Label htmlFor="cr" className="text-sm font-semibold">Commission rate (%)</Label><Input id="cr" type="number" min={0} max={50} value={draft.commissionRate} onChange={(e) => setDraft({ ...draft, commissionRate: e.target.value })} className="h-12 rounded-md text-sm" /></div>
             </div>
             <div className="space-y-2"><Label className="text-sm font-semibold">Description</Label>
               <RichTextEditor value={draft.description} onChange={(v) => setDraft((d) => (d ? { ...d, description: v } : d))} placeholder="Describe what services belong in this category…" minHeight={160} /></div>
           </div>}
-          <DialogFooter className="gap-2 sm:gap-0"><Button variant="outline" className="h-11 rounded-xl" onClick={() => setDraft(null)}>Cancel</Button><Button className="h-11 rounded-xl px-6" onClick={save}>{draft?.id ? "Save changes" : "Create category"}</Button></DialogFooter>
+          <DialogFooter className="gap-2 sm:gap-0"><Button variant="outline" className="h-11 rounded-md" onClick={() => setDraft(null)}>Cancel</Button><Button className="h-11 rounded-md px-6" onClick={save}>{draft?.id ? "Save changes" : "Create category"}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 

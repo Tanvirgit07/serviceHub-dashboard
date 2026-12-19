@@ -6,7 +6,7 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import {
-  Bell, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, FileCheck2, LogOut, Menu, PanelLeft, Scale,
+  Bell, CheckCheck, ChevronDown, ChevronLeft, ExternalLink, FileCheck2, LogOut, Menu, PanelLeft, Scale,
   Search, Settings, ShieldCheck, Store, UserRound, Wallet, X, CornerDownLeft,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -47,7 +47,7 @@ function SidebarNav({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?
   }, [pathname]);
 
   return (
-    <nav className="flex-1 space-y-1 overflow-y-auto overflow-x-hidden px-3 py-5">
+    <nav className="flex-1 space-y-1.5 overflow-y-auto overflow-x-hidden px-3 py-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
       {NAV.map((g) => {
         const Icon = g.icon;
         const groupActive = g.href ? isActivePath(pathname, g.href) : !!g.children?.some((c) => isActivePath(pathname, c.href));
@@ -57,10 +57,10 @@ function SidebarNav({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?
         if (g.href || collapsed) {
           return (
             <Link key={g.title} href={target} onClick={onNavigate} title={collapsed ? g.title : undefined}
-              className={cn("group relative flex items-center rounded-xl text-sm font-medium transition-all",
-                collapsed ? "mx-auto h-11 w-11 justify-center" : "h-11 gap-3 px-3.5",
-                groupActive ? "bg-primary font-semibold text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
-              <Icon className="h-5 w-5 shrink-0 transition-transform duration-200 group-hover:scale-110" />
+              className={cn("group relative flex items-center rounded-sm text-sm font-medium transition-colors",
+                collapsed ? "mx-auto h-10 w-10 justify-center" : "h-10 gap-3 px-3",
+                groupActive ? "bg-primary font-semibold text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
+              <Icon className="h-4 w-4 shrink-0" />
               {!collapsed && <span className="truncate">{g.title}</span>}
             </Link>
           );
@@ -70,18 +70,18 @@ function SidebarNav({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?
         return (
           <div key={g.title}>
             <button type="button" onClick={() => setOpen((o) => ({ ...o, [g.title]: !expanded }))}
-              className={cn("flex h-11 w-full items-center gap-3 rounded-xl px-3.5 text-sm font-medium transition-colors",
+              className={cn("flex h-10 w-full items-center gap-3 rounded-sm px-3 text-sm font-medium transition-colors",
                 groupActive ? "bg-primary/10 font-semibold text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
-              <Icon className="h-5 w-5 shrink-0" /><span className="flex-1 truncate text-left">{g.title}</span>
+              <Icon className="h-4 w-4 shrink-0" /><span className="flex-1 truncate text-left">{g.title}</span>
               <ChevronDown className={cn("h-4 w-4 transition-transform", expanded && "rotate-180")} />
             </button>
             {expanded && (
-              <div className="ml-[26px] mt-1 space-y-0.5 border-l border-border pl-3">
+              <div className="ml-[22px] mt-1.5 space-y-1 border-l border-border pl-3">
                 {g.children?.map((c) => {
                   const active = isActivePath(pathname, c.href);
                   return (
                     <Link key={c.href} href={c.href} onClick={onNavigate}
-                      className={cn("flex h-10 items-center rounded-lg px-3 text-sm transition-colors", active ? "bg-primary font-semibold text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
+                      className={cn("flex h-9 items-center rounded-sm px-3 text-sm transition-colors", active ? "bg-primary font-semibold text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
                       {c.title}
                     </Link>
                   );
@@ -97,30 +97,27 @@ function SidebarNav({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?
 
 function Brand({ collapsed, onToggle, onNavigate }: { collapsed: boolean; onToggle?: () => void; onNavigate?: () => void }) {
   return (
-    <>
-      <div className={cn("flex h-16 shrink-0 items-center border-b border-border/60 transition-all duration-300", collapsed ? "justify-center px-2" : "justify-between px-4")}>
-        {collapsed ? (
-          <Link href="/" onClick={onNavigate} title="ServiceHub Admin" className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-sm font-extrabold text-primary-foreground shadow-sm">S</Link>
+    <div className={cn("flex h-16 shrink-0 items-center border-b border-border/60 transition-all duration-300", collapsed ? "justify-center px-2" : "justify-between px-4")}>
+      {collapsed ? (
+        onToggle ? (
+          <button type="button" onClick={onToggle} title="Expand sidebar" className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-sm font-extrabold text-primary-foreground shadow-sm transition-opacity hover:opacity-90">S</button>
         ) : (
-          <div className="flex flex-col gap-1 overflow-hidden" onClick={onNavigate}>
-            <Link href="/" aria-label="ServiceHub admin — home">
-              <Image src="/logo.png" alt="ServiceHub" width={102} height={28} priority style={{ height: 28, width: "auto" }} />
-            </Link>
-            <span className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-              Admin console <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            </span>
-          </div>
-        )}
-        {!collapsed && onToggle && (
-          <Button variant="ghost" size="icon" onClick={onToggle} title="Collapse sidebar" className="hidden h-8 w-8 text-muted-foreground hover:text-foreground lg:flex"><ChevronLeft className="h-4 w-4" /></Button>
-        )}
-      </div>
-      {collapsed && onToggle && (
-        <div className="hidden shrink-0 justify-center border-b border-border/40 py-2 lg:flex">
-          <Button variant="ghost" size="icon" onClick={onToggle} title="Expand sidebar" className="h-7 w-7 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"><ChevronRight className="h-4 w-4" /></Button>
+          <Link href="/" onClick={onNavigate} title="ServiceHub Admin" className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-sm font-extrabold text-primary-foreground shadow-sm">S</Link>
+        )
+      ) : (
+        <div className="flex flex-col gap-0.5 overflow-hidden" onClick={onNavigate}>
+          <Link href="/" aria-label="ServiceHub admin — home">
+            <Image src="/logo.png" alt="ServiceHub" width={123} height={34} priority style={{ height: 34, width: "auto" }} />
+          </Link>
+          <span className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            Admin console <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
+          </span>
         </div>
       )}
-    </>
+      {!collapsed && onToggle && (
+        <Button variant="ghost" size="icon" onClick={onToggle} title="Collapse sidebar" className="hidden h-8 w-8 text-muted-foreground hover:text-foreground lg:flex"><ChevronLeft className="h-4 w-4" /></Button>
+      )}
+    </div>
   );
 }
 
@@ -139,7 +136,7 @@ function SidebarFooter({ collapsed, onNavigate }: { collapsed: boolean; onNaviga
           <Button variant="ghost" size="icon" title="Sign out" onClick={() => signOut({ callbackUrl: "/signin" })} className="h-8 w-8 rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"><LogOut className="h-4 w-4" /></Button>
         </div>
       ) : (
-        <div className="flex items-center justify-between rounded-xl border border-border/60 bg-muted/30 p-2.5">
+        <div className="flex items-center justify-between rounded-md border border-border/60 bg-muted/30 p-2.5">
           <Link href="/settings" onClick={onNavigate} className="group flex min-w-0 flex-1 items-center gap-2.5">
             <Avatar className="h-9 w-9 shrink-0 border border-border transition-colors group-hover:border-primary"><AvatarFallback className="bg-primary/10 text-xs font-bold text-primary">{initials(name)}</AvatarFallback></Avatar>
             <div className="min-w-0 text-left">
@@ -290,7 +287,7 @@ function Header() {
             <ChevronDown className="hidden h-3.5 w-3.5 text-muted-foreground xl:block" />
           </button>
           {menu === "profile" && (
-            <div className="absolute right-0 top-12 z-50 w-64 rounded-2xl border border-border bg-popover p-1.5 shadow-xl animate-in fade-in zoom-in-95 duration-150">
+            <div className="absolute right-0 top-12 z-50 w-64 rounded-md border border-border bg-popover p-1.5 shadow-xl animate-in fade-in zoom-in-95 duration-150">
               <div className="mb-1 border-b border-border/60 px-3 py-2.5"><p className="truncate text-sm font-bold">{name}</p><p className="truncate text-xs text-muted-foreground">{session?.user?.email}</p></div>
               <Link href="/settings" onClick={() => setMenu(null)} className={menuItem}><UserRound className="h-4 w-4 text-muted-foreground" />Account & settings</Link>
               <Link href="/roles" onClick={() => setMenu(null)} className={menuItem}><Settings className="h-4 w-4 text-muted-foreground" />Staff & permissions</Link>
@@ -325,14 +322,14 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     <Ctx.Provider value={{ collapsed, toggleCollapse, mobileOpen, setMobileOpen }}>
       <RealtimeProvider>
       <div className="flex min-h-screen bg-muted/20 text-foreground">
-        <aside className={cn("sticky top-0 z-30 hidden h-screen shrink-0 flex-col border-r border-border/60 bg-sidebar transition-all duration-300 ease-in-out lg:flex", collapsed ? "w-[80px]" : "w-72")}>
+        <aside className={cn("sticky top-0 z-30 hidden h-screen shrink-0 flex-col border-r border-border/60 bg-sidebar transition-all duration-300 ease-in-out lg:flex", collapsed ? "w-[72px]" : "w-64")}>
           <Brand collapsed={collapsed} onToggle={toggleCollapse} />
           <SidebarNav collapsed={collapsed} />
           <SidebarFooter collapsed={collapsed} />
         </aside>
 
         <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-          <SheetContent side="left" className="flex w-72 flex-col gap-0 p-0 lg:hidden [&>button]:hidden">
+          <SheetContent side="left" className="flex w-64 flex-col gap-0 p-0 lg:hidden [&>button]:hidden">
             <SheetTitle className="sr-only">Admin navigation</SheetTitle>
             <div className="relative flex h-full flex-col">
               <Button variant="ghost" size="icon" onClick={() => setMobileOpen(false)} title="Close menu" className="absolute right-3 top-3 z-10 h-8 w-8 text-muted-foreground hover:text-foreground"><X className="h-4 w-4" /></Button>

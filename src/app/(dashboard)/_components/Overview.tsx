@@ -45,7 +45,7 @@ export default function Overview() {
 
   return (
     <AdminPage>
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary to-primary/70 p-6 text-primary-foreground shadow-md sm:p-8">
+      <div className="relative overflow-hidden rounded-md bg-gradient-to-br from-primary to-primary/70 p-6 text-primary-foreground shadow-md sm:p-8">
         <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 right-1/3 h-56 w-56 rounded-full bg-black/10" />
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
@@ -55,8 +55,8 @@ export default function Overview() {
             <p className="mt-2 max-w-xl text-sm text-primary-foreground/80 sm:text-base">You have <b>{pendingVerifications + pendingServices + OPEN_DISPUTES + PAYOUT_REQUESTS}</b> items waiting for review across verifications, services, disputes and payouts.</p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Button asChild size="lg" className="h-12 rounded-xl bg-white px-6 text-primary hover:bg-white/90"><Link href="/verifications"><BadgeCheck className="h-4 w-4" />Review queue</Link></Button>
-            <Button asChild size="lg" variant="outline" className="h-12 rounded-xl border-2 border-white/70 bg-transparent px-6 text-white hover:bg-white hover:text-primary"><Link href="/reports"><BarChart3 className="h-4 w-4" />Reports</Link></Button>
+            <Button asChild size="lg" className="h-12 rounded-md bg-white px-6 text-primary hover:bg-white/90"><Link href="/verifications"><BadgeCheck className="h-4 w-4" />Review queue</Link></Button>
+            <Button asChild size="lg" variant="outline" className="h-12 rounded-md border-2 border-white/70 bg-transparent px-6 text-white hover:bg-white hover:text-primary"><Link href="/reports"><BarChart3 className="h-4 w-4" />Reports</Link></Button>
           </div>
         </div>
       </div>
@@ -64,7 +64,7 @@ export default function Overview() {
       <PageHeader
         title="Platform overview"
         description="Marketplace health across customers, providers, orders and revenue."
-        actions={<Button asChild className="h-11 rounded-xl px-5"><Link href="/orders">View orders<ArrowRight className="h-4 w-4" /></Link></Button>}
+        actions={<Button asChild className="h-11 rounded-md px-5"><Link href="/orders">View orders<ArrowRight className="h-4 w-4" /></Link></Button>}
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -93,8 +93,8 @@ export default function Overview() {
           <ul className="space-y-2">
             {queue.map((q) => (
               <li key={q.label}>
-                <Link href={q.href} className="flex items-center gap-3 rounded-2xl border border-border/70 p-3.5 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary/5 hover:shadow-sm">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary"><q.icon className="h-5 w-5" /></span>
+                <Link href={q.href} className="flex items-center gap-3 rounded-md border border-border/70 p-3.5 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary/5 hover:shadow-sm">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-md bg-primary/10 text-primary"><q.icon className="h-5 w-5" /></span>
                   <span className="flex-1 text-sm font-semibold">{q.label}</span>
                   <span className="rounded-full bg-primary px-2.5 py-1 text-xs font-bold text-primary-foreground">{q.count}</span>
                 </Link>
@@ -157,8 +157,8 @@ export default function Overview() {
               { label: "Approve payouts", href: "/payouts", icon: Banknote },
               { label: "Platform settings", href: "/settings", icon: Wrench },
             ].map((a) => (
-              <Link key={a.label} href={a.href} className="flex items-center gap-3 rounded-2xl border border-border/70 px-3.5 py-3 text-sm font-semibold transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary/5">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary"><a.icon className="h-5 w-5" /></span>{a.label}
+              <Link key={a.label} href={a.href} className="flex items-center gap-3 rounded-md border border-border/70 px-3.5 py-3 text-sm font-semibold transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary/5">
+                <span className="flex h-10 w-10 items-center justify-center rounded-md bg-primary/10 text-primary"><a.icon className="h-5 w-5" /></span>{a.label}
                 <ArrowRight className="ml-auto h-4 w-4 text-muted-foreground" />
               </Link>
             ))}

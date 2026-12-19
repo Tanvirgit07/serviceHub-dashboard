@@ -53,7 +53,7 @@ function OrdersDummy() {
 
   return (
     <AdminPage>
-      <PageHeader title="Orders" description="Monitor every order placed on the platform." actions={<Button variant="outline" onClick={exportCsv} className="h-11 gap-2 rounded-xl px-5 font-semibold"><Download className="h-4 w-4" />Export CSV</Button>} />
+      <PageHeader title="Orders" description="Monitor every order placed on the platform." actions={<Button variant="outline" onClick={exportCsv} className="h-11 gap-2 rounded-md px-5 font-semibold"><Download className="h-4 w-4" />Export CSV</Button>} />
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <StatCard label="Total orders" value={ORDERS.length} icon={ShoppingBag} hint={`${count("PENDING")} pending`} />
         <StatCard label="Completed GMV" value={money(gmv)} icon={Wallet} tone="emerald" />

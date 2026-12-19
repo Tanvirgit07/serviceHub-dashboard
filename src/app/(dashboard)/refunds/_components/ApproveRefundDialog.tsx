@@ -37,7 +37,7 @@ export function ApproveRefundDialog({ refund, pending, error, onCancel, onConfir
 
   return (
     <Dialog open onOpenChange={(o) => !o && !pending && onCancel()}>
-      <DialogContent className="sm:max-w-md rounded-3xl">
+      <DialogContent className="sm:max-w-lg rounded-md">
         <DialogHeader>
           <DialogTitle>Approve {refund.number}?</DialogTitle>
           <DialogDescription>

@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { AdminPage } from "@/components/admin/ui";
 import { adminJobsApi, type AdminJobPost } from "@/features/jobs/api";
 
 const TABS = ["ALL", "OPEN", "MODERATED", "PAUSED", "CLOSED"] as const;
@@ -51,7 +52,7 @@ export default function JobsModeration() {
   }, [jobsQ.data, search]);
 
   return (
-    <div className="space-y-6">
+    <AdminPage>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Agency Job Circulars</h1>
@@ -59,7 +60,7 @@ export default function JobsModeration() {
             Review public staff job circulars posted by verified agencies and moderate suspicious or policy-violating posts.
           </p>
         </div>
-        <Button variant="outline" size="sm" onClick={() => jobsQ.refetch()} className="gap-1.5 rounded-xl">
+        <Button variant="outline" size="sm" onClick={() => jobsQ.refetch()} className="gap-1.5 rounded-md">
           <RefreshCw className="h-4 w-4" />
           Refresh
         </Button>
@@ -73,7 +74,7 @@ export default function JobsModeration() {
               size="sm"
               variant={status === t ? "default" : "outline"}
               onClick={() => setStatus(t)}
-              className="rounded-xl"
+              className="rounded-md"
             >
               {t === "ALL" ? "All" : t.charAt(0) + t.slice(1).toLowerCase()}
             </Button>
@@ -85,24 +86,25 @@ export default function JobsModeration() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search title, agency, role…"
-            className="rounded-xl pl-9"
+            className="rounded-md pl-9"
           />
         </div>
       </div>
 
       {jobsQ.isLoading ? (
-        <div className="flex items-center justify-center gap-2 py-20 text-sm text-muted-foreground">
-          <Loader2 className="h-5 w-5 animate-spin" />
-          Loading job circulars…
+        <div className="space-y-3">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="h-32 animate-pulse rounded-md border border-border/80 bg-card" />
+          ))}
         </div>
       ) : rows.length === 0 ? (
-        <div className="rounded-2xl border border-dashed p-12 text-center">
+        <div className="rounded-md border border-dashed p-12 text-center">
           <Briefcase className="mx-auto mb-2 h-8 w-8 text-muted-foreground" />
           <p className="font-semibold">No job circulars found</p>
           <p className="mt-1 text-xs text-muted-foreground">Agency job posts will appear here for moderation.</p>
         </div>
       ) : (
-        <div className="divide-y rounded-2xl border bg-card shadow-sm">
+        <div className="divide-y rounded-md border border-border/80 bg-card">
           {rows.map((j) => (
             <div key={j.id} className="flex flex-wrap items-start justify-between gap-4 p-5">
               <div className="min-w-0 flex-1 space-y-1.5">
@@ -128,9 +130,12 @@ export default function JobsModeration() {
                   </span>
                   <span>Posted {new Date(j.createdAt).toLocaleDateString()}</span>
                 </div>
-                <p className="line-clamp-2 text-sm text-muted-foreground">{j.description}</p>
+                <div
+                  className="line-clamp-2 text-sm text-muted-foreground [&_p]:m-0"
+                  dangerouslySetInnerHTML={{ __html: j.description }}
+                />
                 {j.moderationNote && (
-                  <p className="rounded-lg bg-destructive/10 px-3 py-1.5 text-xs text-destructive">
+                  <p className="rounded-md bg-destructive/10 px-3 py-1.5 text-xs text-destructive">
                     Moderation note: {j.moderationNote}
                   </p>
                 )}
@@ -141,7 +146,7 @@ export default function JobsModeration() {
                   <Button
                     size="sm"
                     variant="outline"
-                    className="gap-1.5 rounded-xl text-rose-600 hover:bg-rose-500/10"
+                    className="gap-1.5 rounded-md text-rose-600 hover:bg-rose-500/10"
                     onClick={() => {
                       setModerating(j);
                       setNote("");
@@ -155,7 +160,7 @@ export default function JobsModeration() {
                     size="sm"
                     variant="outline"
                     disabled={modMut.isPending}
-                    className="gap-1.5 rounded-xl text-emerald-600"
+                    className="gap-1.5 rounded-md text-emerald-600"
                     onClick={() => modMut.mutate({ id: j.id, nextStatus: "OPEN" })}
                   >
                     <CheckCircle2 className="h-4 w-4" />
@@ -169,7 +174,7 @@ export default function JobsModeration() {
       )}
 
       <Dialog open={!!moderating} onOpenChange={(o) => !o && setModerating(null)}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Moderate Job Circular</DialogTitle>
             <DialogDescription>
@@ -202,6 +207,6 @@ export default function JobsModeration() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </AdminPage>
   );
 }

@@ -80,16 +80,16 @@ export function DataTable<T extends { id: string }>({
   };
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs">
-      <div className="flex flex-col gap-3 border-b border-border/60 p-4 sm:p-5 lg:flex-row lg:items-center">
+    <div className="overflow-hidden rounded-md border border-border/80 bg-card">
+      <div className="flex flex-col gap-3 border-b border-border/60 p-4 lg:flex-row lg:items-center">
         <div className="relative w-full lg:max-w-sm">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder={searchPlaceholder} aria-label="Search" className="h-12 rounded-xl bg-muted/30 pl-11 pr-4 text-sm" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder={searchPlaceholder} aria-label="Search" className="h-9 rounded-md bg-muted/30 pl-9 pr-4 text-sm" />
         </div>
         <div className="flex flex-1 flex-wrap items-center gap-2">
           {filters.map((def) => (
             <Select key={def.key} value={f[def.key] ?? "all"} onValueChange={(v) => { setF((s) => ({ ...s, [def.key]: v })); setPage(1); }}>
-              <SelectTrigger aria-label={def.label} className="h-12 min-w-[160px] rounded-xl text-sm"><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label={def.label} className="h-9 min-w-[160px] rounded-md text-sm"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">{def.label}: All</SelectItem>
                 {def.options.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
@@ -136,12 +136,48 @@ export function DataTable<T extends { id: string }>({
         )}
       </div>
 
-      <div className="flex flex-col items-center justify-between gap-2 border-t border-border/60 px-5 py-4 text-sm text-muted-foreground sm:flex-row">
-        <span>{filtered.length === 0 ? "0 results" : `Showing ${(cur - 1) * pageSize + 1}–${Math.min(cur * pageSize, filtered.length)} of ${filtered.length}`}{selectable && sel.length > 0 && ` · ${sel.length} selected`}</span>
+      <div className="flex flex-col items-center justify-between gap-3 border-t border-border/60 px-5 py-3.5 text-xs text-muted-foreground sm:flex-row">
+        <span>
+          {filtered.length === 0
+            ? "0 results"
+            : `Showing ${(cur - 1) * pageSize + 1}–${Math.min(cur * pageSize, filtered.length)} of ${filtered.length}`}
+          {selectable && sel.length > 0 && ` · ${sel.length} selected`}
+        </span>
         <div className="flex items-center gap-1.5">
-          <Button variant="outline" size="icon" className="h-9 w-9 rounded-xl" disabled={cur <= 1} onClick={() => setPage(cur - 1)} aria-label="Previous page"><ChevronLeft className="h-4 w-4" /></Button>
-          <span className="px-2 font-medium text-foreground">{cur} / {pages}</span>
-          <Button variant="outline" size="icon" className="h-9 w-9 rounded-xl" disabled={cur >= pages} onClick={() => setPage(cur + 1)} aria-label="Next page"><ChevronRight className="h-4 w-4" /></Button>
+          <Button variant="outline" size="icon" className="h-9 w-9 rounded-sm" disabled={cur <= 1} onClick={() => setPage(cur - 1)} aria-label="Previous page">
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+          {Array.from({ length: pages }, (_, i) => i + 1)
+            .filter((p) => p === 1 || p === pages || Math.abs(p - cur) <= 1)
+            .reduce<(number | "...")[]>((acc, p, idx, arr) => {
+              if (idx > 0 && p - arr[idx - 1]! > 1) acc.push("...");
+              acc.push(p);
+              return acc;
+            }, [])
+            .map((item, idx) =>
+              item === "..." ? (
+                <span key={`dots-${idx}`} className="flex h-9 w-9 items-center justify-center text-xs text-muted-foreground">
+                  …
+                </span>
+              ) : (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => setPage(item)}
+                  className={cn(
+                    "flex h-9 w-9 items-center justify-center rounded-sm text-xs font-semibold transition-colors",
+                    item === cur
+                      ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900"
+                      : "border border-border/80 bg-background text-muted-foreground hover:bg-muted hover:text-foreground",
+                  )}
+                >
+                  {item}
+                </button>
+              ),
+            )}
+          <Button variant="outline" size="icon" className="h-9 w-9 rounded-sm" disabled={cur >= pages} onClick={() => setPage(cur + 1)} aria-label="Next page">
+            <ChevronRight className="h-4 w-4" />
+          </Button>
         </div>
       </div>
     </div>

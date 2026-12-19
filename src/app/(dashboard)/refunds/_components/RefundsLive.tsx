@@ -66,15 +66,14 @@ export default function RefundsLive() {
         <div className="min-w-0 space-y-4">
           <Tabs value={tab} onChange={(v) => { setTab(v as RefundStatus); setPage(1); }} items={TABS.map((s) => ({ value: s, label: label(s), count: counts[s] ?? 0 }))} />
           <div className={card}>
-            <div className="flex flex-col gap-3 border-b border-border/60 p-4 sm:p-5 lg:flex-row lg:items-center">
+            <div className="flex flex-col gap-3 border-b border-border/60 p-4 lg:flex-row lg:items-center">
               <div className="relative w-full lg:max-w-xs">
-                <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input value={search} onChange={(e) => reset(setSearch)(e.target.value)} placeholder="Search refund, order, customer…" aria-label="Search" className="h-12 rounded-xl bg-muted/30 pl-11 text-sm" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input value={search} onChange={(e) => reset(setSearch)(e.target.value)} placeholder="Search refund, order, customer…" aria-label="Search" className="h-9 rounded-md bg-muted/30 pl-9 text-sm" />
               </div>
               <div className="flex flex-1 flex-wrap items-center gap-2">
                 <ProviderPicker value={provider} onChange={reset(setProvider)} />
                 <DateRange from={from} to={to} onFrom={reset(setFrom)} onTo={reset(setTo)} what="Requested" />
-                {q.isFetching && <Loader2 className="ml-auto h-4 w-4 animate-spin text-muted-foreground" />}
               </div>
             </div>
             <ListState q={q} rows={rows.length} noun="refunds">

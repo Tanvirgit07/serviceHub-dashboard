@@ -68,43 +68,64 @@ export default function SubscriptionsLive() {
 
   return (
     <AdminPage>
-      <PageHeader title="Subscriptions" description="Manage provider plans, confirm payments and watch recurring revenue." actions={<Button className="h-11 rounded-xl px-5" onClick={() => openEdit()}><Plus className="h-4 w-4" />New plan</Button>} />
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Monthly recurring revenue" value={money(s?.mrr ?? 0)} icon={Repeat} hint="active paid subscriptions" />
-        <StatCard label="Active subscriptions" value={s?.active ?? 0} icon={Users} tone="emerald" hint={`of ${meta?.totalProviders ?? 0} providers`} />
-        <StatCard label="Churn (30 days)" value={`${s?.churnRate ?? 0}%`} icon={TrendingDown} tone="rose" hint={`${s?.churned30d ?? 0} cancelled or expired`} />
-        <StatCard label="In trial" value={s?.trialing ?? 0} icon={Crown} tone="amber" hint="free trials running" />
-      </div>
+      <PageHeader title="Subscriptions" description="Manage provider plans, confirm payments and watch recurring revenue." actions={<Button className="h-9 gap-1.5 rounded-md px-4 text-xs font-semibold" onClick={() => openEdit()}><Plus className="h-4 w-4" />New plan</Button>} />
+      {q.isLoading ? (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="h-28 animate-pulse rounded-md border border-border/80 bg-card" />
+          ))}
+        </div>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <StatCard label="Monthly recurring revenue" value={money(s?.mrr ?? 0)} icon={Repeat} hint="active paid subscriptions" />
+          <StatCard label="Active subscriptions" value={s?.active ?? 0} icon={Users} tone="emerald" hint={`of ${meta?.totalProviders ?? 0} providers`} />
+          <StatCard label="Churn (30 days)" value={`${s?.churnRate ?? 0}%`} icon={TrendingDown} tone="rose" hint={`${s?.churned30d ?? 0} cancelled or expired`} />
+          <StatCard label="In trial" value={s?.trialing ?? 0} icon={Crown} tone="amber" hint="free trials running" />
+        </div>
+      )}
 
-      <div className="grid gap-4 md:grid-cols-3">
-        {(plans.data ?? []).map((p) => (
-          <div key={p.id} className={`relative flex flex-col rounded-3xl border bg-card p-6 shadow-2xs ${p.isPopular ? "border-primary ring-2 ring-primary/20" : "border-border/70"} ${p.isActive ? "" : "opacity-60"}`}>
-            {p.isPopular && <Badge className="absolute -top-3 left-6 px-3 py-1 text-xs">Most popular</Badge>}
-            <div className="flex items-start justify-between gap-3">
-              <div><h3 className="text-xl font-extrabold">{p.name}{p.isDefault && <span className="ml-2 align-middle text-xs font-semibold text-muted-foreground">default</span>}</h3>
-                <p className="mt-1 text-3xl font-extrabold">{money(p.monthlyPrice)}<span className="text-sm font-normal text-muted-foreground">/mo · {money(p.yearlyPrice)}/yr</span></p></div>
-              <Switch checked={p.isActive} disabled={p.isDefault || act.updatePlan.isPending} onCheckedChange={(v) => act.updatePlan.mutate({ id: p.id, data: { isActive: v } })} aria-label={`Toggle ${p.name}`} />
+      {plans.isLoading ? (
+        <div className="grid gap-4 md:grid-cols-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="h-80 animate-pulse rounded-md border border-border/80 bg-card" />
+          ))}
+        </div>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-3">
+          {(plans.data ?? []).map((p) => (
+            <div key={p.id} className={`relative flex flex-col rounded-md border bg-card p-6 ${p.isPopular ? "border-primary ring-2 ring-primary/20" : "border-border/70"} ${p.isActive ? "" : "opacity-60"}`}>
+              {p.isPopular && <Badge className="absolute -top-3 left-6 px-3 py-1 text-xs">Most popular</Badge>}
+              <div className="flex items-start justify-between gap-3">
+                <div><h3 className="text-xl font-bold">{p.name}{p.isDefault && <span className="ml-2 align-middle text-xs font-semibold text-muted-foreground">default</span>}</h3>
+                  <p className="mt-1 text-2xl font-bold tabular-nums">{money(p.monthlyPrice)}<span className="text-sm font-normal text-muted-foreground">/mo · {money(p.yearlyPrice)}/yr</span></p></div>
+                <Switch checked={p.isActive} disabled={p.isDefault || act.updatePlan.isPending} onCheckedChange={(v) => act.updatePlan.mutate({ id: p.id, data: { isActive: v } })} aria-label={`Toggle ${p.name}`} />
+              </div>
+              {p.description && <RichText html={p.description} className="mt-4 text-sm leading-relaxed text-muted-foreground" />}
+              <ul className="mt-4 flex-1 space-y-2.5 text-sm">{p.features.map((f) => <li key={f} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />{f}</li>)}</ul>
+              <div className="mt-4 grid grid-cols-4 gap-2 border-t border-border/70 pt-4 text-center"><div><p className="text-base font-bold">{p.maxServices}</p><p className="text-[11px] text-muted-foreground">services</p></div><div><p className="text-base font-bold">{p.maxStaff}</p><p className="text-[11px] text-muted-foreground">staff</p></div><div><p className="text-base font-bold">{p.commissionDiscount}%</p><p className="text-[11px] text-muted-foreground">commission off</p></div><div><p className="text-base font-bold">{p.subscribers}</p><p className="text-[11px] text-muted-foreground">subscribers</p></div></div>
+              <Button variant="outline" className="mt-5 h-9 rounded-md text-xs font-semibold" onClick={() => openEdit(p)}><Pencil className="h-3.5 w-3.5" />Edit plan</Button>
             </div>
-            {p.description && <RichText html={p.description} className="mt-4 text-sm leading-relaxed text-muted-foreground" />}
-            <ul className="mt-4 flex-1 space-y-2.5 text-sm">{p.features.map((f) => <li key={f} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />{f}</li>)}</ul>
-            <div className="mt-4 grid grid-cols-4 gap-2 border-t border-border/70 pt-4 text-center"><div><p className="text-base font-bold">{p.maxServices}</p><p className="text-[11px] text-muted-foreground">services</p></div><div><p className="text-base font-bold">{p.maxStaff}</p><p className="text-[11px] text-muted-foreground">staff</p></div><div><p className="text-base font-bold">{p.commissionDiscount}%</p><p className="text-[11px] text-muted-foreground">commission off</p></div><div><p className="text-base font-bold">{p.subscribers}</p><p className="text-[11px] text-muted-foreground">subscribers</p></div></div>
-            <Button variant="outline" className="mt-5 h-11 rounded-xl" onClick={() => openEdit(p)}><Pencil className="h-4 w-4" />Edit plan</Button>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
-      <Panel title="Revenue" description="Paid subscription invoices over the last 6 months"><AreaTrend data={(meta?.trend ?? []).map((t) => ({ label: t.label, revenue: t.revenue }))} series={[{ key: "revenue", label: "Revenue" }]} money height={220} /></Panel>
+      <Panel title="Revenue" description="Paid subscription invoices over the last 6 months">
+        {q.isLoading ? (
+          <div className="h-[220px] animate-pulse rounded-md bg-muted" />
+        ) : (
+          <AreaTrend data={(meta?.trend ?? []).map((t) => ({ label: t.label, revenue: t.revenue }))} series={[{ key: "revenue", label: "Revenue" }]} money height={220} />
+        )}
+      </Panel>
 
       <Tabs value={tab} onChange={(v) => setTab(v as typeof tab)} items={[{ value: "subs", label: "Subscriptions", count: meta?.total ?? 0 }, { value: "invoices", label: "Invoices", count: inv.data?.meta.pending ?? 0 }]} />
 
       {tab === "subs" ? (
         <div className={card}>
-          <div className="flex flex-col gap-3 border-b border-border/60 p-4 sm:p-5 lg:flex-row lg:items-center">
-            <div className="relative w-full lg:max-w-xs"><Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input value={search} onChange={(e) => reset(setSearch)(e.target.value)} placeholder="Search provider or SUB number…" aria-label="Search" className="h-12 rounded-xl bg-muted/30 pl-11 text-sm" /></div>
+          <div className="flex flex-col gap-3 border-b border-border/60 p-4 lg:flex-row lg:items-center">
+            <div className="relative w-full lg:max-w-xs"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input value={search} onChange={(e) => reset(setSearch)(e.target.value)} placeholder="Search provider or SUB number…" aria-label="Search" className="h-9 rounded-md bg-muted/30 pl-9 text-sm" /></div>
             <div className="flex flex-1 flex-wrap items-center gap-2">
-              <Select value={status} onValueChange={reset(setStatus)}><SelectTrigger aria-label="Status" className="h-12 w-[150px] rounded-xl"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Any status</SelectItem>{["ACTIVE", "TRIALING", "EXPIRED", "CANCELLED"].map((x) => <SelectItem key={x} value={x}>{x[0] + x.slice(1).toLowerCase()}</SelectItem>)}</SelectContent></Select>
-              <Select value={planId} onValueChange={reset(setPlanId)}><SelectTrigger aria-label="Plan" className="h-12 w-[150px] rounded-xl"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Any plan</SelectItem>{(plans.data ?? []).map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent></Select>
-              {q.isFetching && <Loader2 className="ml-auto h-4 w-4 animate-spin text-muted-foreground" />}
+              <Select value={status} onValueChange={reset(setStatus)}><SelectTrigger aria-label="Status" className="h-9 w-[150px] rounded-md"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Any status</SelectItem>{["ACTIVE", "TRIALING", "EXPIRED", "CANCELLED"].map((x) => <SelectItem key={x} value={x}>{x[0] + x.slice(1).toLowerCase()}</SelectItem>)}</SelectContent></Select>
+              <Select value={planId} onValueChange={reset(setPlanId)}><SelectTrigger aria-label="Plan" className="h-9 w-[150px] rounded-md"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Any plan</SelectItem>{(plans.data ?? []).map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent></Select>
             </div>
           </div>
           <ListState q={q} rows={rows.length} noun="subscriptions">
@@ -131,7 +152,7 @@ export default function SubscriptionsLive() {
       ) : (
         <div className={card}>
           <div className="flex items-center gap-2 border-b border-border/60 p-4 sm:p-5"><Receipt className="h-4 w-4 text-muted-foreground" />
-            <Select value={invStatus} onValueChange={(v) => { setInvStatus(v); setInvPage(1); }}><SelectTrigger aria-label="Invoice status" className="h-11 w-[170px] rounded-xl"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="PENDING">Waiting for payment</SelectItem><SelectItem value="PAID">Paid</SelectItem><SelectItem value="VOID">Void</SelectItem><SelectItem value="all">All</SelectItem></SelectContent></Select></div>
+            <Select value={invStatus} onValueChange={(v) => { setInvStatus(v); setInvPage(1); }}><SelectTrigger aria-label="Invoice status" className="h-11 w-[170px] rounded-md"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="PENDING">Waiting for payment</SelectItem><SelectItem value="PAID">Paid</SelectItem><SelectItem value="VOID">Void</SelectItem><SelectItem value="all">All</SelectItem></SelectContent></Select></div>
           <ListState q={inv} rows={inv.data?.data.length ?? 0} noun="invoices">
             <div className="overflow-x-auto"><table className="w-full min-w-[820px] text-left text-sm">
               <thead><tr className="border-b border-border/60 bg-muted/40 text-xs uppercase tracking-wide text-muted-foreground"><th className={th}>Invoice</th><th className={th}>Provider</th><th className={th}>Plan</th><th className={`${th} text-right`}>Amount</th><th className={th}>Status</th><th className={`${th} text-right`}>Actions</th></tr></thead>
@@ -150,23 +171,23 @@ export default function SubscriptionsLive() {
       )}
 
       <Dialog open={!!edit} onOpenChange={(o) => !o && setEdit(null)}>
-        <DialogContent className="max-h-[92vh] overflow-y-auto rounded-3xl sm:max-w-2xl">
+        <DialogContent className="max-h-[92vh] overflow-y-auto rounded-md sm:max-w-2xl">
           {edit && (<>
             <DialogHeader><DialogTitle>{edit.id ? `Edit ${edit.name}` : "Create plan"}</DialogTitle><DialogDescription>Limits and prices apply to everyone on the plan from the next action / billing cycle.</DialogDescription></DialogHeader>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-2 sm:col-span-2"><label className="text-sm font-semibold">Plan name</label><Input className="h-12 rounded-xl" value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} /></div>
-              <div className="space-y-2"><label className="text-sm font-semibold">Monthly price</label><Input className="h-12 rounded-xl" type="number" min="0" disabled={edit.isDefault} value={edit.monthlyPrice} onChange={(e) => setEdit({ ...edit, monthlyPrice: num(e.target.value) })} /></div>
-              <div className="space-y-2"><label className="text-sm font-semibold">Yearly price</label><Input className="h-12 rounded-xl" type="number" min="0" disabled={edit.isDefault} value={edit.yearlyPrice} onChange={(e) => setEdit({ ...edit, yearlyPrice: num(e.target.value) })} /></div>
-              <div className="space-y-2"><label className="text-sm font-semibold">Max services</label><Input className="h-12 rounded-xl" type="number" min="1" value={edit.maxServices} onChange={(e) => setEdit({ ...edit, maxServices: num(e.target.value) })} /></div>
-              <div className="space-y-2"><label className="text-sm font-semibold">Max team members</label><Input className="h-12 rounded-xl" type="number" min="1" value={edit.maxStaff} onChange={(e) => setEdit({ ...edit, maxStaff: num(e.target.value) })} /></div>
-              <div className="space-y-2"><label className="text-sm font-semibold">Commission discount (points)</label><Input className="h-12 rounded-xl" type="number" min="0" max="20" step="0.5" value={edit.commissionDiscount} onChange={(e) => setEdit({ ...edit, commissionDiscount: num(e.target.value) })} /></div>
-              <div className="space-y-2"><label className="text-sm font-semibold">Free trial (days, 0 = none)</label><Input className="h-12 rounded-xl" type="number" min="0" max="90" value={edit.trialDays} onChange={(e) => setEdit({ ...edit, trialDays: num(e.target.value) })} /></div>
-              <div className="space-y-2 sm:col-span-2"><label className="text-sm font-semibold">Description</label><RichTextEditor value={edit.description ?? ""} onChange={(html) => setEdit((e) => (e ? { ...e, description: html } : e))} placeholder="What does this plan offer?" minHeight={110} /></div>
-              <div className="space-y-2 sm:col-span-2"><label className="text-sm font-semibold">Features (one per line)</label><Textarea className="min-h-[110px] rounded-xl" value={edit.featuresText} onChange={(e) => setEdit({ ...edit, featuresText: e.target.value })} /></div>
+            <div className="grid gap-3.5 sm:grid-cols-2">
+              <div className="space-y-1.5 sm:col-span-2"><label className="block text-xs font-semibold">Plan name</label><Input className="h-9 rounded-md text-sm" value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} /></div>
+              <div className="space-y-1.5"><label className="block text-xs font-semibold">Monthly price</label><Input className="h-9 rounded-md text-sm" type="number" min="0" disabled={edit.isDefault} value={edit.monthlyPrice} onChange={(e) => setEdit({ ...edit, monthlyPrice: num(e.target.value) })} /></div>
+              <div className="space-y-1.5"><label className="block text-xs font-semibold">Yearly price</label><Input className="h-9 rounded-md text-sm" type="number" min="0" disabled={edit.isDefault} value={edit.yearlyPrice} onChange={(e) => setEdit({ ...edit, yearlyPrice: num(e.target.value) })} /></div>
+              <div className="space-y-1.5"><label className="block text-xs font-semibold">Max services</label><Input className="h-9 rounded-md text-sm" type="number" min="1" value={edit.maxServices} onChange={(e) => setEdit({ ...edit, maxServices: num(e.target.value) })} /></div>
+              <div className="space-y-1.5"><label className="block text-xs font-semibold">Max team members</label><Input className="h-9 rounded-md text-sm" type="number" min="1" value={edit.maxStaff} onChange={(e) => setEdit({ ...edit, maxStaff: num(e.target.value) })} /></div>
+              <div className="space-y-1.5"><label className="block text-xs font-semibold">Commission discount (points)</label><Input className="h-9 rounded-md text-sm" type="number" min="0" max="20" step="0.5" value={edit.commissionDiscount} onChange={(e) => setEdit({ ...edit, commissionDiscount: num(e.target.value) })} /></div>
+              <div className="space-y-1.5"><label className="block text-xs font-semibold">Free trial (days, 0 = none)</label><Input className="h-9 rounded-md text-sm" type="number" min="0" max="90" value={edit.trialDays} onChange={(e) => setEdit({ ...edit, trialDays: num(e.target.value) })} /></div>
+              <div className="space-y-1.5 sm:col-span-2"><label className="block text-xs font-semibold">Description</label><RichTextEditor value={edit.description ?? ""} onChange={(html) => setEdit((e) => (e ? { ...e, description: html } : e))} placeholder="What does this plan offer?" minHeight={110} /></div>
+              <div className="space-y-1.5 sm:col-span-2"><label className="block text-xs font-semibold">Features (one per line)</label><Textarea className="min-h-[110px] rounded-md text-sm" value={edit.featuresText} onChange={(e) => setEdit({ ...edit, featuresText: e.target.value })} /></div>
               <label className="flex items-center gap-2 text-sm"><Switch checked={edit.isActive} disabled={edit.isDefault} onCheckedChange={(v) => setEdit({ ...edit, isActive: v })} />Active (visible to providers)</label>
               <label className="flex items-center gap-2 text-sm"><Switch checked={edit.isPopular} onCheckedChange={(v) => setEdit({ ...edit, isPopular: v })} />Highlight as most popular</label>
             </div>
-            <DialogFooter><Button variant="outline" className="h-11 rounded-xl" onClick={() => setEdit(null)}>Cancel</Button><Button className="h-11 rounded-xl px-6" disabled={act.createPlan.isPending || act.updatePlan.isPending} onClick={savePlan}>Save plan</Button></DialogFooter>
+            <DialogFooter><Button variant="outline" className="h-9 rounded-md text-xs font-semibold" onClick={() => setEdit(null)}>Cancel</Button><Button className="h-9 rounded-md px-5 text-xs font-semibold" disabled={act.createPlan.isPending || act.updatePlan.isPending} onClick={savePlan}>Save plan</Button></DialogFooter>
           </>)}
         </DialogContent>
       </Dialog>
@@ -175,14 +196,14 @@ export default function SubscriptionsLive() {
         <NoteDialog title={`Change plan — ${change.provider.name}`} description={`Currently ${change.plan.name} (${change.interval.toLowerCase()}). The change is immediate and free; the provider is told.`} fieldLabel="Reason (shown to the provider)" confirmLabel="Change plan" required pending={act.change.isPending} error={error} onCancel={() => { setChange(null); setError(null); }}
           onConfirm={(note) => act.change.mutate({ ref: change.number, planId: newPlan, interval: newInterval, reason: note ?? "" }, { onSuccess: () => { setChange(null); setError(null); }, onError: onErr })}>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Select value={newPlan} onValueChange={setNewPlan}><SelectTrigger aria-label="New plan" className="h-12 rounded-xl"><SelectValue /></SelectTrigger><SelectContent>{(plans.data ?? []).filter((p) => !p.isDefault && (p.isActive || p.id === change.plan.id)).map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent></Select>
-            <Select value={newInterval} onValueChange={(v) => setNewInterval(v as Interval)}><SelectTrigger aria-label="Interval" className="h-12 rounded-xl"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="MONTHLY">Monthly</SelectItem><SelectItem value="YEARLY">Yearly</SelectItem></SelectContent></Select>
+            <Select value={newPlan} onValueChange={setNewPlan}><SelectTrigger aria-label="New plan" className="h-12 rounded-md"><SelectValue /></SelectTrigger><SelectContent>{(plans.data ?? []).filter((p) => !p.isDefault && (p.isActive || p.id === change.plan.id)).map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent></Select>
+            <Select value={newInterval} onValueChange={(v) => setNewInterval(v as Interval)}><SelectTrigger aria-label="Interval" className="h-12 rounded-md"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="MONTHLY">Monthly</SelectItem><SelectItem value="YEARLY">Yearly</SelectItem></SelectContent></Select>
           </div>
         </NoteDialog>
       )}
       {cancel && <NoteDialog title={`Cancel ${cancel.number}?`} description="By default the provider keeps the plan until the end of the period." fieldLabel="Reason" confirmLabel="Cancel at period end" destructive required pending={act.cancel.isPending} error={error} onCancel={close}
         onConfirm={(note) => act.cancel.mutate({ ref: cancel.number, reason: note ?? "" }, { onSuccess: close, onError: onErr })}>
-        <Button variant="outline" size="sm" className="w-fit rounded-xl text-destructive" disabled={act.cancel.isPending} onClick={() => { const r = window.prompt("Cancel immediately — reason (at least 3 characters):"); if (r && r.trim().length >= 3) act.cancel.mutate({ ref: cancel.number, reason: r.trim(), immediately: true }, { onSuccess: close, onError: onErr }); }}>Cancel immediately instead</Button></NoteDialog>}
+        <Button variant="outline" size="sm" className="w-fit rounded-md text-destructive" disabled={act.cancel.isPending} onClick={() => { const r = window.prompt("Cancel immediately — reason (at least 3 characters):"); if (r && r.trim().length >= 3) act.cancel.mutate({ ref: cancel.number, reason: r.trim(), immediately: true }, { onSuccess: close, onError: onErr }); }}>Cancel immediately instead</Button></NoteDialog>}
       {react && <NoteDialog title={`Reactivate ${react.number}?`} description="Starts a fresh period at no charge (a goodwill / correction tool)." fieldLabel="Reason" confirmLabel="Reactivate" required pending={act.reactivate.isPending} error={error} onCancel={close}
         onConfirm={(note) => act.reactivate.mutate({ ref: react.number, reason: note ?? "" }, { onSuccess: close, onError: onErr })} />}
       {pay && <NoteDialog title={`Confirm payment of ${pay.number}`} description="Only after the money has really arrived. The provider's plan becomes active at once." fieldLabel="Payment reference (transaction ID)" single required minLength={3} maxLength={80} confirmLabel="Mark as paid" pending={act.markPaid.isPending} error={error} onCancel={close}

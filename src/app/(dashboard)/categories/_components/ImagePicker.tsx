@@ -43,7 +43,7 @@ export default function ImagePicker({ value, onChange, onUpload, fallback }: {
   const shown = value ?? fallback ?? null;
   return (
     <div className="space-y-3">
-      <div className="relative aspect-[16/7] overflow-hidden rounded-2xl border border-dashed border-border bg-muted/30">
+      <div className="relative aspect-[16/7] overflow-hidden rounded-md border border-dashed border-border bg-muted/30">
         {shown && !broken ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={shown} alt="Category cover preview" onError={() => setBroken(true)} className={cn("h-full w-full object-cover", !value && "opacity-50")} />
@@ -51,13 +51,13 @@ export default function ImagePicker({ value, onChange, onUpload, fallback }: {
           <div className="flex h-full flex-col items-center justify-center gap-2 text-muted-foreground"><ImageIcon className="h-8 w-8" /><p className="text-sm">{broken ? "We could not load this image" : "No photo yet"}</p></div>
         )}
         {busy && <div className="absolute inset-0 flex items-center justify-center gap-2 bg-background/70 text-sm font-medium backdrop-blur-sm"><Loader2 className="h-5 w-5 animate-spin" />Uploading…</div>}
-        {!value && !busy && fallback && <span className="absolute bottom-2 left-2 rounded-full bg-background/90 px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">Default photo shown</span>}
+        {!value && !busy && fallback && <span className="absolute bottom-2 left-2 rounded bg-background/90 px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">Default photo shown</span>}
       </div>
 
-      <div role="tablist" aria-label="Photo source" className="inline-flex rounded-xl bg-muted p-1">
+      <div role="tablist" aria-label="Photo source" className="inline-flex rounded-md bg-muted p-1">
         {([["upload", "Upload photo", Upload], ["link", "Use a link", Link2]] as const).map(([m, label, Icon]) => (
           <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => setMode(m)}
-            className={cn("inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-semibold transition-colors", mode === m ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground")}>
+            className={cn("inline-flex items-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-semibold transition-colors", mode === m ? "bg-background" : "text-muted-foreground hover:text-foreground")}>
             <Icon className="h-3.5 w-3.5" />{label}
           </button>
         ))}
@@ -66,18 +66,18 @@ export default function ImagePicker({ value, onChange, onUpload, fallback }: {
       {mode === "upload" ? (
         <div className="flex flex-wrap items-center gap-3">
           <input ref={fileRef} type="file" accept={TYPES.join(",")} className="sr-only" aria-label="Choose a photo" onChange={(e) => pick(e.target.files?.[0])} />
-          <Button type="button" variant="outline" className="h-11 gap-2 rounded-xl" disabled={busy} onClick={() => fileRef.current?.click()}><Upload className="h-4 w-4" />{value ? "Replace photo" : "Choose photo"}</Button>
+          <Button type="button" variant="outline" className="h-9 gap-1.5 rounded-md text-xs font-semibold" disabled={busy} onClick={() => fileRef.current?.click()}><Upload className="h-3.5 w-3.5" />{value ? "Replace photo" : "Choose photo"}</Button>
           <p className="text-xs text-muted-foreground">JPG, PNG or WebP · up to {MAX_MB} MB · wide photos look best</p>
         </div>
       ) : (
         <div className="space-y-1.5">
           <Input value={link} onChange={(e) => setLink(e.target.value)} onBlur={() => applyLink(link)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyLink(link); } }}
-            placeholder="https://example.com/photo.jpg" aria-label="Image link" inputMode="url" className="h-11 rounded-xl text-sm" />
+            placeholder="https://example.com/photo.jpg" aria-label="Image link" inputMode="url" className="h-9 rounded-md text-sm" />
           <p className="text-xs text-muted-foreground">Paste a direct link to the picture, then press Enter or click outside.</p>
         </div>
       )}
 
-      {value && <Button type="button" variant="ghost" className="h-9 gap-1.5 rounded-xl px-3 text-sm text-rose-600 hover:bg-rose-500/10 hover:text-rose-600" onClick={() => { onChange(null); setLink(""); setBroken(false); }}><Trash2 className="h-4 w-4" />Remove photo</Button>}
+      {value && <Button type="button" variant="ghost" className="h-8 gap-1.5 rounded-md px-3 text-xs text-rose-600 hover:bg-rose-500/10 hover:text-rose-600" onClick={() => { onChange(null); setLink(""); setBroken(false); }}><Trash2 className="h-3.5 w-3.5" />Remove photo</Button>}
     </div>
   );
 }

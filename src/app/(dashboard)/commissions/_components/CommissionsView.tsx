@@ -62,15 +62,15 @@ function CommissionsDummy() {
   return (
     <AdminPage>
       <PageHeader title="Commissions" description="Control how much the platform earns on each order and review what it has earned."
-        actions={tab === "settings" ? <Button className="h-11 rounded-xl px-5" onClick={save} disabled={!dirty}><Save className="h-4 w-4" />Save changes</Button> : <Button variant="outline" className="h-11 rounded-xl" onClick={exportCsv}><Download className="h-4 w-4" />Export CSV</Button>} />
+        actions={tab === "settings" ? <Button className="h-11 rounded-md px-5" onClick={save} disabled={!dirty}><Save className="h-4 w-4" />Save changes</Button> : <Button variant="outline" className="h-11 rounded-md" onClick={exportCsv}><Download className="h-4 w-4" />Export CSV</Button>} />
       <Tabs value={tab} onChange={setTab} items={[{ value: "settings", label: "Commission settings" }, { value: "reports", label: "Reports" }]} />
 
       {tab === "settings" ? (
         <div className="grid gap-6 lg:grid-cols-2">
           <Panel title="Platform defaults" description="Applied when no category, tier or override matches">
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-2"><label className="text-sm font-semibold">Default commission (%)</label><Input className="h-12 rounded-xl text-base" type="number" min="0" max="50" value={defaultRate} onChange={(e) => { setDefaultRate(e.target.value); touch(); }} /></div>
-              <div className="space-y-2"><label className="text-sm font-semibold">Minimum fee per order ($)</label><Input className="h-12 rounded-xl text-base" type="number" min="0" step="0.5" value={minFee} onChange={(e) => { setMinFee(e.target.value); touch(); }} /></div>
+              <div className="space-y-2"><label className="text-sm font-semibold">Default commission (%)</label><Input className="h-12 rounded-md text-base" type="number" min="0" max="50" value={defaultRate} onChange={(e) => { setDefaultRate(e.target.value); touch(); }} /></div>
+              <div className="space-y-2"><label className="text-sm font-semibold">Minimum fee per order ($)</label><Input className="h-12 rounded-md text-base" type="number" min="0" step="0.5" value={minFee} onChange={(e) => { setMinFee(e.target.value); touch(); }} /></div>
             </div>
           </Panel>
 
@@ -80,21 +80,21 @@ function CommissionsDummy() {
               {tiers.map((t, i) => (
                 <div key={t.id} className="flex items-center gap-2">
                   <span className="w-16 text-sm font-medium text-muted-foreground">Tier {i + 1}</span>
-                  <div className="relative flex-1"><span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">≥ $</span><Input type="number" className="h-11 rounded-xl pl-11" value={t.minVolume} onChange={(e) => { setTiers((ts) => ts.map((x) => (x.id === t.id ? { ...x, minVolume: Number(e.target.value) } : x))); touch(); }} /></div>
-                  <div className="relative w-28"><Input type="number" className="h-11 rounded-xl pr-8" value={t.rate} onChange={(e) => { setTiers((ts) => ts.map((x) => (x.id === t.id ? { ...x, rate: Number(e.target.value) } : x))); touch(); }} /><Percent className="absolute right-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-muted-foreground" /></div>
+                  <div className="relative flex-1"><span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">≥ $</span><Input type="number" className="h-11 rounded-md pl-11" value={t.minVolume} onChange={(e) => { setTiers((ts) => ts.map((x) => (x.id === t.id ? { ...x, minVolume: Number(e.target.value) } : x))); touch(); }} /></div>
+                  <div className="relative w-28"><Input type="number" className="h-11 rounded-md pr-8" value={t.rate} onChange={(e) => { setTiers((ts) => ts.map((x) => (x.id === t.id ? { ...x, rate: Number(e.target.value) } : x))); touch(); }} /><Percent className="absolute right-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-muted-foreground" /></div>
                   <Button variant="ghost" size="icon-sm" disabled={tiers.length <= 1} onClick={() => { setTiers((ts) => ts.filter((x) => x.id !== t.id)); touch(); }} aria-label="Remove tier"><Trash2 className="h-4 w-4" /></Button>
                 </div>
               ))}
-              <Button variant="outline" className="h-10 rounded-xl" onClick={() => { setTiers((ts) => [...ts, { id: `t${Date.now()}`, minVolume: (ts.at(-1)?.minVolume ?? 0) + 3000, rate: 6 }]); touch(); }}><Plus className="h-4 w-4" />Add tier</Button>
+              <Button variant="outline" className="h-10 rounded-md" onClick={() => { setTiers((ts) => [...ts, { id: `t${Date.now()}`, minVolume: (ts.at(-1)?.minVolume ?? 0) + 3000, rate: 6 }]); touch(); }}><Plus className="h-4 w-4" />Add tier</Button>
             </div>
           </Panel>
 
           <Panel title="Rate per category" description="Overrides the default for every service in the category">
             <div className="space-y-2">
               {CATEGORIES.map((c) => (
-                <div key={c.id} className="flex items-center justify-between gap-3 rounded-2xl border border-border/70 bg-background px-4 py-3">
+                <div key={c.id} className="flex items-center justify-between gap-3 rounded-md border border-border/70 bg-background px-4 py-3">
                   <div><p className="text-sm font-semibold">{c.name}</p><p className="text-xs text-muted-foreground">{c.subcategories.length} subcategories</p></div>
-                  <div className="relative w-28"><Input type="number" className="h-11 rounded-xl pr-8" min="0" max="50" value={catRates[c.id]} onChange={(e) => { setCatRates((r) => ({ ...r, [c.id]: e.target.value })); touch(); }} /><Percent className="absolute right-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-muted-foreground" /></div>
+                  <div className="relative w-28"><Input type="number" className="h-11 rounded-md pr-8" min="0" max="50" value={catRates[c.id]} onChange={(e) => { setCatRates((r) => ({ ...r, [c.id]: e.target.value })); touch(); }} /><Percent className="absolute right-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-muted-foreground" /></div>
                 </div>
               ))}
             </div>
@@ -104,19 +104,19 @@ function CommissionsDummy() {
             <div className="space-y-2">
               {overrides.length === 0 && <p className="text-sm text-muted-foreground">No overrides yet.</p>}
               {overrides.map((o) => (
-                <div key={o.providerId} className="flex items-center justify-between gap-3 rounded-2xl border border-border/70 bg-background px-4 py-3">
+                <div key={o.providerId} className="flex items-center justify-between gap-3 rounded-md border border-border/70 bg-background px-4 py-3">
                   <PersonCell name={getProvider(o.providerId)?.name ?? o.providerId} sub={o.reason} avatar={getProvider(o.providerId)?.avatar} />
                   <div className="flex items-center gap-2"><span className="text-base font-extrabold text-primary">{o.rate}%</span><Button variant="ghost" size="icon-sm" onClick={() => { setOverrides((x) => x.filter((p) => p.providerId !== o.providerId)); touch(); }} aria-label="Remove override"><Trash2 className="h-4 w-4" /></Button></div>
                 </div>
               ))}
-              <div className="grid gap-3 rounded-2xl border border-dashed border-border p-4 sm:grid-cols-[1fr_100px]">
+              <div className="grid gap-3 rounded-md border border-dashed border-border p-4 sm:grid-cols-[1fr_100px]">
                 <Select value={newOv.providerId || undefined} onValueChange={(v) => setNewOv((n) => ({ ...n, providerId: v }))}>
-                  <SelectTrigger aria-label="Provider" className="h-12 rounded-xl text-sm"><SelectValue placeholder="Select provider…" /></SelectTrigger>
+                  <SelectTrigger aria-label="Provider" className="h-12 rounded-md text-sm"><SelectValue placeholder="Select provider…" /></SelectTrigger>
                   <SelectContent>{PROVIDERS.filter((p) => !overrides.some((o) => o.providerId === p.id)).map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent>
                 </Select>
-                <Input type="number" placeholder="%" className="h-12 rounded-xl" value={newOv.rate} onChange={(e) => setNewOv((n) => ({ ...n, rate: e.target.value }))} />
-                <Input placeholder="Reason (optional)" className="h-12 rounded-xl sm:col-span-2" value={newOv.reason} onChange={(e) => setNewOv((n) => ({ ...n, reason: e.target.value }))} />
-                <Button variant="outline" className="h-11 rounded-xl sm:col-span-2" onClick={addOverride}><Plus className="h-4 w-4" />Add override</Button>
+                <Input type="number" placeholder="%" className="h-12 rounded-md" value={newOv.rate} onChange={(e) => setNewOv((n) => ({ ...n, rate: e.target.value }))} />
+                <Input placeholder="Reason (optional)" className="h-12 rounded-md sm:col-span-2" value={newOv.reason} onChange={(e) => setNewOv((n) => ({ ...n, reason: e.target.value }))} />
+                <Button variant="outline" className="h-11 rounded-md sm:col-span-2" onClick={addOverride}><Plus className="h-4 w-4" />Add override</Button>
               </div>
             </div>
           </Panel>

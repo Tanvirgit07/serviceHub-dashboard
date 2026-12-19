@@ -46,9 +46,9 @@ function ReviewsDummy() {
     { key: "status", header: "Status", render: (r) => <StatusBadge status={r.status === "FLAGGED" ? "FLAGGED" : r.status} /> },
     { key: "actions", header: "", align: "right", render: (r) => (
       <div className="flex justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
-        {r.status !== "PUBLISHED" && <Button size="sm" variant="outline" className="rounded-xl" onClick={() => { setStatus([r.id], "PUBLISHED"); toast.success("Review approved & published"); }}>Approve</Button>}
-        {r.status !== "HIDDEN" && <Button size="icon" className="h-9 w-9 rounded-xl" variant="ghost" aria-label="Hide review" onClick={() => setConfirm({ ids: [r.id], mode: "hide" })}><EyeOff className="h-4 w-4" /></Button>}
-        <Button size="icon" variant="ghost" className="h-9 w-9 rounded-xl text-destructive" aria-label="Delete review" onClick={() => setConfirm({ ids: [r.id], mode: "delete" })}><Trash2 className="h-4 w-4" /></Button>
+        {r.status !== "PUBLISHED" && <Button size="sm" variant="outline" className="rounded-md" onClick={() => { setStatus([r.id], "PUBLISHED"); toast.success("Review approved & published"); }}>Approve</Button>}
+        {r.status !== "HIDDEN" && <Button size="icon" className="h-9 w-9 rounded-md" variant="ghost" aria-label="Hide review" onClick={() => setConfirm({ ids: [r.id], mode: "hide" })}><EyeOff className="h-4 w-4" /></Button>}
+        <Button size="icon" variant="ghost" className="h-9 w-9 rounded-md text-destructive" aria-label="Delete review" onClick={() => setConfirm({ ids: [r.id], mode: "delete" })}><Trash2 className="h-4 w-4" /></Button>
       </div>) },
   ];
 
@@ -67,7 +67,7 @@ function ReviewsDummy() {
           <DataTable key={tab} rows={visible} columns={columns} pageSize={8} selectable onSelectionChange={setSelected} searchPlaceholder="Search review text, customer, service…"
             searchText={(r) => `${r.text} ${getCustomer(r.customerId)?.name} ${getService(r.serviceId)?.title}`}
             filters={[{ key: "rating", label: "Rating", get: (r) => String(r.rating), options: [5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: `${n} star${n > 1 ? "s" : ""}` })) }]}
-            toolbar={selected.length > 0 ? <Button variant="outline" className="h-10 rounded-xl" onClick={() => setConfirm({ ids: selected, mode: "hide" })}><EyeOff className="h-4 w-4" />Hide {selected.length} selected</Button> : undefined} />
+            toolbar={selected.length > 0 ? <Button variant="outline" className="h-10 rounded-md" onClick={() => setConfirm({ ids: selected, mode: "hide" })}><EyeOff className="h-4 w-4" />Hide {selected.length} selected</Button> : undefined} />
         </div>
         <div className="space-y-6">
           <Panel title="Rating distribution">

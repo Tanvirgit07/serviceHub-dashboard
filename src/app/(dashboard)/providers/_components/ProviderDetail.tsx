@@ -60,7 +60,7 @@ function ProviderDetailDummy({ id }: { id: string }) {
       <Link href="/providers" className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground"><ChevronLeft className="h-4 w-4" />All providers</Link>
 
       {/* Hero */}
-      <section className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs">
+      <section className="overflow-hidden rounded-md border border-border/70 bg-card">
         <div className="h-28 bg-gradient-to-r from-primary/90 via-primary/70 to-sky-400/60 sm:h-32" />
         <div className="px-6 pb-6 sm:px-8">
           <div className="-mt-12 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
@@ -76,16 +76,16 @@ function ProviderDetailDummy({ id }: { id: string }) {
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Button variant="outline" className="h-11 gap-2 rounded-xl" onClick={() => toast.success(`Message sent to ${p.name}`)}><MessageSquare className="h-4 w-4" />Message</Button>
-              <Button variant="outline" className="h-11 rounded-xl" onClick={cyclePlan}>Change plan ({p.plan})</Button>
-              {!p.verified && <Button variant="outline" className="h-11 gap-2 rounded-xl" onClick={() => setDialog("verify")}><BadgeCheck className="h-4 w-4" />Verify</Button>}
-              {p.status === "SUSPENDED" ? <Button className="h-11 gap-2 rounded-xl" onClick={() => setDialog("activate")}><CheckCircle2 className="h-4 w-4" />Activate</Button>
-                : <Button variant="destructive" className="h-11 gap-2 rounded-xl" onClick={() => setDialog("suspend")}><Ban className="h-4 w-4" />Suspend</Button>}
+              <Button variant="outline" className="h-11 gap-2 rounded-md" onClick={() => toast.success(`Message sent to ${p.name}`)}><MessageSquare className="h-4 w-4" />Message</Button>
+              <Button variant="outline" className="h-11 rounded-md" onClick={cyclePlan}>Change plan ({p.plan})</Button>
+              {!p.verified && <Button variant="outline" className="h-11 gap-2 rounded-md" onClick={() => setDialog("verify")}><BadgeCheck className="h-4 w-4" />Verify</Button>}
+              {p.status === "SUSPENDED" ? <Button className="h-11 gap-2 rounded-md" onClick={() => setDialog("activate")}><CheckCircle2 className="h-4 w-4" />Activate</Button>
+                : <Button variant="destructive" className="h-11 gap-2 rounded-md" onClick={() => setDialog("suspend")}><Ban className="h-4 w-4" />Suspend</Button>}
             </div>
           </div>
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             {[{ icon: Mail, v: p.email }, { icon: Phone, v: p.phone }].map((c) => (
-              <div key={c.v} className="flex items-center gap-3 rounded-2xl bg-muted/40 px-4 py-3 text-sm"><c.icon className="h-4 w-4 shrink-0 text-primary" /><span className="truncate">{c.v}</span></div>
+              <div key={c.v} className="flex items-center gap-3 rounded-md bg-muted/40 px-4 py-3 text-sm"><c.icon className="h-4 w-4 shrink-0 text-primary" /><span className="truncate">{c.v}</span></div>
             ))}
           </div>
         </div>
@@ -101,8 +101,8 @@ function ProviderDetailDummy({ id }: { id: string }) {
       <div className="grid gap-6 lg:grid-cols-3">
         {biz && (
           <Panel title="Business" description="Registered business of this provider">
-            <Link href={`/businesses/${biz.id}`} className="flex items-center gap-4 rounded-2xl border border-border/70 p-4 transition-colors hover:bg-muted/40">
-              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary"><Building2 className="h-6 w-6" /></span>
+            <Link href={`/businesses/${biz.id}`} className="flex items-center gap-4 rounded-md border border-border/70 p-4 transition-colors hover:bg-muted/40">
+              <span className="flex h-12 w-12 items-center justify-center rounded-md bg-primary/10 text-primary"><Building2 className="h-6 w-6" /></span>
               <span className="min-w-0 flex-1"><span className="block truncate text-base font-bold">{biz.name}</span><span className="text-sm text-muted-foreground">{biz.category} · {biz.employees} staff</span></span>
               <ArrowRight className="h-4 w-4 text-muted-foreground" />
             </Link>

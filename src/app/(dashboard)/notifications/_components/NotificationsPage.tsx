@@ -31,14 +31,27 @@ function Inbox() {
   return (
     <div className={card}>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 p-4 sm:p-5">
-        <div className="flex gap-1.5 rounded-xl bg-muted p-1">
+        <div className="flex gap-1.5 rounded-md bg-muted p-1">
           {[{ v: false, l: "All" }, { v: true, l: `Unread${unread ? ` (${unread})` : ""}` }].map((t) => (
             <button key={String(t.v)} type="button" onClick={() => { setOnlyUnread(t.v); setPage(1); }} className={cn("rounded-lg px-3 py-1.5 text-xs font-semibold transition-all", onlyUnread === t.v ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground")}>{t.l}</button>))}
         </div>
-        <Button variant="outline" size="sm" className="h-10 gap-1.5 rounded-xl" disabled={!unread || readAll.isPending} onClick={() => readAll.mutate()}><CheckCheck className="h-4 w-4" />Mark all as read</Button>
+        <Button variant="outline" size="sm" className="h-10 gap-1.5 rounded-md" disabled={!unread || readAll.isPending} onClick={() => readAll.mutate()}><CheckCheck className="h-4 w-4" />Mark all as read</Button>
       </div>
-      {list.isLoading ? <div className="flex items-center justify-center gap-2 py-16 text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" />Loading…</div>
-        : list.isError ? <div className="p-8"><EmptyState icon={Bell} title="Could not load notifications" description="Please try again." /><div className="mt-4 flex justify-center"><Button variant="outline" className="rounded-xl" onClick={() => list.refetch()}>Try again</Button></div></div>
+      {list.isLoading ? (
+        <div className="divide-y">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className="flex items-start gap-3 px-4 py-3.5">
+              <div className="mt-1 h-2 w-2 rounded-full bg-muted animate-pulse shrink-0" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <div className="h-4 w-1/3 animate-pulse rounded bg-muted" />
+                <div className="h-3.5 w-2/3 animate-pulse rounded bg-muted/60" />
+              </div>
+              <div className="h-3.5 w-16 animate-pulse rounded bg-muted/60 shrink-0" />
+            </div>
+          ))}
+        </div>
+      )
+        : list.isError ? <div className="p-8"><EmptyState icon={Bell} title="Could not load notifications" description="Please try again." /><div className="mt-4 flex justify-center"><Button variant="outline" className="rounded-md" onClick={() => list.refetch()}>Try again</Button></div></div>
         : items.length === 0 ? <div className="p-8"><EmptyState icon={Bell} title="No notifications" description="New refund requests, payouts, flagged reviews and verification requests show up here." /></div>
         : <ul className="divide-y divide-border/60">{items.map((n) => (
           <li key={n.id} className={cn("group flex items-start gap-3 p-4 hover:bg-muted/40", !n.read && "bg-primary/[0.04]")}>
@@ -76,20 +89,32 @@ function Announcements() {
     <div className="space-y-6">
       <Panel title="Send an announcement" description="Appears in everyone's bell instantly. E-mail only goes to people who have e-mail switched on.">
         <div className="space-y-3">
-          <Select value={audience} onValueChange={(v) => setAudience(v as Audience)}><SelectTrigger aria-label="Audience" className="h-11 rounded-xl"><SelectValue /></SelectTrigger><SelectContent>{AUDIENCES.map((a) => <SelectItem key={a.value} value={a.value}>{a.label}</SelectItem>)}</SelectContent></Select>
-          <Input value={title} maxLength={140} onChange={(e) => setTitle(e.target.value)} placeholder="Title" aria-label="Title" className="h-11 rounded-xl" />
-          <Textarea value={body} maxLength={500} onChange={(e) => setBody(e.target.value)} placeholder="Message (plain text, up to 500 characters)" aria-label="Message" rows={4} />
-          <Input value={href} maxLength={200} onChange={(e) => setHref(e.target.value)} placeholder="Optional link, e.g. /services" aria-label="Link" className="h-11 rounded-xl" />
+          <Select value={audience} onValueChange={(v) => setAudience(v as Audience)}><SelectTrigger aria-label="Audience" className="h-11 w-full rounded-md"><SelectValue /></SelectTrigger><SelectContent>{AUDIENCES.map((a) => <SelectItem key={a.value} value={a.value}>{a.label}</SelectItem>)}</SelectContent></Select>
+          <Input value={title} maxLength={140} onChange={(e) => setTitle(e.target.value)} placeholder="Title" aria-label="Title" className="h-11 w-full rounded-md" />
+          <Textarea value={body} maxLength={500} onChange={(e) => setBody(e.target.value)} placeholder="Message (plain text, up to 500 characters)" aria-label="Message" rows={4} className="w-full rounded-md" />
+          <Input value={href} maxLength={200} onChange={(e) => setHref(e.target.value)} placeholder="Optional link, e.g. /services" aria-label="Link" className="h-11 w-full rounded-md" />
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={email} onChange={(e) => setEmail(e.target.checked)} />Also send by e-mail</label>
-          <Button className="h-11 w-full gap-2 rounded-xl" disabled={send.isPending} onClick={submit}>{send.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Megaphone className="h-4 w-4" />}Send announcement</Button>
+          <Button className="h-11 w-full gap-2 rounded-md" disabled={send.isPending} onClick={submit}>{send.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Megaphone className="h-4 w-4" />}Send announcement</Button>
         </div>
       </Panel>
       <Panel title="Sent announcements">
         {history.isError ? <p className="text-sm text-muted-foreground">History needs the Settings permission.</p>
-          : history.isLoading ? <div className="flex justify-center py-6"><Loader2 className="h-4 w-4 animate-spin text-muted-foreground" /></div>
+          : history.isLoading ? (
+            <div className="space-y-3 py-2">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="flex items-center justify-between gap-4 rounded-lg border p-3">
+                  <div className="space-y-2 flex-1">
+                    <div className="h-4 w-1/3 animate-pulse rounded bg-muted" />
+                    <div className="h-3 w-1/2 animate-pulse rounded bg-muted/60" />
+                  </div>
+                  <div className="h-5 w-16 animate-pulse rounded bg-muted/60" />
+                </div>
+              ))}
+            </div>
+          )
           : (history.data?.items.length ?? 0) === 0 ? <p className="text-sm text-muted-foreground">Nothing sent yet.</p>
           : <><ul className="space-y-3">{history.data!.items.map((b) => (
-            <li key={b.id} className="rounded-xl border border-border/70 p-3"><p className="text-sm font-semibold">{b.title}</p><p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{b.body}</p>
+            <li key={b.id} className="rounded-md border border-border/70 p-3"><p className="text-sm font-semibold">{b.title}</p><p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{b.body}</p>
               <p className="mt-1.5 text-[11px] text-muted-foreground">{b.audience.toLowerCase()} · {b.recipientCount} recipients · {b.channels.join(" + ")} · {timeAgo(b.createdAt)}</p></li>))}</ul>
             <Pager meta={history.data?.meta} page={page} onPage={setPage} /></>}
       </Panel>

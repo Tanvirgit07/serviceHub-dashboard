@@ -20,7 +20,7 @@ const DUMMY_NOW = new Date("2026-11-26T10:00:00Z").getTime();
 
 export function Diff({ before, after }: { before: Record<string, unknown> | null; after: Record<string, unknown> | null }) {
   const keys = Array.from(new Set([...Object.keys(before ?? {}), ...Object.keys(after ?? {})]));
-  const box = "overflow-x-auto rounded-2xl border p-4 font-mono text-xs leading-relaxed";
+  const box = "overflow-x-auto rounded-md border p-4 font-mono text-xs leading-relaxed";
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <div><p className="mb-2 text-xs font-bold uppercase tracking-wide text-muted-foreground">Before</p>
@@ -72,7 +72,7 @@ export function AuditLogsView({ all, now = DUMMY_NOW, onExport, renderDiff }: {
 
   return (
     <AdminPage>
-      <PageHeader title="Audit logs" description="A tamper-evident record of administrator activity." actions={<Button variant="outline" className="h-11 rounded-xl px-5" onClick={onExport ?? exportCsv}><Download className="h-4 w-4" />Export CSV</Button>} />
+      <PageHeader title="Audit logs" description="A tamper-evident record of administrator activity." actions={<Button variant="outline" className="h-11 rounded-md px-5" onClick={onExport ?? exportCsv}><Download className="h-4 w-4" />Export CSV</Button>} />
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard label="Events in range" value={rows.length} icon={ScrollText} />
         <StatCard label="Active admins" value={new Set(rows.map((r) => r.actorId)).size} icon={Users} tone="violet" />
@@ -82,11 +82,11 @@ export function AuditLogsView({ all, now = DUMMY_NOW, onExport, renderDiff }: {
         toolbar={<div className="w-[190px]"><Pick label="Date range" value={range} onChange={setRange} options={[{ value: "all", label: "Date: All time" }, { value: "1", label: "Last 24 hours" }, { value: "7", label: "Last 7 days" }, { value: "30", label: "Last 30 days" }]} /></div>} />
 
       <Dialog open={open !== null} onOpenChange={(o) => !o && setOpen(null)}>
-        <DialogContent className="rounded-3xl sm:max-w-3xl">
+        <DialogContent className="rounded-md sm:max-w-2xl">
           {open && (<>
             <DialogHeader><DialogTitle>{open.action}</DialogTitle><DialogDescription>{open.actor} · {fmtDateTime(open.timestamp)} · {open.ip} · {open.device}</DialogDescription></DialogHeader>
             <div className="space-y-4">
-              <div className="rounded-2xl bg-muted/50 p-4 text-sm"><span className="text-muted-foreground">{open.entityType}: </span>{open.entityHref ? <Link href={open.entityHref} className="font-semibold text-primary hover:underline">{open.entityLabel}</Link> : <span className="font-semibold">{open.entityLabel}</span>}<span className="ml-2 text-xs text-muted-foreground">({open.entityId})</span></div>
+              <div className="rounded-md bg-muted/50 p-4 text-sm"><span className="text-muted-foreground">{open.entityType}: </span>{open.entityHref ? <Link href={open.entityHref} className="font-semibold text-primary hover:underline">{open.entityLabel}</Link> : <span className="font-semibold">{open.entityLabel}</span>}<span className="ml-2 text-xs text-muted-foreground">({open.entityId})</span></div>
               {renderDiff ? renderDiff(open) : <Diff before={open.before} after={open.after} />}
             </div>
           </>)}

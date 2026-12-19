@@ -39,14 +39,33 @@ export default function RolesMatrix() {
   const fail = (e: unknown) => toast.error(apiErrorMessage(e));
 
   if (USE_BACKEND_USERS && isLoading) {
-    return <AdminPage><PageHeader title="Staff & permissions" description="Define what each role can see and do across the console." /><div className="flex items-center justify-center gap-3 rounded-3xl border border-border/70 bg-card py-24 text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" />Loading roles…</div></AdminPage>;
+    return (
+      <AdminPage>
+        <PageHeader title="Staff & permissions" description="Define what each role can see and do across the console." />
+        <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
+          <div className="space-y-2 rounded-md border border-border/70 bg-card p-4">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="h-10 w-full animate-pulse rounded-md bg-muted" />
+            ))}
+          </div>
+          <div className="space-y-4 rounded-md border border-border/70 bg-card p-6">
+            <div className="h-6 w-48 animate-pulse rounded bg-muted" />
+            <div className="space-y-3">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="h-12 w-full animate-pulse rounded-md bg-muted/50" />
+              ))}
+            </div>
+          </div>
+        </div>
+      </AdminPage>
+    );
   }
   if ((USE_BACKEND_USERS && error) || !saved) {
     return (
       <AdminPage>
         <PageHeader title="Staff & permissions" description="Define what each role can see and do across the console." />
         <EmptyState icon={ShieldOff} title="Could not load roles" description={error ? apiErrorMessage(error) : "No roles found."} />
-        <div className="flex justify-center"><Button variant="outline" className="h-11 gap-2 rounded-xl" onClick={() => void refetch()}><RefreshCw className="h-4 w-4" />Try again</Button></div>
+        <div className="flex justify-center"><Button variant="outline" className="h-11 gap-2 rounded-md" onClick={() => void refetch()}><RefreshCw className="h-4 w-4" />Try again</Button></div>
       </AdminPage>
     );
   }
@@ -114,11 +133,11 @@ export default function RolesMatrix() {
   return (
     <AdminPage>
       <PageHeader title="Staff & permissions" description="Define what each role can see and do across the console."
-        actions={<Button className="h-11 gap-2 rounded-xl px-5" onClick={() => { setForm({ name: "", description: "", copyFrom: "" }); setCreating(true); }}><Plus className="h-4 w-4" />Create role</Button>} />
+        actions={<Button className="h-11 gap-2 rounded-md px-5" onClick={() => { setForm({ name: "", description: "", copyFrom: "" }); setCreating(true); }}><Plus className="h-4 w-4" />Create role</Button>} />
       <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
         <div className="space-y-3">
           {roles.map((r) => (
-            <button key={r.id} onClick={() => select(r.id)} className={cn("w-full rounded-3xl border p-5 text-left shadow-2xs transition-all hover:-translate-y-0.5", r.id === saved.id ? "border-primary bg-primary/5 shadow-sm" : "border-border/70 bg-card hover:border-primary/40")}>
+            <button key={r.id} onClick={() => select(r.id)} className={cn("w-full rounded-md border p-5 text-left transition-all hover:-translate-y-0.5", r.id === saved.id ? "border-primary bg-primary/5 shadow-sm" : "border-border/70 bg-card hover:border-primary/40")}>
               <div className="flex items-center justify-between gap-2"><p className="text-base font-bold">{r.name}</p>{r.system ? <Badge variant="muted"><Lock className="h-3 w-3" />System</Badge> : <Badge variant="info">Custom</Badge>}</div>
               <p className="mt-1.5 line-clamp-2 text-sm text-muted-foreground">{stripHtml(r.description)}</p>
               <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><Users className="h-3.5 w-3.5" />{countFor(r)} {countFor(r) === 1 ? "user" : "users"}</p>
@@ -128,8 +147,8 @@ export default function RolesMatrix() {
 
         <Panel title={`${role.name} permissions`} description={locked ? "Super Admin always has full access and cannot be edited." : "Toggle what this role can do per module."} bodyClassName="p-0"
           action={<div className="flex gap-2">
-            {!role.system && <Button variant="outline" className="h-10 gap-2 rounded-xl" disabled={busy} onClick={() => setRemoving(true)}><Trash2 className="h-4 w-4" />Delete</Button>}
-            <Button className="h-10 gap-2 rounded-xl px-5" disabled={!dirty || busy} onClick={savePermissions}>{mutations.updatePermissions.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}Save changes</Button>
+            {!role.system && <Button variant="outline" className="h-10 gap-2 rounded-md" disabled={busy} onClick={() => setRemoving(true)}><Trash2 className="h-4 w-4" />Delete</Button>}
+            <Button className="h-10 gap-2 rounded-md px-5" disabled={!dirty || busy} onClick={savePermissions}>{mutations.updatePermissions.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}Save changes</Button>
           </div>}>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
@@ -151,14 +170,14 @@ export default function RolesMatrix() {
       </div>
 
       <Dialog open={creating} onOpenChange={setCreating}>
-        <DialogContent className="rounded-3xl sm:max-w-xl">
+        <DialogContent className="rounded-md sm:max-w-lg">
           <DialogHeader><DialogTitle>Create role</DialogTitle><DialogDescription>Start from an existing role and adjust permissions afterwards.</DialogDescription></DialogHeader>
           <div className="space-y-5">
-            <div className="space-y-2"><Label className="text-sm font-semibold">Role name</Label><Input className="h-12 rounded-xl" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Operations Lead" /></div>
+            <div className="space-y-2"><Label className="text-sm font-semibold">Role name</Label><Input className="h-12 rounded-md" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Operations Lead" /></div>
             <div className="space-y-2"><Label className="text-sm font-semibold">Description</Label><RichTextEditor value={form.description} onChange={(v) => setForm({ ...form, description: v })} placeholder="What can this role do?" minHeight={120} /></div>
             <div className="space-y-2"><Label className="text-sm font-semibold">Copy permissions from</Label><Pick label="Copy permissions from" value={form.copyFrom || defaultCopy} onChange={(v) => setForm({ ...form, copyFrom: v })} options={roles.map((r) => ({ value: r.id, label: r.name }))} /></div>
           </div>
-          <DialogFooter><Button variant="outline" className="h-11 rounded-xl" onClick={() => setCreating(false)}>Cancel</Button><Button className="h-11 gap-2 rounded-xl px-6" disabled={busy} onClick={create}>{mutations.create.isPending && <Loader2 className="h-4 w-4 animate-spin" />}Create role</Button></DialogFooter>
+          <DialogFooter><Button variant="outline" className="h-11 rounded-md" onClick={() => setCreating(false)}>Cancel</Button><Button className="h-11 gap-2 rounded-md px-6" disabled={busy} onClick={create}>{mutations.create.isPending && <Loader2 className="h-4 w-4 animate-spin" />}Create role</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 

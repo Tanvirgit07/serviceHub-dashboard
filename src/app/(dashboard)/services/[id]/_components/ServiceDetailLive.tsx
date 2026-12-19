@@ -37,13 +37,28 @@ export default function ServiceDetailLive({ id }: { id: string }) {
   const [note, setNote] = useState("");
 
   const back = { href: "/services", label: "Back to services" };
-  if (q.isLoading) return <AdminPage><PageHeader title="Service" back={back} /><div className="flex items-center justify-center gap-3 py-24 text-muted-foreground"><Loader2 className="h-6 w-6 animate-spin" />Loading service…</div></AdminPage>;
+  if (q.isLoading) {
+    return (
+      <AdminPage>
+        <PageHeader title="Service" back={back} />
+        <div className="grid gap-6 lg:grid-cols-3">
+          <div className="h-72 animate-pulse rounded-md border border-border/80 bg-card lg:col-span-2" />
+          <div className="h-72 animate-pulse rounded-md border border-border/80 bg-card" />
+        </div>
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="h-28 animate-pulse rounded-md border border-border/80 bg-card" />
+          ))}
+        </div>
+      </AdminPage>
+    );
+  }
   if (q.isError || !q.data) {
     const missing = q.error instanceof ApiError && (q.error.status === 404 || q.error.status === 400);
     return (
       <AdminPage><PageHeader title={missing ? "Service not found" : "Could not load service"} back={back} />
         <EmptyState icon={missing ? Package : Ban} title={missing ? "This service does not exist" : "Something went wrong"} description={missing ? undefined : q.error instanceof Error ? q.error.message : "Please try again."} />
-        {!missing && <div className="flex justify-center"><Button variant="outline" className="h-11 gap-2 rounded-xl" onClick={() => q.refetch()}><RefreshCw className="h-4 w-4" />Try again</Button></div>}
+        {!missing && <div className="flex justify-center"><Button variant="outline" className="h-11 gap-2 rounded-md" onClick={() => q.refetch()}><RefreshCw className="h-4 w-4" />Try again</Button></div>}
       </AdminPage>
     );
   }
@@ -53,7 +68,7 @@ export default function ServiceDetailLive({ id }: { id: string }) {
   const images = [...s.images].sort((a, b) => a.sortOrder - b.sortOrder);
   const gi = Math.min(gallery, Math.max(0, images.length - 1));
   const go = (d: number) => setGallery((g) => (Math.min(g, images.length - 1) + d + images.length) % images.length);
-  const outline = "h-11 gap-2 rounded-xl px-5 font-semibold";
+  const outline = "h-11 gap-2 rounded-md px-5 font-semibold";
   const danger = `${outline} border-rose-500/40 text-rose-600 hover:bg-rose-500/10 hover:text-rose-600`;
   const dlg = dialog ? DLG[dialog] : null;
   const grouped = (["INCLUDED", "EXCLUDED", "FEATURE"] as const).map((t) => ({ t, items: s.highlights.filter((h) => h.type === t) })).filter((g) => g.items.length);
@@ -62,10 +77,10 @@ export default function ServiceDetailLive({ id }: { id: string }) {
     <AdminPage>
       <Link href="/services" className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground"><ChevronLeft className="h-4 w-4" />Back to services</Link>
 
-      <section className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs">
+      <section className="overflow-hidden rounded-md border border-border/70 bg-card">
         <div className="grid gap-8 p-5 sm:p-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
           <div className="min-w-0 space-y-4">
-            <div className="group relative aspect-[16/10] overflow-hidden rounded-3xl bg-muted shadow-md">
+            <div className="group relative aspect-[16/10] overflow-hidden rounded-md bg-muted shadow-md">
               {images.length > 0
                 // eslint-disable-next-line @next/next/no-img-element
                 ? <img key={gi} src={images[gi].url} alt={s.title} className="h-full w-full object-cover animate-in fade-in duration-300" />
@@ -85,7 +100,7 @@ export default function ServiceDetailLive({ id }: { id: string }) {
               <div className="grid grid-cols-4 gap-3">
                 {images.map((im, i) => (
                   <button key={im.id} type="button" onClick={() => setGallery(i)} aria-label={`Show image ${i + 1}`} aria-current={gi === i}
-                    className={cn("relative aspect-[4/3] overflow-hidden rounded-2xl border-2 transition-all", gi === i ? "border-primary shadow-md ring-2 ring-primary/20" : "border-transparent opacity-70 hover:opacity-100")}>
+                    className={cn("relative aspect-[4/3] overflow-hidden rounded-md border-2 transition-all", gi === i ? "border-primary shadow-md ring-2 ring-primary/20" : "border-transparent opacity-70 hover:opacity-100")}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={im.url} alt="" className="h-full w-full object-cover" />
                   </button>
@@ -107,22 +122,22 @@ export default function ServiceDetailLive({ id }: { id: string }) {
               </div>
             </div>
 
-            <div className="rounded-2xl bg-primary/5 p-5 ring-1 ring-primary/15">
+            <div className="rounded-md bg-primary/5 p-5 ring-1 ring-primary/15">
               <p className="text-sm text-muted-foreground">Price per booking</p>
               <p className="mt-1 text-4xl font-extrabold tracking-tight text-primary">{money(s.price)}</p>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-2xl bg-muted/40 p-4"><p className="text-xs text-muted-foreground">Duration</p><p className="mt-1 flex items-center gap-1.5 text-base font-bold"><Clock className="h-4 w-4 text-primary" />{durationLabel(s.duration)}</p></div>
-              <div className="rounded-2xl bg-muted/40 p-4"><p className="text-xs text-muted-foreground">Listed</p><p className="mt-1 text-base font-bold">{shortDate(s.createAt)}</p></div>
-              <div className="col-span-2 rounded-2xl bg-muted/40 p-4"><p className="text-xs text-muted-foreground">Service ID</p><p className="mt-1 truncate text-base font-bold">{s.id}</p></div>
+              <div className="rounded-md bg-muted/40 p-4"><p className="text-xs text-muted-foreground">Duration</p><p className="mt-1 flex items-center gap-1.5 text-base font-bold"><Clock className="h-4 w-4 text-primary" />{durationLabel(s.duration)}</p></div>
+              <div className="rounded-md bg-muted/40 p-4"><p className="text-xs text-muted-foreground">Listed</p><p className="mt-1 text-base font-bold">{shortDate(s.createAt)}</p></div>
+              <div className="col-span-2 rounded-md bg-muted/40 p-4"><p className="text-xs text-muted-foreground">Service ID</p><p className="mt-1 truncate text-base font-bold">{s.id}</p></div>
             </div>
 
-            <div className="rounded-2xl border border-border/70 p-4">
+            <div className="rounded-md border border-border/70 p-4">
               <p className="mb-3 text-xs font-bold uppercase tracking-wider text-muted-foreground">Offered by</p>
               <PersonCell name={p.businessName ?? p.name} sub={p.businessName ? p.name : p.email} avatar={p.logoUrl ?? undefined} />
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                {p.businessId && <Button asChild variant="outline" size="sm" className="h-9 gap-2 rounded-xl"><Link href={`/businesses/${p.businessId}`}><Building2 className="h-4 w-4" />Business</Link></Button>}
+                {p.businessId && <Button asChild variant="outline" size="sm" className="h-9 gap-2 rounded-md"><Link href={`/businesses/${p.businessId}`}><Building2 className="h-4 w-4" />Business</Link></Button>}
                 {p.businessStatus && <StatusBadge status={p.businessStatus} />}
               </div>
             </div>
@@ -146,7 +161,7 @@ export default function ServiceDetailLive({ id }: { id: string }) {
       </section>
 
       {s.checks.length > 0 && (
-        <div className="rounded-3xl border border-amber-500/30 bg-amber-500/5 p-5">
+        <div className="rounded-md border border-amber-500/30 bg-amber-500/5 p-5">
           <p className="mb-2 flex items-center gap-2 text-sm font-bold text-amber-700 dark:text-amber-400"><AlertTriangle className="h-4 w-4" />Automatic checks flagged {s.checks.length} issue{s.checks.length > 1 ? "s" : ""}</p>
           <ul className="list-disc space-y-1 pl-6 text-sm text-amber-800 dark:text-amber-300">{s.checks.map((c) => <li key={c.key}>{c.label}</li>)}</ul>
         </div>
@@ -160,12 +175,12 @@ export default function ServiceDetailLive({ id }: { id: string }) {
 
       <div className="grid gap-6 xl:grid-cols-3">
         <div className="space-y-6 xl:col-span-2">
-          <section className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs">
+          <section className="overflow-hidden rounded-md border border-border/70 bg-card">
             <div className="border-b border-border/60 bg-muted/30 px-6 py-4"><SectionTitle icon={FileText} title="Description" description="What the provider promises customers" /></div>
             <div className="p-6">
               <RichText html={s.description} className="text-base leading-relaxed text-muted-foreground" />
               {s.flagReason && s.status !== "PUBLISHED" && !isRichTextEmpty(s.flagReason) && (
-                <div className="mt-4 rounded-2xl border border-rose-500/20 bg-rose-500/5 px-4 py-3 text-sm text-rose-700 dark:text-rose-400">
+                <div className="mt-4 rounded-md border border-rose-500/20 bg-rose-500/5 px-4 py-3 text-sm text-rose-700 dark:text-rose-400">
                   <p className="font-bold">{s.flagType ? FLAG_LABEL[s.flagType] ?? s.flagType : "Flagged"}</p><RichText html={s.flagReason} />
                 </div>
               )}
@@ -173,7 +188,7 @@ export default function ServiceDetailLive({ id }: { id: string }) {
           </section>
 
           {grouped.length > 0 && (
-            <section className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs">
+            <section className="overflow-hidden rounded-md border border-border/70 bg-card">
               <div className="border-b border-border/60 bg-muted/30 px-6 py-4"><SectionTitle icon={ListChecks} title="Highlights" /></div>
               <div className="grid gap-6 p-6 sm:grid-cols-2">
                 {grouped.map((g) => (
@@ -194,18 +209,18 @@ export default function ServiceDetailLive({ id }: { id: string }) {
             { label: "Provider email", value: p.email }, { label: "Provider phone", value: p.phone ?? "—" },
           ]} /></Panel>
 
-          <section className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs">
+          <section className="overflow-hidden rounded-md border border-border/70 bg-card">
             <div className="border-b border-border/60 bg-muted/30 px-6 py-4"><SectionTitle icon={NotebookPen} title="Add a note" description="Visible to admins only" /></div>
             <div className="space-y-4 p-6">
               <RichTextEditor value={note} onChange={setNote} placeholder="Add an internal note about this service…" minHeight={120} />
-              <Button className="h-11 gap-2 rounded-xl px-5 font-semibold" disabled={isRichTextEmpty(note) || addNote.isPending}
+              <Button className="h-11 gap-2 rounded-md px-5 font-semibold" disabled={isRichTextEmpty(note) || addNote.isPending}
                 onClick={() => addNote.mutate({ id: s.id, note }, { onSuccess: () => setNote("") })}>
                 {addNote.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <NotebookPen className="h-4 w-4" />}Add note
               </Button>
             </div>
           </section>
 
-          <section className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs">
+          <section className="overflow-hidden rounded-md border border-border/70 bg-card">
             <div className="border-b border-border/60 bg-muted/30 px-6 py-4"><SectionTitle icon={History} title="Moderation history" /></div>
             {s.notes.length === 0 ? <p className="p-6 text-sm text-muted-foreground">No moderation activity yet.</p> : (
               <ol className="relative m-6 space-y-5 border-l border-border pl-6">
@@ -213,7 +228,7 @@ export default function ServiceDetailLive({ id }: { id: string }) {
                   <li key={n.id} className="relative"><span className={cn("absolute -left-[31px] top-1.5 h-3 w-3 rounded-full ring-4 ring-card", noteTone(n.action))} />
                     <p className="text-sm font-semibold">{actionLabel(n.action)}</p>
                     <p className="mt-0.5 inline-flex items-center gap-1 text-xs text-muted-foreground"><Clock className="h-3 w-3" />{shortDate(n.createdAt)} · {n.authorName}</p>
-                    {!isRichTextEmpty(n.note) && <div className="mt-2 rounded-xl bg-muted/60 px-3 py-2 text-sm text-muted-foreground"><RichText html={n.note} /></div>}</li>
+                    {!isRichTextEmpty(n.note) && <div className="mt-2 rounded-md bg-muted/60 px-3 py-2 text-sm text-muted-foreground"><RichText html={n.note} /></div>}</li>
                 ))}
               </ol>
             )}

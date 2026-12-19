@@ -24,16 +24,28 @@ function Detail({ id, onClose, onAction }: { id: string; onClose: () => void; on
   const r = q.data;
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[92vh] max-w-xl gap-0 overflow-y-auto rounded-3xl p-0">
+      <DialogContent className="max-h-[92vh] sm:max-w-lg gap-0 overflow-y-auto rounded-md p-0">
         <DialogHeader className="border-b border-border/60 bg-muted/30 px-6 py-5">
           <DialogTitle className="flex items-center gap-3 text-xl font-bold">Review{r && badge(r)}</DialogTitle>
           <DialogDescription>{r ? `${r.service.title} · ${r.order.number}` : "Loading…"}</DialogDescription>
         </DialogHeader>
-        {q.isLoading ? <div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
+        {q.isLoading ? (
+          <div className="space-y-4 p-6">
+            <div className="flex items-center justify-between">
+              <div className="h-5 w-40 animate-pulse rounded bg-muted" />
+              <div className="h-5 w-20 animate-pulse rounded bg-muted" />
+            </div>
+            <div className="h-24 w-full animate-pulse rounded-lg bg-muted/60" />
+            <div className="grid grid-cols-2 gap-3">
+              <div className="h-16 animate-pulse rounded-lg bg-muted/50" />
+              <div className="h-16 animate-pulse rounded-lg bg-muted/50" />
+            </div>
+          </div>
+        )
           : !r ? <p className="px-6 py-10 text-center text-sm text-muted-foreground">Could not load this review.</p> : (
           <div className="space-y-5 px-6 py-6">
-            <div className="rounded-2xl border border-border/70 p-4"><Stars n={r.rating} /><p className="mt-2 whitespace-pre-line text-sm leading-relaxed">{r.text || "(no comment)"}</p></div>
-            {r.reply && <div className="rounded-2xl border-l-4 border-primary bg-primary/5 p-4"><p className="text-xs font-bold uppercase tracking-wide text-primary">Provider reply</p><p className="mt-1 text-sm">{r.reply.text}</p></div>}
+            <div className="rounded-md border border-border/70 p-4"><Stars n={r.rating} /><p className="mt-2 whitespace-pre-line text-sm leading-relaxed">{r.text || "(no comment)"}</p></div>
+            {r.reply && <div className="rounded-md border-l-4 border-primary bg-primary/5 p-4"><p className="text-xs font-bold uppercase tracking-wide text-primary">Provider reply</p><p className="mt-1 text-sm">{r.reply.text}</p></div>}
             <DetailList items={[
               { label: "Customer", value: `${r.customer.name} · ${r.customer.email}` },
               { label: "Provider", value: r.provider.name },
@@ -44,7 +56,7 @@ function Detail({ id, onClose, onAction }: { id: string; onClose: () => void; on
             {r.reports.length > 0 && (
               <div className="space-y-2"><p className="text-sm font-semibold">Reports ({r.reports.length})</p>
                 {r.reports.map((p) => (
-                  <div key={p.id} className="rounded-xl border border-border/70 p-3 text-sm">
+                  <div key={p.id} className="rounded-md border border-border/70 p-3 text-sm">
                     <div className="flex items-center justify-between gap-2"><span className="font-medium">{p.reporterName}</span><span className="text-xs text-muted-foreground">{p.status.toLowerCase()} · {dateTime(p.createdAt)}</span></div>
                     <p className="mt-1 text-muted-foreground">{p.reason}</p>
                     {p.decisionNote && <p className="mt-1 text-xs text-muted-foreground">Decision note: {p.decisionNote}</p>}
@@ -53,11 +65,11 @@ function Detail({ id, onClose, onAction }: { id: string; onClose: () => void; on
           </div>)}
         <DialogFooter className="gap-2 border-t border-border/60 bg-muted/30 px-6 py-4 sm:justify-between">
           <div className="flex flex-wrap gap-2">
-            {r && r.status !== "VISIBLE" && <Button className="h-10 rounded-xl" disabled={show.isPending} onClick={() => show.mutate(r.id, { onSuccess: onClose })}>{r.status === "FLAGGED" ? "Approve & publish" : "Show again"}</Button>}
-            {r && r.status !== "HIDDEN" && <Button variant="outline" className="h-10 rounded-xl" onClick={() => onAction({ r, mode: "hide" })}>Hide</Button>}
-            {r && r.openReports > 0 && <Button variant="outline" className="h-10 rounded-xl" onClick={() => onAction({ r, mode: "dismiss" })}>Dismiss report</Button>}
+            {r && r.status !== "VISIBLE" && <Button className="h-10 rounded-md" disabled={show.isPending} onClick={() => show.mutate(r.id, { onSuccess: onClose })}>{r.status === "FLAGGED" ? "Approve & publish" : "Show again"}</Button>}
+            {r && r.status !== "HIDDEN" && <Button variant="outline" className="h-10 rounded-md" onClick={() => onAction({ r, mode: "hide" })}>Hide</Button>}
+            {r && r.openReports > 0 && <Button variant="outline" className="h-10 rounded-md" onClick={() => onAction({ r, mode: "dismiss" })}>Dismiss report</Button>}
           </div>
-          <Button variant="outline" className="h-10 rounded-xl" onClick={onClose}>Close</Button>
+          <Button variant="outline" className="h-10 rounded-md" onClick={onClose}>Close</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -70,7 +82,15 @@ function Keywords() {
   const [word, setWord] = useState("");
   const s = settings.data;
   if (settings.isError) return <p className="text-sm text-muted-foreground">Keyword settings need the Settings permission.</p>;
-  if (!s) return <div className="flex justify-center py-4"><Loader2 className="h-4 w-4 animate-spin text-muted-foreground" /></div>;
+  if (!s) return (
+    <div className="space-y-3 py-2">
+      <div className="h-10 w-full animate-pulse rounded-md bg-muted" />
+      <div className="flex gap-2">
+        <div className="h-7 w-20 animate-pulse rounded bg-muted/60" />
+        <div className="h-7 w-24 animate-pulse rounded bg-muted/60" />
+      </div>
+    </div>
+  );
   const add = () => { const w = word.trim().toLowerCase(); if (w && !s.flaggedKeywords.includes(w)) save.mutate({ flaggedKeywords: [...s.flaggedKeywords, w] }); setWord(""); };
   return (
     <div className="space-y-3">
@@ -80,7 +100,7 @@ function Keywords() {
           <span key={w} className="inline-flex items-center gap-1 rounded-full bg-rose-500/10 px-3 py-1 text-xs font-medium text-rose-700">{w}
             <button type="button" aria-label={`Remove ${w}`} disabled={save.isPending} onClick={() => save.mutate({ flaggedKeywords: s.flaggedKeywords.filter((x) => x !== w) })}><X className="h-3 w-3" /></button></span>))}
       </div>
-      <div className="flex gap-2"><Input value={word} onChange={(e) => setWord(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()} placeholder="Add a keyword" className="h-10 rounded-xl" /><Button className="h-10 rounded-xl" disabled={save.isPending || !word.trim()} onClick={add}>Add</Button></div>
+      <div className="flex gap-2"><Input value={word} onChange={(e) => setWord(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()} placeholder="Add a keyword" className="h-10 rounded-md" /><Button className="h-10 rounded-md" disabled={save.isPending || !word.trim()} onClick={add}>Add</Button></div>
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={s.autoFlag} disabled={save.isPending} onChange={(e) => save.mutate({ autoFlag: e.target.checked })} />Auto-flag reviews that contain a keyword</label>
     </div>
   );
@@ -140,15 +160,14 @@ export default function ReviewsLive() {
             <div className="flex flex-col gap-3 border-b border-border/60 p-4 sm:p-5 lg:flex-row lg:items-center">
               <div className="relative w-full lg:max-w-xs">
                 <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input value={search} onChange={(e) => reset(setSearch)(e.target.value)} placeholder="Search review text, customer, service…" aria-label="Search" className="h-12 rounded-xl bg-muted/30 pl-11 text-sm" />
+                <Input value={search} onChange={(e) => reset(setSearch)(e.target.value)} placeholder="Search review text, customer, service…" aria-label="Search" className="h-12 rounded-md bg-muted/30 pl-11 text-sm" />
               </div>
               <div className="flex flex-1 flex-wrap items-center gap-2">
-                <Select value={rating} onValueChange={reset(setRating)}><SelectTrigger aria-label="Rating" className="h-12 w-[150px] rounded-xl"><SelectValue /></SelectTrigger>
+                <Select value={rating} onValueChange={reset(setRating)}><SelectTrigger aria-label="Rating" className="h-12 w-[150px] rounded-md"><SelectValue /></SelectTrigger>
                   <SelectContent><SelectItem value="all">Any rating</SelectItem>{[5, 4, 3, 2, 1].map((n) => <SelectItem key={n} value={String(n)}>{n} star{n > 1 ? "s" : ""}</SelectItem>)}</SelectContent></Select>
-                <Select value={sort} onValueChange={(v) => reset(setSort)(v as ReviewSort)}><SelectTrigger aria-label="Sort" className="h-12 w-[160px] rounded-xl"><SelectValue /></SelectTrigger>
+                <Select value={sort} onValueChange={(v) => reset(setSort)(v as ReviewSort)}><SelectTrigger aria-label="Sort" className="h-12 w-[160px] rounded-md"><SelectValue /></SelectTrigger>
                   <SelectContent><SelectItem value="newest">Newest first</SelectItem><SelectItem value="oldest">Oldest first</SelectItem><SelectItem value="highest">Highest rated</SelectItem><SelectItem value="lowest">Lowest rated</SelectItem></SelectContent></Select>
-                {selected.length > 0 && <Button variant="outline" className="h-10 rounded-xl" onClick={() => setBulk(true)}><EyeOff className="h-4 w-4" />Hide {selected.length} selected</Button>}
-                {q.isFetching && <Loader2 className="ml-auto h-4 w-4 animate-spin text-muted-foreground" />}
+                {selected.length > 0 && <Button variant="outline" className="h-10 rounded-md" onClick={() => setBulk(true)}><EyeOff className="h-4 w-4" />Hide {selected.length} selected</Button>}
               </div>
             </div>
             <ListState q={q} rows={rows.length} noun="reviews">
@@ -166,8 +185,8 @@ export default function ReviewsLive() {
                     <td className="px-5 py-4">{badge(r)}</td>
                     <td className="px-5 py-4 text-right" onClick={(e) => e.stopPropagation()}>
                       <div className="flex justify-end gap-1.5">
-                        {r.status !== "VISIBLE" && <Button size="sm" variant="outline" className="rounded-xl" disabled={show.isPending} onClick={() => show.mutate(r.id)}><Check className="h-4 w-4" />{r.status === "FLAGGED" ? "Approve" : "Show"}</Button>}
-                        {r.status !== "HIDDEN" && <Button size="icon" variant="ghost" className="h-9 w-9 rounded-xl" aria-label="Hide review" onClick={() => { setError(null); setAction({ r, mode: "hide" }); }}><EyeOff className="h-4 w-4" /></Button>}
+                        {r.status !== "VISIBLE" && <Button size="sm" variant="outline" className="rounded-md" disabled={show.isPending} onClick={() => show.mutate(r.id)}><Check className="h-4 w-4" />{r.status === "FLAGGED" ? "Approve" : "Show"}</Button>}
+                        {r.status !== "HIDDEN" && <Button size="icon" variant="ghost" className="h-9 w-9 rounded-md" aria-label="Hide review" onClick={() => { setError(null); setAction({ r, mode: "hide" }); }}><EyeOff className="h-4 w-4" /></Button>}
                       </div>
                     </td>
                   </tr>))}</tbody></table></div>

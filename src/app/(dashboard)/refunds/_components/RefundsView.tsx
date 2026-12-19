@@ -95,18 +95,18 @@ function RefundsDummy() {
       </div>
 
       <Dialog open={!!target} onOpenChange={(o) => !o && setTarget(null)}>
-        <DialogContent className="rounded-3xl sm:max-w-xl">
+        <DialogContent className="rounded-md sm:max-w-lg">
           {target && (<>
             <DialogHeader><DialogTitle>{target.mode === "approve" ? "Approve refund" : "Reject refund"} · {target.r.id}</DialogTitle>
               <DialogDescription>{customerName(target.r.customerId)} · {target.r.orderNumber} · {shortDate(target.r.requestedAt)}</DialogDescription></DialogHeader>
             {target.mode === "approve" ? (
               <div className="space-y-2"><label className="text-sm font-semibold">Refund amount (max {money(target.r.originalAmount)})</label>
-                <Input type="number" min="0" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} className="h-12 rounded-xl text-base" />
-                <div className="flex gap-2 pt-1"><Button size="sm" variant="outline" className="rounded-xl" onClick={() => setAmount(String(target.r.originalAmount))}>Full</Button><Button size="sm" variant="outline" className="rounded-xl" onClick={() => setAmount(String(Math.round(target.r.originalAmount * 50) / 100))}>50%</Button></div></div>
+                <Input type="number" min="0" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} className="h-12 rounded-md text-base" />
+                <div className="flex gap-2 pt-1"><Button size="sm" variant="outline" className="rounded-md" onClick={() => setAmount(String(target.r.originalAmount))}>Full</Button><Button size="sm" variant="outline" className="rounded-md" onClick={() => setAmount(String(Math.round(target.r.originalAmount * 50) / 100))}>50%</Button></div></div>
             ) : (
               <div className="space-y-2"><label className="text-sm font-semibold">Reason for rejection</label><RichTextEditor value={reason} onChange={setReason} placeholder="Explain to the customer why…" minHeight={150} /></div>
             )}
-            <DialogFooter><Button variant="outline" className="h-11 rounded-xl" onClick={() => setTarget(null)}>Cancel</Button><Button className="h-11 rounded-xl px-6" variant={target.mode === "reject" ? "destructive" : "default"} onClick={submit}>{target.mode === "approve" ? "Approve" : "Reject"}</Button></DialogFooter>
+            <DialogFooter><Button variant="outline" className="h-11 rounded-md" onClick={() => setTarget(null)}>Cancel</Button><Button className="h-11 rounded-md px-6" variant={target.mode === "reject" ? "destructive" : "default"} onClick={submit}>{target.mode === "approve" ? "Approve" : "Reject"}</Button></DialogFooter>
           </>)}
         </DialogContent>
       </Dialog>

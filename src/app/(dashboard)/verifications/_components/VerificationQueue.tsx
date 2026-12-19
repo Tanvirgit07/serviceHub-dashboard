@@ -93,7 +93,7 @@ function VerificationDummy() {
         <StatCard label="Resubmissions" value={rows.filter((r) => r.attempt > 1 && r.status === "PENDING").length} icon={RefreshCcw} tone="violet" />
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 rounded-3xl border border-border/70 bg-card p-4 shadow-2xs">
+      <div className="flex flex-wrap items-center gap-2 rounded-md border border-border/70 bg-card p-4">
         {([["PENDING", "Pending", Clock], ["APPROVED", "Approved", CheckCircle2], ["REJECTED", "Rejected", XCircle]] as const).map(([value, label, Icon]) => (
           <button key={value} type="button" onClick={() => { setTab(value); setSelected([]); setTableKey((k) => k + 1); }}
             className={cn("inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-semibold transition-all",
@@ -107,10 +107,10 @@ function VerificationDummy() {
       <DataTable key={`${tab}-${tableKey}`} rows={visible} columns={columns} selectable={tab === "PENDING"} onSelectionChange={setSelected}
         searchPlaceholder="Search business or owner…" searchText={(r) => `${r.business.name} ${getProvider(r.business.ownerId)?.name ?? ""} ${r.business.category}`}
         onRowClick={(r) => { setOpenId(r.id); setNote(""); }} empty="Nothing in this queue"
-        toolbar={tab === "PENDING" && selected.length > 0 ? <Button className="h-12 gap-2 rounded-xl px-5" onClick={bulkApprove}><ShieldCheck className="h-4 w-4" />Approve selected ({selected.length})</Button> : null} />
+        toolbar={tab === "PENDING" && selected.length > 0 ? <Button className="h-12 gap-2 rounded-md px-5" onClick={bulkApprove}><ShieldCheck className="h-4 w-4" />Approve selected ({selected.length})</Button> : null} />
 
       <Dialog open={!!current} onOpenChange={(o) => !o && close()}>
-        <DialogContent className="max-h-[92vh] overflow-y-auto rounded-3xl sm:max-w-3xl">
+        <DialogContent className="max-h-[92vh] overflow-y-auto rounded-md sm:max-w-2xl">
           {current && (<>
             <DialogHeader>
               <DialogTitle className="flex flex-wrap items-center gap-2">{current.business.name}<StatusBadge status={current.status} />{current.status === "PENDING" && <SlaBadge days={daysBetween(current.submittedAt)} />}</DialogTitle>
@@ -120,19 +120,19 @@ function VerificationDummy() {
               { label: "Owner", value: getProvider(current.business.ownerId)?.name }, { label: "Category", value: current.business.category },
               { label: "Address", value: current.business.address }, { label: "Phone", value: current.business.phone },
             ]} />
-            {current.note && <div className="rounded-2xl bg-muted/60 px-4 py-3 text-sm text-muted-foreground"><p className="mb-1 text-xs font-bold uppercase tracking-wide text-foreground">Note</p><RichText html={current.note} /></div>}
+            {current.note && <div className="rounded-md bg-muted/60 px-4 py-3 text-sm text-muted-foreground"><p className="mb-1 text-xs font-bold uppercase tracking-wide text-foreground">Note</p><RichText html={current.note} /></div>}
 
             <div>
               <p className="mb-3 text-xs font-bold uppercase tracking-wide text-muted-foreground">Document checklist</p>
               <ul className="space-y-2">
                 {current.docs.map((d, i) => (
-                  <li key={d.name} className="flex items-center gap-4 rounded-2xl border border-border/70 p-4">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><FileText className="h-5 w-5" /></span>
+                  <li key={d.name} className="flex items-center gap-4 rounded-md border border-border/70 p-4">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary"><FileText className="h-5 w-5" /></span>
                     <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{d.type}</p><p className="truncate text-xs text-muted-foreground">{d.name} · {d.size}</p></div>
                     {current.status === "PENDING" ? (
                       <div className="flex gap-1">
-                        <Button className="h-10 rounded-xl" variant={d.valid === true ? "default" : "outline"} onClick={() => setDoc(current.id, i, true)}>Valid</Button>
-                        <Button className="h-10 rounded-xl" variant={d.valid === false ? "destructive" : "outline"} onClick={() => setDoc(current.id, i, false)}>Invalid</Button>
+                        <Button className="h-10 rounded-md" variant={d.valid === true ? "default" : "outline"} onClick={() => setDoc(current.id, i, true)}>Valid</Button>
+                        <Button className="h-10 rounded-md" variant={d.valid === false ? "destructive" : "outline"} onClick={() => setDoc(current.id, i, false)}>Invalid</Button>
                       </div>
                     ) : <span className={cn("text-xs font-semibold", d.valid ? "text-emerald-600" : "text-rose-600")}>{d.valid ? "Valid" : "Invalid"}</span>}
                   </li>
@@ -144,8 +144,8 @@ function VerificationDummy() {
               <div className="space-y-2"><label className="text-sm font-semibold">Reviewer note / reason <span className="font-normal text-muted-foreground">(required to reject or request changes)</span></label>
                 <RichTextEditor value={note} onChange={setNote} minHeight={140} placeholder="e.g. Trade licence is unreadable, please upload a clearer scan." /></div>
               <DialogFooter className="gap-2 sm:justify-between">
-                <Button variant="outline" asChild className="h-11 rounded-xl"><Link href={`/businesses/${current.business.id}`}>Open business</Link></Button>
-                <div className="flex flex-wrap gap-2"><Button variant="outline" className="h-11 rounded-xl" onClick={requestChanges}>Request changes</Button><Button variant="destructive" className="h-11 rounded-xl" onClick={reject}>Reject</Button><Button className="h-11 rounded-xl px-6" onClick={approve}>Approve</Button></div>
+                <Button variant="outline" asChild className="h-11 rounded-md"><Link href={`/businesses/${current.business.id}`}>Open business</Link></Button>
+                <div className="flex flex-wrap gap-2"><Button variant="outline" className="h-11 rounded-md" onClick={requestChanges}>Request changes</Button><Button variant="destructive" className="h-11 rounded-md" onClick={reject}>Reject</Button><Button className="h-11 rounded-md px-6" onClick={approve}>Approve</Button></div>
               </DialogFooter>
             </>)}
           </>)}

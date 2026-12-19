@@ -42,9 +42,15 @@ export default function RefundDetail({ id }: { id: string }) {
   if (q.isLoading) {
     return (
       <AdminPage>
-        <div className="flex items-center justify-center py-24 text-muted-foreground">
-          <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-          Loading refund details…
+        <div className="h-5 w-28 animate-pulse rounded bg-muted" />
+        <div className="grid gap-4 sm:grid-cols-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="h-24 animate-pulse rounded-md border border-border/80 bg-card" />
+          ))}
+        </div>
+        <div className="grid gap-6 lg:grid-cols-3">
+          <div className="h-64 animate-pulse rounded-md border border-border/80 bg-card lg:col-span-2" />
+          <div className="h-64 animate-pulse rounded-md border border-border/80 bg-card" />
         </div>
       </AdminPage>
     );
@@ -99,7 +105,7 @@ export default function RefundDetail({ id }: { id: string }) {
       </div>
 
       {r.failureReason && r.status === "REQUESTED" && (
-        <div className="flex items-start gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-700 dark:text-rose-300">
+        <div className="flex items-start gap-3 rounded-md border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-700 dark:text-rose-300">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
           <div>
             <p className="font-semibold">Last gateway refund attempt failed</p>
@@ -111,17 +117,17 @@ export default function RefundDetail({ id }: { id: string }) {
       <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="space-y-6">
           <div className="grid gap-4 sm:grid-cols-3">
-            <div className="rounded-3xl border border-border/70 bg-card p-5 shadow-sm">
+            <div className="rounded-md border border-border/70 bg-card p-5 shadow-sm">
               <p className="text-xs font-medium text-muted-foreground">Refund amount</p>
               <p className="mt-2 text-2xl font-extrabold tracking-tight">{money(r.amount)}</p>
               <p className="mt-1 text-xs text-muted-foreground">{isPartial ? `Partial of ${money(r.originalAmount)}` : "Full payment amount"}</p>
             </div>
-            <div className="rounded-3xl border border-border/70 bg-card p-5 shadow-sm">
+            <div className="rounded-md border border-border/70 bg-card p-5 shadow-sm">
               <p className="text-xs font-medium text-muted-foreground">Original payment</p>
               <p className="mt-2 text-2xl font-extrabold tracking-tight">{money(r.originalAmount)}</p>
               <p className="mt-1 text-xs text-muted-foreground">{METHOD_LABEL[r.payment.method]} · {r.payment.number}</p>
             </div>
-            <div className="rounded-3xl border border-border/70 bg-card p-5 shadow-sm">
+            <div className="rounded-md border border-border/70 bg-card p-5 shadow-sm">
               <p className="text-xs font-medium text-muted-foreground">Already refunded</p>
               <p className="mt-2 text-2xl font-extrabold tracking-tight">{money(r.payment.refundedAmount)}</p>
               <p className="mt-1 text-xs text-muted-foreground">Payment status: {label(r.payment.status)}</p>
@@ -129,7 +135,7 @@ export default function RefundDetail({ id }: { id: string }) {
           </div>
 
           <Panel title="Customer's reason" description="Why this refund was requested">
-            <div className="rounded-2xl border border-border/60 bg-muted/20 p-4 text-sm leading-relaxed">
+            <div className="rounded-md border border-border/60 bg-muted/20 p-4 text-sm leading-relaxed">
               <RichText html={r.reason} />
             </div>
           </Panel>

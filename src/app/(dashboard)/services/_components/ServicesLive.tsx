@@ -21,8 +21,8 @@ const columns: Column<ApiAdminServiceRow>[] = [
       <div className="flex min-w-0 items-center gap-3.5">
         {s.image
           // eslint-disable-next-line @next/next/no-img-element
-          ? <img src={s.image} alt="" className="h-14 w-14 shrink-0 rounded-2xl object-cover" />
-          : <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-muted text-muted-foreground"><Store className="h-5 w-5" /></span>}
+          ? <img src={s.image} alt="" className="h-14 w-14 shrink-0 rounded-md object-cover" />
+          : <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"><Store className="h-5 w-5" /></span>}
         <div className="min-w-0"><p className="truncate text-sm font-bold">{s.title}</p><p className="truncate text-sm text-muted-foreground">{s.subCategory?.name ?? "—"}</p></div>
       </div>
     ),
@@ -51,13 +51,26 @@ export default function ServicesLive() {
   const counts = q.data?.counts ?? {};
 
   const header = <PageHeader title="Services" description="All services listed by providers across the marketplace."
-    actions={<Button asChild className="h-11 gap-2 rounded-xl px-5 font-semibold"><Link href="/moderation"><ShieldAlert className="h-4 w-4" />Open moderation queue</Link></Button>} />;
-  if (q.isLoading) return <AdminPage>{header}<div className="flex items-center justify-center gap-3 py-24 text-muted-foreground"><Loader2 className="h-6 w-6 animate-spin" />Loading services…</div></AdminPage>;
+    actions={<Button asChild className="h-11 gap-2 rounded-md px-5 font-semibold"><Link href="/moderation"><ShieldAlert className="h-4 w-4" />Open moderation queue</Link></Button>} />;
+  if (q.isLoading) {
+    return (
+      <AdminPage>
+        {header}
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="h-28 animate-pulse rounded-md border border-border/80 bg-card" />
+          ))}
+        </div>
+        <div className="h-14 animate-pulse rounded-md border border-border/80 bg-card" />
+        <div className="h-80 animate-pulse rounded-md border border-border/80 bg-card" />
+      </AdminPage>
+    );
+  }
   if (q.isError) {
     return (
       <AdminPage>{header}
         <EmptyState icon={Ban} title="Could not load services" description={q.error instanceof Error ? q.error.message : "Please try again."} />
-        <div className="flex justify-center"><Button variant="outline" className="h-11 gap-2 rounded-xl" onClick={() => q.refetch()}><RefreshCw className="h-4 w-4" />Try again</Button></div>
+        <div className="flex justify-center"><Button variant="outline" className="h-11 gap-2 rounded-md" onClick={() => q.refetch()}><RefreshCw className="h-4 w-4" />Try again</Button></div>
       </AdminPage>
     );
   }

@@ -27,12 +27,28 @@ export default function BusinessesLive() {
   const rows = useMemo(() => q.data ?? [], [q.data]);
 
   const header = <PageHeader title="Businesses" description="Every business registered on the marketplace, with verification status." />;
-  if (q.isLoading) return <AdminPage>{header}<div className="flex items-center justify-center gap-3 py-24 text-muted-foreground"><Loader2 className="h-6 w-6 animate-spin" />Loading businesses…</div></AdminPage>;
+  if (q.isLoading) {
+    return (
+      <AdminPage>
+        {header}
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="h-28 animate-pulse rounded-md border border-border/80 bg-card" />
+          ))}
+        </div>
+        <div className="grid gap-6 lg:grid-cols-5">
+          <div className="h-64 animate-pulse rounded-md border border-border/80 bg-card lg:col-span-3" />
+          <div className="h-64 animate-pulse rounded-md border border-border/80 bg-card lg:col-span-2" />
+        </div>
+        <div className="h-80 animate-pulse rounded-md border border-border/80 bg-card" />
+      </AdminPage>
+    );
+  }
   if (q.isError) {
     return (
       <AdminPage>{header}
         <EmptyState icon={Ban} title="Could not load businesses" description={q.error instanceof Error ? q.error.message : "Please try again."} />
-        <div className="flex justify-center"><Button variant="outline" className="h-11 gap-2 rounded-xl" onClick={() => q.refetch()}><RefreshCw className="h-4 w-4" />Try again</Button></div>
+        <div className="flex justify-center"><Button variant="outline" className="h-11 gap-2 rounded-md" onClick={() => q.refetch()}><RefreshCw className="h-4 w-4" />Try again</Button></div>
       </AdminPage>
     );
   }
@@ -50,7 +66,7 @@ export default function BusinessesLive() {
   return (
     <AdminPage>
       <PageHeader title="Businesses" description="Every business registered on the marketplace, with verification status."
-        actions={<Button asChild className="h-11 gap-2 rounded-xl px-5 text-sm font-semibold"><Link href="/verifications"><ShieldCheck className="h-4 w-4" />Verification requests</Link></Button>} />
+        actions={<Button asChild className="h-11 gap-2 rounded-md px-5 text-sm font-semibold"><Link href="/verifications"><ShieldCheck className="h-4 w-4" />Verification requests</Link></Button>} />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard label="Total businesses" value={rows.length} icon={Building2} />
         <StatCard label="Verified" value={count("VERIFIED")} icon={CheckCircle2} tone="emerald" />
@@ -58,12 +74,12 @@ export default function BusinessesLive() {
         <StatCard label="Suspended / rejected" value={count("SUSPENDED") + count("REJECTED")} icon={Ban} tone="rose" />
       </div>
       <div className="grid gap-6 lg:grid-cols-5">
-        <Panel className="lg:col-span-3" title="Needs your attention" description="Businesses waiting for verification" action={<Button asChild variant="outline" className="h-9 rounded-xl text-xs"><Link href="/verifications">Open queue</Link></Button>}>
+        <Panel className="lg:col-span-3" title="Needs your attention" description="Businesses waiting for verification" action={<Button asChild variant="outline" className="h-9 rounded-md text-xs"><Link href="/verifications">Open queue</Link></Button>}>
           {pending.length === 0 ? <p className="py-6 text-center text-sm text-muted-foreground">All caught up — nothing is waiting.</p> : (
             <ul className="space-y-1">
               {pending.map((b) => (
                 <li key={b.id}>
-                  <Link href={`/businesses/${b.id}`} className="flex items-center gap-4 rounded-2xl p-2.5 transition-colors hover:bg-muted/50">
+                  <Link href={`/businesses/${b.id}`} className="flex items-center gap-4 rounded-md p-2.5 transition-colors hover:bg-muted/50">
                     <div className="min-w-0 flex-1"><PersonCell name={b.businessName} sub={`${catName(b)} · ${b.city ?? "—"}`} avatar={b.logoUrl ?? undefined} /></div>
                     <span className="hidden text-xs text-muted-foreground sm:block">Registered {shortDate(b.createdAt)}</span>
                     <StatusBadge status={b.status} />

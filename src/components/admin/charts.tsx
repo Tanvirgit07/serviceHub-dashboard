@@ -11,7 +11,7 @@ const tip = { contentStyle: { borderRadius: 12, border: "1px solid #e2e8f0", fon
 
 export interface Series { key: string; label: string; color?: string }
 
-export function AreaTrend({ data, xKey = "label", series, height = 280, money }: { data: Record<string, number | string>[]; xKey?: string; series: Series[]; height?: number; money?: boolean }) {
+export function AreaTrend({ data, xKey = "label", series, height = 280, money }: { data: Record<string, number | string>[]; xKey?: string; series: Series[]; height?: number | `${number}%`; money?: boolean }) {
   return (
     <ResponsiveContainer width="100%" height={height}>
       <AreaChart data={data} margin={{ left: -12, right: 8, top: 8 }}>

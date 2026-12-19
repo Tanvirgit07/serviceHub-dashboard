@@ -20,15 +20,15 @@ export default function DecisionDialog({ title, description, confirmLabel, destr
   };
   return (
     <Dialog open onOpenChange={(o) => !o && !pending && onCancel()}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto rounded-3xl sm:max-w-xl">
+      <DialogContent className="max-h-[92vh] overflow-y-auto rounded-md sm:max-w-lg">
         <DialogHeader><DialogTitle>{title}</DialogTitle>{description && <DialogDescription>{description}</DialogDescription>}</DialogHeader>
         <div className="space-y-2">
           <label className="text-sm font-semibold">Message to the provider {!noteRequired && <span className="font-normal text-muted-foreground">(optional)</span>}</label>
           <RichTextEditor value={note} onChange={setNote} minHeight={140} placeholder="The provider will see this message." />
         </div>
         <DialogFooter className="gap-2 sm:gap-0">
-          <Button variant="outline" className="h-11 rounded-xl" disabled={pending} onClick={onCancel}>Cancel</Button>
-          <Button variant={destructive ? "destructive" : "default"} className="h-11 gap-2 rounded-xl px-6" disabled={pending} onClick={submit}>{pending && <Loader2 className="h-4 w-4 animate-spin" />}{confirmLabel}</Button>
+          <Button variant="outline" className="h-11 rounded-md" disabled={pending} onClick={onCancel}>Cancel</Button>
+          <Button variant={destructive ? "destructive" : "default"} className="h-11 gap-2 rounded-md px-6" disabled={pending} onClick={submit}>{pending && <Loader2 className="h-4 w-4 animate-spin" />}{confirmLabel}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

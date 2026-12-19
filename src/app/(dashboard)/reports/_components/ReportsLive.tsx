@@ -52,14 +52,29 @@ export default function ReportsLive() {
   return (
     <AdminPage>
       <PageHeader title="Analytics & Reports" description="Real numbers from orders, payments and subscriptions — download any report as CSV."
-        actions={<><Pills value={range} onChange={(v) => setRange(v as Range)} items={RANGE_ITEMS} /><Button className="h-11 gap-2 rounded-xl" variant="outline" disabled={busy || !r} onClick={download}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}Download CSV</Button></>} />
+        actions={<><Pills value={range} onChange={(v) => setRange(v as Range)} items={RANGE_ITEMS} /><Button className="h-11 gap-2 rounded-md" variant="outline" disabled={busy || !r} onClick={download}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}Download CSV</Button></>} />
 
-      <div className="flex flex-wrap gap-1.5 rounded-2xl bg-muted p-1.5">
-        {REPORT_TABS.map((t) => <button key={t.value} type="button" onClick={() => setType(t.value)} className={cn("rounded-xl px-4 py-2 text-sm font-semibold transition-all", type === t.value ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground")}>{t.label}</button>)}
+      <div className="flex flex-wrap gap-1.5 rounded-md bg-muted p-1.5">
+        {REPORT_TABS.map((t) => <button key={t.value} type="button" onClick={() => setType(t.value)} className={cn("rounded-md px-4 py-2 text-sm font-semibold transition-all", type === t.value ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground")}>{t.label}</button>)}
       </div>
       <p className="-mt-2 text-sm text-muted-foreground">{tab.desc} · {r?.label ?? RANGE_ITEMS.find((i) => i.value === range)?.label}</p>
 
-      {q.isLoading ? <div className="flex items-center justify-center gap-3 py-24 text-muted-foreground"><Loader2 className="h-6 w-6 animate-spin" />Building report…</div>
+      {q.isLoading ? (
+        <div className="space-y-6">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="rounded-lg border bg-card p-5 space-y-3">
+                <div className="h-4 w-24 animate-pulse rounded bg-muted" />
+                <div className="h-7 w-32 animate-pulse rounded bg-muted" />
+              </div>
+            ))}
+          </div>
+          <div className="rounded-lg border bg-card p-6 space-y-4">
+            <div className="h-5 w-40 animate-pulse rounded bg-muted" />
+            <div className="h-64 w-full animate-pulse rounded-md bg-muted/50" />
+          </div>
+        </div>
+      )
         : forbidden ? <EmptyState icon={BarChart3} title="No access" description="Your role does not include the Reports module." />
         : q.isError || !r ? <EmptyState icon={BarChart3} title="Couldn't build this report" description={(q.error as Error | null)?.message ?? "Please try again."} />
         : (

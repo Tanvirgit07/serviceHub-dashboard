@@ -24,8 +24,8 @@ export function PageHeader({ title, description, actions, back }: {
       )}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h1>
-          {description && <p className="mt-1 text-sm text-muted-foreground sm:text-base">{description}</p>}
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
+          {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
@@ -45,11 +45,11 @@ export function StatCard({ label, value, delta, hint, icon: Icon, tone = "blue" 
   label: string; value: React.ReactNode; delta?: number; hint?: string; icon: React.ElementType; tone?: keyof typeof TONES;
 }) {
   return (
-    <div className="rounded-3xl border border-border/70 bg-card p-5 shadow-2xs transition-all hover:-translate-y-0.5 hover:shadow-md sm:p-6">
+    <div className="rounded-md border border-border/80 bg-card p-4 sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-medium text-muted-foreground">{label}</p>
-          <p className="mt-2 truncate text-3xl font-extrabold tracking-tight">{value}</p>
+          <p className="text-xs font-medium text-muted-foreground sm:text-sm">{label}</p>
+          <p className="mt-2 truncate text-2xl font-bold tracking-tight tabular-nums sm:text-3xl">{value}</p>
           <div className="mt-1.5 flex items-center gap-1.5 text-xs">
             {delta !== undefined && (
               <span className={cn("inline-flex items-center font-semibold", delta >= 0 ? "text-emerald-600" : "text-rose-600")}>
@@ -59,7 +59,7 @@ export function StatCard({ label, value, delta, hint, icon: Icon, tone = "blue" 
             {hint && <span className="text-muted-foreground">{hint}</span>}
           </div>
         </div>
-        <div className={cn("flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl", TONES[tone])}><Icon className="h-6 w-6" /></div>
+        <div className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-md", TONES[tone])}><Icon className="h-5 w-5" /></div>
       </div>
     </div>
   );
@@ -69,14 +69,14 @@ export function Panel({ title, description, action, children, className, bodyCla
   title?: string; description?: string; action?: React.ReactNode; children: React.ReactNode; className?: string; bodyClassName?: string;
 }) {
   return (
-    <section className={cn("overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs", className)}>
+    <section className={cn("overflow-hidden rounded-md border border-border/80 bg-card", className)}>
       {(title || action) && (
-        <div className="flex items-start justify-between gap-3 border-b border-border/60 bg-muted/30 px-6 py-4">
-          <div><h3 className="text-base font-bold tracking-tight">{title}</h3>{description && <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>}</div>
+        <div className="flex items-start justify-between gap-3 border-b border-border/70 bg-muted/20 px-5 py-3.5">
+          <div><h3 className="text-sm font-bold tracking-tight sm:text-base">{title}</h3>{description && <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">{description}</p>}</div>
           {action}
         </div>
       )}
-      <div className={cn("p-6", bodyClassName)}>{children}</div>
+      <div className={cn("p-5", bodyClassName)}>{children}</div>
     </section>
   );
 }
@@ -94,10 +94,10 @@ export function DetailList({ items }: { items: { label: string; value: React.Rea
 
 export function EmptyState({ icon: Icon, title, description }: { icon: React.ElementType; title: string; description?: string }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-border px-6 py-14 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground"><Icon className="h-6 w-6" /></div>
-      <p className="mt-4 text-base font-bold">{title}</p>
-      {description && <p className="mt-1 max-w-sm text-sm text-muted-foreground">{description}</p>}
+    <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-border px-6 py-12 text-center">
+      <div className="flex h-12 w-12 items-center justify-center rounded-md bg-muted text-muted-foreground"><Icon className="h-5 w-5" /></div>
+      <p className="mt-3 text-sm font-bold sm:text-base">{title}</p>
+      {description && <p className="mt-1 max-w-sm text-xs text-muted-foreground sm:text-sm">{description}</p>}
     </div>
   );
 }

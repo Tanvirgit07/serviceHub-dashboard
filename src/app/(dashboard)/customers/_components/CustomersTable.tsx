@@ -62,21 +62,35 @@ export default function CustomersTable() {
   const counts = { total: rows.length, active: rows.filter((r) => r.status === "ACTIVE").length, suspended: rows.filter((r) => r.status === "SUSPENDED").length, spent: rows.reduce((s, r) => s + r.spent, 0) };
 
   if (USE_BACKEND_USERS && live.isLoading) {
-    return <AdminPage><PageHeader title="Customers" description="Everyone who books services on the platform." /><div className="flex items-center justify-center gap-3 py-24 text-muted-foreground"><Loader2 className="h-6 w-6 animate-spin" />Loading customers…</div></AdminPage>;
+    return (
+      <AdminPage>
+        <PageHeader title="Customers" description="Everyone who books services on the platform." />
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="h-28 animate-pulse rounded-md border border-border/80 bg-card" />
+          ))}
+        </div>
+        <div className="grid gap-6 lg:grid-cols-5">
+          <div className="h-72 animate-pulse rounded-md border border-border/80 bg-card lg:col-span-3" />
+          <div className="h-72 animate-pulse rounded-md border border-border/80 bg-card lg:col-span-2" />
+        </div>
+        <div className="h-80 animate-pulse rounded-md border border-border/80 bg-card" />
+      </AdminPage>
+    );
   }
   if (USE_BACKEND_USERS && live.isError) {
     return (
       <AdminPage>
         <PageHeader title="Customers" description="Everyone who books services on the platform." />
         <EmptyState icon={Ban} title="Could not load customers" description={live.error instanceof Error ? live.error.message : "Please try again."} />
-        <div className="flex justify-center"><Button variant="outline" className="h-11 gap-2 rounded-xl" onClick={() => live.refetch()}><RefreshCw className="h-4 w-4" />Try again</Button></div>
+        <div className="flex justify-center"><Button variant="outline" className="h-11 gap-2 rounded-md" onClick={() => live.refetch()}><RefreshCw className="h-4 w-4" />Try again</Button></div>
       </AdminPage>
     );
   }
 
   return (
     <AdminPage>
-      <PageHeader title="Customers" description="Everyone who books services on the platform." actions={<Button variant="outline" disabled={exportMutation.isPending} className="h-11 gap-2 rounded-xl px-5 text-sm font-semibold" onClick={exportCsv}>{exportMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}Export CSV</Button>} />
+      <PageHeader title="Customers" description="Everyone who books services on the platform." actions={<Button variant="outline" disabled={exportMutation.isPending} className="h-11 gap-2 rounded-md px-5 text-sm font-semibold" onClick={exportCsv}>{exportMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}Export CSV</Button>} />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Total customers" value={counts.total} icon={Users} />
         <StatCard label="Active" value={counts.active} icon={UserCheck} tone="emerald" />
@@ -88,7 +102,7 @@ export default function CustomersTable() {
           <ul className="space-y-1">
             {topSpenders.map((c, i) => (
               <li key={c.id}>
-                <Link href={`/customers/${c.id}`} className="group flex items-center gap-4 rounded-2xl p-2.5 transition-colors hover:bg-muted/50">
+                <Link href={`/customers/${c.id}`} className="group flex items-center gap-4 rounded-md p-2.5 transition-colors hover:bg-muted/50">
                   <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${i === 0 ? "bg-amber-400/20 text-amber-600" : "bg-muted text-muted-foreground"}`}>{i === 0 ? <Crown className="h-4 w-4" /> : i + 1}</span>
                   <div className="min-w-0 flex-1"><PersonCell name={c.name} sub={`${c.orders} orders · ${c.city}`} avatar={c.avatar} /></div>
                   <span className="text-base font-extrabold tracking-tight">{money(c.spent)}</span>
@@ -113,8 +127,8 @@ export default function CustomersTable() {
         searchPlaceholder="Search name, email or phone…" searchText={(r) => `${r.name} ${r.email} ${r.phone} ${r.city}`} empty={USE_BACKEND_USERS ? "No customers yet" : undefined}
         toolbar={selected.length > 0 && (
           <>
-            <Button variant="outline" className="h-12 rounded-xl" onClick={() => setBulk("ACTIVE")}><CheckCircle2 className="h-4 w-4" />Activate ({selected.length})</Button>
-            <Button variant="destructive" className="h-12 rounded-xl" onClick={() => setBulk("SUSPENDED")}><Ban className="h-4 w-4" />Suspend ({selected.length})</Button>
+            <Button variant="outline" className="h-12 rounded-md" onClick={() => setBulk("ACTIVE")}><CheckCircle2 className="h-4 w-4" />Activate ({selected.length})</Button>
+            <Button variant="destructive" className="h-12 rounded-md" onClick={() => setBulk("SUSPENDED")}><Ban className="h-4 w-4" />Suspend ({selected.length})</Button>
           </>
         )}
       />

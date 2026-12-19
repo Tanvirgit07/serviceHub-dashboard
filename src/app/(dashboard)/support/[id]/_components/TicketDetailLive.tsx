@@ -16,7 +16,7 @@ import { useAdminTicket, useAssignableAdmins, useCannedReplies, useTicketActions
 import { timeAgo } from "@/features/notifications/meta";
 
 const when = (iso: string) => new Date(iso).toLocaleString("en-US", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
-const selCls = "h-12 w-full rounded-xl text-sm";
+const selCls = "h-12 w-full rounded-md text-sm";
 const UNASSIGNED = "none";
 
 /** One ticket, backed by the real API: thread (with internal notes), reply / note / resolve, assignment, priority, status. */
@@ -29,7 +29,20 @@ export default function TicketDetailLive({ id }: { id: string }) {
   const [mode, setMode] = useState<"reply" | "note">("reply");
   const t = q.data;
 
-  if (q.isLoading) return <AdminPage><div className="flex items-center justify-center gap-3 py-24 text-muted-foreground"><Loader2 className="h-6 w-6 animate-spin" />Loading ticket…</div></AdminPage>;
+  if (q.isLoading) {
+    return (
+      <AdminPage>
+        <div className="h-5 w-28 animate-pulse rounded bg-muted" />
+        <div className="grid gap-6 lg:grid-cols-3">
+          <div className="space-y-6 lg:col-span-2">
+            <div className="h-48 animate-pulse rounded-md border border-border/80 bg-card" />
+            <div className="h-64 animate-pulse rounded-md border border-border/80 bg-card" />
+          </div>
+          <div className="h-72 animate-pulse rounded-md border border-border/80 bg-card" />
+        </div>
+      </AdminPage>
+    );
+  }
   if (q.isError || !t) {
     const notFound = (q.error as { status?: number } | null)?.status === 404;
     return <AdminPage><PageHeader back={{ href: "/support", label: "All tickets" }} title={notFound ? "Ticket not found" : "Couldn't load this ticket"} /><EmptyState icon={Send} title={notFound ? "No ticket with this number" : "Something went wrong"} description={(q.error as Error | null)?.message} /></AdminPage>;
@@ -55,7 +68,7 @@ export default function TicketDetailLive({ id }: { id: string }) {
                 return (
                   <div key={m.id} className={cn("flex", staff ? "justify-end" : "justify-start")}>
                     <div className="max-w-[88%]">
-                      <div className={cn("rounded-2xl px-4 py-3 text-sm", m.isInternal ? "rounded-br-sm border border-dashed border-amber-500/50 bg-amber-500/10" : staff ? "rounded-br-sm bg-primary/10" : "rounded-bl-sm border border-border bg-muted/40")}>
+                      <div className={cn("rounded-md px-4 py-3 text-sm", m.isInternal ? "rounded-br-sm border border-dashed border-amber-500/50 bg-amber-500/10" : staff ? "rounded-br-sm bg-primary/10" : "rounded-bl-sm border border-border bg-muted/40")}>
                         {m.isInternal && <p className="mb-1 text-[10px] font-bold uppercase tracking-wide text-amber-700">Internal note — the requester can&apos;t see this</p>}
                         <RichText html={m.body} />
                         {m.attachments.length > 0 && <ul className="mt-2 flex flex-wrap gap-2">{m.attachments.map((a) => <li key={a.url}><a href={a.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-3 py-1 text-xs font-medium hover:bg-muted"><Paperclip className="h-3 w-3" />{a.name}</a></li>)}</ul>}
@@ -68,9 +81,9 @@ export default function TicketDetailLive({ id }: { id: string }) {
             </div>
           </Panel>
 
-          {closed ? <p className="rounded-2xl border border-border bg-muted/30 p-5 text-center text-sm text-muted-foreground">This ticket is closed{t.csat ? ` · the requester rated the help ${t.csat}/5` : ""}. Reopen it from the status menu to reply.</p> : (
+          {closed ? <p className="rounded-md border border-border bg-muted/30 p-5 text-center text-sm text-muted-foreground">This ticket is closed{t.csat ? ` · the requester rated the help ${t.csat}/5` : ""}. Reopen it from the status menu to reply.</p> : (
             <Panel title={mode === "note" ? "Add an internal note" : "Reply to the requester"} action={
-              <div className="flex gap-1 rounded-xl bg-muted p-1 text-xs font-semibold">
+              <div className="flex gap-1 rounded-md bg-muted p-1 text-xs font-semibold">
                 {(["reply", "note"] as const).map((m) => <button key={m} type="button" onClick={() => setMode(m)} className={cn("rounded-lg px-3 py-1.5 transition-all", mode === m ? "bg-background shadow-sm" : "text-muted-foreground")}>{m === "reply" ? "Public reply" : "Internal note"}</button>)}
               </div>}>
               <div className="space-y-4">
@@ -82,8 +95,8 @@ export default function TicketDetailLive({ id }: { id: string }) {
                 )}
                 <RichTextEditor value={text} onChange={setText} placeholder={mode === "note" ? "Only staff can read this…" : "Write your reply…"} minHeight={140} />
                 <div className="flex flex-wrap justify-end gap-2">
-                  {mode === "reply" && <Button variant="outline" className="h-11 rounded-xl" disabled={act.reply.isPending} onClick={() => send("RESOLVED")}>Send &amp; resolve</Button>}
-                  <Button className="h-11 gap-2 rounded-xl px-6" disabled={act.reply.isPending} onClick={() => send()}>{act.reply.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}{mode === "note" ? "Add note" : "Send reply"}</Button>
+                  {mode === "reply" && <Button variant="outline" className="h-11 rounded-md" disabled={act.reply.isPending} onClick={() => send("RESOLVED")}>Send &amp; resolve</Button>}
+                  <Button className="h-11 gap-2 rounded-md px-6" disabled={act.reply.isPending} onClick={() => send()}>{act.reply.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}{mode === "note" ? "Add note" : "Send reply"}</Button>
                 </div>
               </div>
             </Panel>

@@ -24,7 +24,7 @@ function Detail({ id, onClose, onAction, onAutoPay, autoPaying }: { id: string; 
   const b = p?.providerBalance;
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[92vh] max-w-xl gap-0 overflow-y-auto rounded-3xl p-0">
+      <DialogContent className="max-h-[92vh] sm:max-w-lg gap-0 overflow-y-auto rounded-md p-0">
         <DialogHeader className="border-b border-border/60 bg-muted/30 px-6 py-5">
           <DialogTitle className="flex items-center gap-3 text-xl font-bold">{p?.number ?? "Payout"}{p && badge(p)}</DialogTitle>
           <DialogDescription>{p ? `${money(p.amount)} requested by ${p.provider.name}` : "Loading…"}</DialogDescription>
@@ -34,9 +34,9 @@ function Detail({ id, onClose, onAction, onAutoPay, autoPaying }: { id: string; 
           <div className="space-y-6 px-6 py-6">
             {b && (
               <div className="grid grid-cols-3 gap-3 text-sm">
-                <div className="rounded-2xl border border-border/70 p-3"><p className="text-xs text-muted-foreground">Available</p><p className="font-bold">{money(b.available)}</p></div>
-                <div className="rounded-2xl border border-border/70 p-3"><p className="text-xs text-muted-foreground">Pending</p><p className="font-bold">{money(b.pending)}</p></div>
-                <div className="rounded-2xl border border-border/70 p-3"><p className="text-xs text-muted-foreground">Reserved</p><p className="font-bold">{money(b.reserved)}</p></div>
+                <div className="rounded-md border border-border/70 p-3"><p className="text-xs text-muted-foreground">Available</p><p className="font-bold">{money(b.available)}</p></div>
+                <div className="rounded-md border border-border/70 p-3"><p className="text-xs text-muted-foreground">Pending</p><p className="font-bold">{money(b.pending)}</p></div>
+                <div className="rounded-md border border-border/70 p-3"><p className="text-xs text-muted-foreground">Reserved</p><p className="font-bold">{money(b.reserved)}</p></div>
               </div>
             )}
             <DetailList items={[
@@ -48,21 +48,21 @@ function Detail({ id, onClose, onAction, onAutoPay, autoPaying }: { id: string; 
               ...(p.processedAt ? [{ label: "Paid", value: dateTime(p.processedAt) }] : []),
               ...(p.reference ? [{ label: "Reference", value: p.reference }] : []),
             ]} />
-            <p className="flex items-start gap-2 rounded-xl border border-border/70 bg-muted/30 px-4 py-3 text-xs text-muted-foreground"><Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />Full account numbers are never shown to admins. To send the money, ask the provider or use your bank portal, then enter the transfer reference with “Mark as paid”.</p>
+            <p className="flex items-start gap-2 rounded-md border border-border/70 bg-muted/30 px-4 py-3 text-xs text-muted-foreground"><Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />Full account numbers are never shown to admins. To send the money, ask the provider or use your bank portal, then enter the transfer reference with “Mark as paid”.</p>
           </div>)}
         <DialogFooter className="gap-2 border-t border-border/60 bg-muted/30 px-6 py-4 sm:justify-between">
           <div className="flex flex-wrap gap-2">
             {p && (p.status === "REQUESTED" || p.status === "APPROVED") && (
-              <Button className="h-10 gap-1.5 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700" disabled={autoPaying} onClick={() => onAutoPay(p.id)}>
+              <Button className="h-10 gap-1.5 rounded-md bg-emerald-600 text-white hover:bg-emerald-700" disabled={autoPaying} onClick={() => onAutoPay(p.id)}>
                 {autoPaying ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4" />}
                 Auto-Pay Now
               </Button>
             )}
-            {p?.status === "REQUESTED" && <Button variant="outline" className="h-10 rounded-xl" onClick={() => onAction({ p, mode: "approve" })}>Approve</Button>}
-            {p?.status === "APPROVED" && <Button variant="outline" className="h-10 rounded-xl" onClick={() => onAction({ p, mode: "paid" })}>Mark as paid</Button>}
-            {p && canReject(p.status) && <Button variant="outline" className="h-10 rounded-xl" onClick={() => onAction({ p, mode: "reject" })}>Reject</Button>}
+            {p?.status === "REQUESTED" && <Button variant="outline" className="h-10 rounded-md" onClick={() => onAction({ p, mode: "approve" })}>Approve</Button>}
+            {p?.status === "APPROVED" && <Button variant="outline" className="h-10 rounded-md" onClick={() => onAction({ p, mode: "paid" })}>Mark as paid</Button>}
+            {p && canReject(p.status) && <Button variant="outline" className="h-10 rounded-md" onClick={() => onAction({ p, mode: "reject" })}>Reject</Button>}
           </div>
-          <Button variant="outline" className="h-10 rounded-xl" onClick={onClose}>Close</Button>
+          <Button variant="outline" className="h-10 rounded-md" onClick={onClose}>Close</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -116,7 +116,7 @@ export default function PayoutsLive() {
             <Button
               disabled={pending}
               onClick={() => autoPayBatch.mutate()}
-              className="gap-2 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700"
+              className="gap-2 rounded-md bg-emerald-600 text-white hover:bg-emerald-700"
             >
               {autoPayBatch.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4" />}
               Auto-Pay All Open ({openCount})
@@ -137,7 +137,7 @@ export default function PayoutsLive() {
             <div className="flex flex-col gap-3 border-b border-border/60 p-4 sm:p-5 lg:flex-row lg:items-center">
               <div className="relative w-full lg:max-w-xs">
                 <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input value={search} onChange={(e) => reset(setSearch)(e.target.value)} placeholder="Search payout, provider, reference…" aria-label="Search" className="h-12 rounded-xl bg-muted/30 pl-11 text-sm" />
+                <Input value={search} onChange={(e) => reset(setSearch)(e.target.value)} placeholder="Search payout, provider, reference…" aria-label="Search" className="h-12 rounded-md bg-muted/30 pl-11 text-sm" />
               </div>
               <div className="flex flex-1 flex-wrap items-center gap-2">
                 <ProviderPicker value={provider} onChange={reset(setProvider)} />

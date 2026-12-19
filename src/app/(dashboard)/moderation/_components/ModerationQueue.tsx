@@ -101,7 +101,7 @@ function ModerationDummy() {
         <StatCard label="Decided today" value={decided.length} icon={History} tone="emerald" />
       </div>
 
-      <div className="flex flex-col gap-3 rounded-3xl border border-border/70 bg-card p-4 shadow-2xs sm:p-5 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 rounded-md border border-border/70 bg-card p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
         <FilterPills<Tab> value={tab} onChange={(v) => { setTab(v); setActive(0); }} items={[{ value: "pending", label: "Pending approval", count: pending.length }, { value: "reported", label: "Reported services", count: reported.length }]} />
         {tab === "pending" && <p className="hidden items-center gap-2 text-sm text-muted-foreground md:flex"><Keyboard className="h-4 w-4" /><kbd className="rounded-md border px-1.5 py-0.5 text-xs">↑↓</kbd> navigate <kbd className="rounded-md border px-1.5 py-0.5 text-xs">A</kbd> approve <kbd className="rounded-md border px-1.5 py-0.5 text-xs">R</kbd> reject <kbd className="rounded-md border px-1.5 py-0.5 text-xs">C</kbd> changes</p>}
       </div>
@@ -111,7 +111,7 @@ function ModerationDummy() {
       ) : (
         <div className="grid items-start gap-6 xl:grid-cols-[380px_minmax(0,1fr)]">
           {/* Queue */}
-          <aside className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs xl:sticky xl:top-24">
+          <aside className="overflow-hidden rounded-md border border-border/70 bg-card xl:sticky xl:top-24">
             <div className="flex items-center justify-between border-b border-border/60 bg-muted/30 px-5 py-4">
               <h3 className="text-base font-bold">{tab === "pending" ? "Review queue" : "Reported"}</h3>
               <span className="rounded-full bg-background px-2.5 py-0.5 text-xs font-semibold text-muted-foreground ring-1 ring-border">{list.length} item{list.length > 1 ? "s" : ""}</span>
@@ -125,7 +125,7 @@ function ModerationDummy() {
                     <button type="button" onClick={() => setActive(i)} className={cn("flex w-full items-center gap-3.5 px-4 py-3.5 text-left transition-colors", on ? "bg-primary/5" : "hover:bg-muted/40")}>
                       <span className={cn("h-12 w-1 shrink-0 rounded-full", on ? "bg-primary" : "bg-transparent")} />
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={x.image} alt="" className="h-14 w-14 shrink-0 rounded-xl object-cover" />
+                      <img src={x.image} alt="" className="h-14 w-14 shrink-0 rounded-md object-cover" />
                       <span className="min-w-0 flex-1">
                         <span className={cn("block truncate text-sm", on ? "font-bold" : "font-semibold")}>{x.title}</span>
                         <span className="block truncate text-xs text-muted-foreground">{getBusiness(x.businessId)?.name}</span>
@@ -155,7 +155,7 @@ function ModerationDummy() {
             ];
             const passed = checks.filter((c) => !failed.has(c.key)).length;
             return (
-              <section className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs">
+              <section className="overflow-hidden rounded-md border border-border/70 bg-card">
                 <div className="relative aspect-[16/7] overflow-hidden bg-muted">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={s.image.replace(/w=\d+/, "w=1400")} alt={s.title} className="h-full w-full object-cover" />
@@ -170,7 +170,7 @@ function ModerationDummy() {
                 <div className="space-y-6 p-6 sm:p-8">
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     {[["Duration", s.duration], ["Submitted", shortDate(s.createdAt)], ["Business", biz?.name ?? "—"], ["Service ID", s.id]].map(([k, v]) => (
-                      <div key={k} className="min-w-0 rounded-2xl bg-muted/40 p-4"><p className="text-xs text-muted-foreground">{k}</p><p className="mt-1 truncate text-sm font-bold">{v}</p></div>
+                      <div key={k} className="min-w-0 rounded-md bg-muted/40 p-4"><p className="text-xs text-muted-foreground">{k}</p><p className="mt-1 truncate text-sm font-bold">{v}</p></div>
                     ))}
                   </div>
 
@@ -180,11 +180,11 @@ function ModerationDummy() {
                   </div>
 
                   {tab === "reported" && s.flagReason && (
-                    <p className="flex items-start gap-2.5 rounded-2xl border border-rose-500/20 bg-rose-500/5 p-4 text-sm text-rose-700 dark:text-rose-400"><Flag className="mt-0.5 h-4 w-4 shrink-0" /><span><span className="font-bold">Reported: </span>{s.flagReason}</span></p>
+                    <p className="flex items-start gap-2.5 rounded-md border border-rose-500/20 bg-rose-500/5 p-4 text-sm text-rose-700 dark:text-rose-400"><Flag className="mt-0.5 h-4 w-4 shrink-0" /><span><span className="font-bold">Reported: </span>{s.flagReason}</span></p>
                   )}
 
                   {tab === "pending" && (
-                    <div className="rounded-2xl border border-border/70">
+                    <div className="rounded-md border border-border/70">
                       <div className="flex items-center justify-between border-b border-border/60 bg-muted/30 px-5 py-3.5">
                         <h3 className="text-sm font-bold">Automatic checks</h3>
                         <span className={cn("rounded-full px-3 py-1 text-xs font-bold", passed === checks.length ? "bg-emerald-500/10 text-emerald-600" : "bg-amber-500/10 text-amber-600")}>{passed} / {checks.length} passed</span>
@@ -194,7 +194,7 @@ function ModerationDummy() {
                           const bad = fl.find((f) => f.key === c.key);
                           return (
                             <li key={c.key} className="flex items-center gap-3.5 px-5 py-3.5">
-                              <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-xl", bad ? "bg-amber-500/10 text-amber-600" : "bg-emerald-500/10 text-emerald-600")}>{bad ? <AlertTriangle className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}</span>
+                              <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-md", bad ? "bg-amber-500/10 text-amber-600" : "bg-emerald-500/10 text-emerald-600")}>{bad ? <AlertTriangle className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}</span>
                               <span className={cn("text-sm", bad ? "font-semibold" : "text-muted-foreground")}>{bad ? bad.label : c.ok}</span>
                             </li>
                           );
@@ -205,14 +205,14 @@ function ModerationDummy() {
 
                   <div className="flex flex-wrap items-center gap-2.5 border-t border-border/60 pt-6">
                     {tab === "pending" ? (<>
-                      <Button className="h-12 gap-2 rounded-xl px-6 font-semibold" onClick={() => approve(s)}><CheckCircle2 className="h-4 w-4" />Approve</Button>
-                      <Button variant="outline" className="h-12 gap-2 rounded-xl px-6 font-semibold" onClick={() => setDialog({ id: s.id, kind: "changes" })}><AlertTriangle className="h-4 w-4" />Request changes</Button>
-                      <Button variant="outline" className="h-12 gap-2 rounded-xl border-rose-500/40 px-6 font-semibold text-rose-600 hover:bg-rose-500/10 hover:text-rose-600" onClick={() => setDialog({ id: s.id, kind: "reject" })}><XCircle className="h-4 w-4" />Reject</Button>
+                      <Button className="h-12 gap-2 rounded-md px-6 font-semibold" onClick={() => approve(s)}><CheckCircle2 className="h-4 w-4" />Approve</Button>
+                      <Button variant="outline" className="h-12 gap-2 rounded-md px-6 font-semibold" onClick={() => setDialog({ id: s.id, kind: "changes" })}><AlertTriangle className="h-4 w-4" />Request changes</Button>
+                      <Button variant="outline" className="h-12 gap-2 rounded-md border-rose-500/40 px-6 font-semibold text-rose-600 hover:bg-rose-500/10 hover:text-rose-600" onClick={() => setDialog({ id: s.id, kind: "reject" })}><XCircle className="h-4 w-4" />Reject</Button>
                     </>) : (<>
-                      <Button className="h-12 gap-2 rounded-xl px-6 font-semibold" onClick={() => reinstate(s)}><CheckCircle2 className="h-4 w-4" />Reinstate</Button>
-                      <Button variant="outline" className="h-12 gap-2 rounded-xl px-6 font-semibold" onClick={() => keepSuspended(s)}><ShieldAlert className="h-4 w-4" />Keep suspended</Button>
+                      <Button className="h-12 gap-2 rounded-md px-6 font-semibold" onClick={() => reinstate(s)}><CheckCircle2 className="h-4 w-4" />Reinstate</Button>
+                      <Button variant="outline" className="h-12 gap-2 rounded-md px-6 font-semibold" onClick={() => keepSuspended(s)}><ShieldAlert className="h-4 w-4" />Keep suspended</Button>
                     </>)}
-                    <Button asChild variant="ghost" className="ml-auto h-12 rounded-xl"><Link href={`/services/${s.id}`}>Full details</Link></Button>
+                    <Button asChild variant="ghost" className="ml-auto h-12 rounded-md"><Link href={`/services/${s.id}`}>Full details</Link></Button>
                   </div>
                 </div>
               </section>
@@ -222,7 +222,7 @@ function ModerationDummy() {
       )}
 
       {decided.length > 0 && (
-        <section className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs">
+        <section className="overflow-hidden rounded-md border border-border/70 bg-card">
           <div className="flex items-center gap-3 border-b border-border/60 bg-muted/30 px-6 py-4"><History className="h-5 w-5 text-primary" /><h3 className="text-base font-bold">Decided this session</h3></div>
           <ul className="divide-y divide-border/60 px-6">
             {decided.map((d) => (

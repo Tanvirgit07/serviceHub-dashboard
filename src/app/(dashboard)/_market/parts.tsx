@@ -15,10 +15,10 @@ export function FilterPills<T extends string>({ items, value, onChange }: {
     <div className="flex items-center gap-1.5 overflow-x-auto" role="tablist">
       {items.map((t) => (
         <button key={t.value} type="button" role="tab" aria-selected={value === t.value} onClick={() => onChange(t.value)}
-          className={cn("inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-all",
-            value === t.value ? "border-primary bg-primary text-primary-foreground shadow-sm" : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground")}>
+          className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors",
+            value === t.value ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground")}>
           {t.label}
-          {t.count !== undefined && <span className={cn("rounded-full px-2 py-0.5 text-xs leading-none", value === t.value ? "bg-primary-foreground/20" : "bg-muted")}>{t.count}</span>}
+          {t.count !== undefined && <span className={cn("rounded px-1.5 py-0.5 text-[11px] leading-none", value === t.value ? "bg-primary-foreground/20" : "bg-muted")}>{t.count}</span>}
         </button>
       ))}
     </div>
@@ -29,8 +29,8 @@ export function FilterPills<T extends string>({ items, value, onChange }: {
 export function SectionTitle({ icon: Icon, title, description }: { icon: React.ElementType; title: string; description?: string }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Icon className="h-5 w-5" /></span>
-      <div><h3 className="text-base font-bold tracking-tight">{title}</h3>{description && <p className="text-sm text-muted-foreground">{description}</p>}</div>
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted text-foreground"><Icon className="h-4 w-4" /></span>
+      <div><h3 className="text-sm font-bold tracking-tight sm:text-base">{title}</h3>{description && <p className="text-xs text-muted-foreground sm:text-sm">{description}</p>}</div>
     </div>
   );
 }
@@ -44,7 +44,7 @@ export function RichConfirmDialog({ open, onOpenChange, title, description, conf
   const blocked = !!withReason && !!reasonRequired && isRichTextEmpty(reason);
   return (
     <Dialog open={open} onOpenChange={(o) => { onOpenChange(o); if (!o) setReason(""); }}>
-      <DialogContent className={cn("rounded-3xl", withReason && "sm:max-w-2xl")}>
+      <DialogContent className={cn("rounded-md sm:max-w-lg", withReason && "sm:sm:max-w-lg")}>
         <DialogHeader><DialogTitle className="text-lg font-bold">{title}</DialogTitle>{description && <DialogDescription className="text-sm">{description}</DialogDescription>}</DialogHeader>
         {withReason && (
           <div className="space-y-2">
@@ -52,9 +52,9 @@ export function RichConfirmDialog({ open, onOpenChange, title, description, conf
             <RichTextEditor value={reason} onChange={setReason} placeholder="Add a short note…" minHeight={140} />
           </div>
         )}
-        <DialogFooter className="gap-2 sm:gap-0">
-          <Button variant="outline" className="h-11 rounded-xl" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button variant={destructive ? "destructive" : "default"} disabled={blocked} className="h-11 rounded-xl px-6"
+        <DialogFooter className="gap-2 sm:gap-2">
+          <Button variant="outline" className="h-9 rounded-md" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button variant={destructive ? "destructive" : "default"} disabled={blocked} className="h-9 rounded-md px-5"
             onClick={() => { onConfirm(isRichTextEmpty(reason) ? "" : reason); setReason(""); onOpenChange(false); }}>{confirmLabel}</Button>
         </DialogFooter>
       </DialogContent>

@@ -90,7 +90,7 @@ function BusinessDetailDummy({ id }: { id: string }) {
       </Link>
 
       {/* Hero: cover photo + logo + identity */}
-      <section className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs">
+      <section className="overflow-hidden rounded-md border border-border/70 bg-card">
         <div className="relative h-56 sm:h-72 lg:h-80">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={cover} alt={`${business.name} cover`} onError={() => setCoverFailed(true)} className="h-full w-full object-cover" />
@@ -105,9 +105,9 @@ function BusinessDetailDummy({ id }: { id: string }) {
         <div className="relative px-6 pb-7 sm:px-8">
           <div className="-mt-12 flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-6">
-              <Avatar className="h-24 w-24 shrink-0 rounded-3xl border-4 border-card bg-card shadow-lg sm:h-28 sm:w-28">
+              <Avatar className="h-24 w-24 shrink-0 rounded-md border-4 border-card bg-card shadow-lg sm:h-28 sm:w-28">
                 <AvatarImage src={business.logo} alt={business.name} className="object-cover" />
-                <AvatarFallback className="rounded-3xl text-3xl font-extrabold">{business.name[0]}</AvatarFallback>
+                <AvatarFallback className="rounded-md text-3xl font-extrabold">{business.name[0]}</AvatarFallback>
               </Avatar>
               <div className="pt-1 sm:pt-16">
                 <div className="flex flex-wrap items-center gap-2.5">
@@ -123,10 +123,10 @@ function BusinessDetailDummy({ id }: { id: string }) {
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5 lg:pt-16">
-              {canVerify && <Button className="h-11 gap-2 rounded-xl px-6 font-semibold" onClick={() => setDialog("verify")}><ShieldCheck className="h-4 w-4" />Verify business</Button>}
-              {status === "PENDING" && <Button variant="outline" className="h-11 rounded-xl px-5" onClick={() => setDialog("reject")}>Reject</Button>}
-              {status === "VERIFIED" && <Button variant="outline" className="h-11 gap-2 rounded-xl border-rose-500/40 px-5 text-rose-600 hover:bg-rose-500/10 hover:text-rose-600" onClick={() => setDialog("suspend")}><Ban className="h-4 w-4" />Suspend</Button>}
-              {status === "SUSPENDED" && <Button className="h-11 rounded-xl px-6 font-semibold" onClick={() => setDialog("reactivate")}>Reactivate</Button>}
+              {canVerify && <Button className="h-11 gap-2 rounded-md px-6 font-semibold" onClick={() => setDialog("verify")}><ShieldCheck className="h-4 w-4" />Verify business</Button>}
+              {status === "PENDING" && <Button variant="outline" className="h-11 rounded-md px-5" onClick={() => setDialog("reject")}>Reject</Button>}
+              {status === "VERIFIED" && <Button variant="outline" className="h-11 gap-2 rounded-md border-rose-500/40 px-5 text-rose-600 hover:bg-rose-500/10 hover:text-rose-600" onClick={() => setDialog("suspend")}><Ban className="h-4 w-4" />Suspend</Button>}
+              {status === "SUSPENDED" && <Button className="h-11 rounded-md px-6 font-semibold" onClick={() => setDialog("reactivate")}>Reactivate</Button>}
             </div>
           </div>
 
@@ -136,11 +136,11 @@ function BusinessDetailDummy({ id }: { id: string }) {
             {contacts.map((c) => {
               const inner = (
                 <>
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><c.icon className="h-5 w-5" /></span>
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary"><c.icon className="h-5 w-5" /></span>
                   <span className="min-w-0"><span className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">{c.label}</span><span className="block truncate text-sm font-semibold text-foreground">{c.value}</span></span>
                 </>
               );
-              const cls = "flex items-center gap-3.5 rounded-2xl border border-border/70 bg-muted/20 p-4 transition-colors";
+              const cls = "flex items-center gap-3.5 rounded-md border border-border/70 bg-muted/20 p-4 transition-colors";
               return c.href
                 ? <a key={c.label} href={c.href} className={cn(cls, "hover:border-primary/40 hover:bg-primary/5")}>{inner}</a>
                 : <div key={c.label} className={cls}>{inner}</div>;
@@ -170,9 +170,9 @@ function BusinessDetailDummy({ id }: { id: string }) {
               <ul className="grid gap-4 sm:grid-cols-2">
                 {services.map((sv) => (
                   <li key={sv.id}>
-                    <Link href={`/services/${sv.id}`} className="group flex h-full gap-4 rounded-2xl border border-border/70 bg-background p-3 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md">
+                    <Link href={`/services/${sv.id}`} className="group flex h-full gap-4 rounded-md border border-border/70 bg-background p-3 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={sv.image} alt="" className="h-20 w-20 shrink-0 rounded-xl object-cover" />
+                      <img src={sv.image} alt="" className="h-20 w-20 shrink-0 rounded-md object-cover" />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-bold group-hover:text-primary">{sv.title}</p>
                         <p className="mt-0.5 text-sm text-muted-foreground">{money(sv.price)} · {sv.orders} orders</p>
@@ -188,12 +188,12 @@ function BusinessDetailDummy({ id }: { id: string }) {
           <Panel title="Verification documents" description="Submitted by the business owner">
             <ul className="grid gap-3 md:grid-cols-2">
               {business.documents.map((d) => (
-                <li key={d.name} className="flex items-center gap-3.5 rounded-2xl border border-border/70 bg-background p-4">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><FileText className="h-5 w-5" /></span>
+                <li key={d.name} className="flex items-center gap-3.5 rounded-md border border-border/70 bg-background p-4">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary"><FileText className="h-5 w-5" /></span>
                   <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{d.type}</p><p className="truncate text-xs text-muted-foreground">{d.name} · {d.size}</p><p className="text-xs text-muted-foreground">Uploaded {shortDate(d.uploadedAt)}</p></div>
                   <div className="flex gap-1.5">
-                    <Button variant="outline" size="icon" className="h-9 w-9 rounded-xl" aria-label="View" onClick={() => toast.info(`Opening ${d.name}…`)}><Eye className="h-4 w-4" /></Button>
-                    <Button variant="outline" size="icon" className="h-9 w-9 rounded-xl" aria-label="Download" onClick={() => toast.success(`Downloading ${d.name}`)}><Download className="h-4 w-4" /></Button>
+                    <Button variant="outline" size="icon" className="h-9 w-9 rounded-md" aria-label="View" onClick={() => toast.info(`Opening ${d.name}…`)}><Eye className="h-4 w-4" /></Button>
+                    <Button variant="outline" size="icon" className="h-9 w-9 rounded-md" aria-label="Download" onClick={() => toast.success(`Downloading ${d.name}`)}><Download className="h-4 w-4" /></Button>
                   </div>
                 </li>
               ))}
@@ -203,8 +203,8 @@ function BusinessDetailDummy({ id }: { id: string }) {
           <Panel title="Admin review notes" description="Internal only — visible to admin staff">
             <RichTextEditor value={notesValue} onChange={setNotes} placeholder="Write your review notes, follow-ups or concerns about this business…" minHeight={160} />
             <div className="mt-4 flex items-center justify-end gap-3">
-              {notes !== null && notes !== savedNotes && <Button variant="ghost" className="h-11 rounded-xl" onClick={() => setNotes(null)}>Discard</Button>}
-              <Button className="h-11 rounded-xl px-6" disabled={notes === null || notes === savedNotes} onClick={() => { if (notes === null) return; setSavedNotes(isRichTextEmpty(notes) ? "" : notes); setNotes(null); toast.success("Review notes saved"); }}>Save notes</Button>
+              {notes !== null && notes !== savedNotes && <Button variant="ghost" className="h-11 rounded-md" onClick={() => setNotes(null)}>Discard</Button>}
+              <Button className="h-11 rounded-md px-6" disabled={notes === null || notes === savedNotes} onClick={() => { if (notes === null) return; setSavedNotes(isRichTextEmpty(notes) ? "" : notes); setNotes(null); toast.success("Review notes saved"); }}>Save notes</Button>
             </div>
           </Panel>
         </div>
@@ -213,8 +213,8 @@ function BusinessDetailDummy({ id }: { id: string }) {
           <Panel title="Owner">
             {owner ? (<div className="space-y-4">
               <PersonCell name={owner.name} sub={owner.email} avatar={owner.avatar} />
-              <div className="rounded-2xl bg-muted/40 p-4 text-sm text-muted-foreground"><p>{owner.phone}</p><p className="mt-0.5"><span className="font-semibold text-foreground">{owner.jobs}</span> jobs completed</p></div>
-              <Button asChild variant="outline" className="h-11 w-full rounded-xl"><Link href={`/providers/${owner.id}`}><Users className="h-4 w-4" />View provider profile</Link></Button>
+              <div className="rounded-md bg-muted/40 p-4 text-sm text-muted-foreground"><p>{owner.phone}</p><p className="mt-0.5"><span className="font-semibold text-foreground">{owner.jobs}</span> jobs completed</p></div>
+              <Button asChild variant="outline" className="h-11 w-full rounded-md"><Link href={`/providers/${owner.id}`}><Users className="h-4 w-4" />View provider profile</Link></Button>
             </div>) : <p className="text-sm text-muted-foreground">Owner not found</p>}
           </Panel>
 
@@ -236,7 +236,7 @@ function BusinessDetailDummy({ id }: { id: string }) {
                   <span className={cn("absolute -left-[31px] top-1 h-3 w-3 rounded-full ring-4 ring-card", TONE[e.tone])} />
                   <p className="text-sm font-bold">{e.title}</p>
                   <p className="text-xs text-muted-foreground">{shortDate(e.date)} · {e.by}</p>
-                  {e.note && <RichText html={e.note} className="mt-2 rounded-xl bg-muted/60 px-3.5 py-2.5 text-sm text-muted-foreground" />}
+                  {e.note && <RichText html={e.note} className="mt-2 rounded-md bg-muted/60 px-3.5 py-2.5 text-sm text-muted-foreground" />}
                 </li>
               ))}
             </ol>

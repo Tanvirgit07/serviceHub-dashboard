@@ -14,7 +14,23 @@ function Integrity() {
   return (
     <Panel title="Ledger integrity" description="Debits must always equal credits"
       action={d ? <span className={`inline-flex items-center gap-1.5 text-sm font-bold ${d.balanced ? "text-emerald-600" : "text-rose-600"}`}>{d.balanced ? <CheckCircle2 className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}{d.balanced ? "Balanced" : "Not balanced"}</span> : undefined}>
-      {q.isLoading ? <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /> : !d ? <p className="text-sm text-muted-foreground">{loadMessage(q.error)}</p> : (
+      {q.isLoading ? (
+        <div className="space-y-4">
+          <div className="grid gap-3 sm:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="space-y-1.5">
+                <div className="h-3 w-20 animate-pulse rounded bg-muted" />
+                <div className="h-5 w-24 animate-pulse rounded bg-muted" />
+              </div>
+            ))}
+          </div>
+          <div className="space-y-2 rounded-md border border-border/70 p-3">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="h-9 animate-pulse rounded bg-muted" />
+            ))}
+          </div>
+        </div>
+      ) : !d ? <p className="text-sm text-muted-foreground">{loadMessage(q.error)}</p> : (
         <div className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-4 text-sm">
             <div><p className="text-xs text-muted-foreground">Total debits</p><p className="font-bold">{money(d.totalDebits)}</p></div>
@@ -23,9 +39,9 @@ function Integrity() {
             <div><p className="text-xs text-muted-foreground">Entries</p><p className="font-bold">{d.entries}</p></div>
           </div>
           {d.unbalancedTransactions.length > 0 && (
-            <p className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">Unbalanced transactions: {d.unbalancedTransactions.map((t) => `${t.transactionId.slice(0, 8)} (${money(t.difference)})`).join(", ")}</p>
+            <p className="rounded-md border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">Unbalanced transactions: {d.unbalancedTransactions.map((t) => `${t.transactionId.slice(0, 8)} (${money(t.difference)})`).join(", ")}</p>
           )}
-          <div className="overflow-x-auto rounded-2xl border border-border/70"><table className="w-full min-w-[480px] text-left text-sm">
+          <div className="overflow-x-auto rounded-md border border-border/70"><table className="w-full min-w-[480px] text-left text-sm">
             <thead><tr className="border-b border-border/60 bg-muted/40 text-xs uppercase tracking-wide text-muted-foreground"><th className="px-4 py-3">Account</th><th className="px-4 py-3 text-right">Debits</th><th className="px-4 py-3 text-right">Credits</th><th className="px-4 py-3 text-right">Balance</th></tr></thead>
             <tbody>{d.accounts.map((a) => (<tr key={a.account} className="border-b border-border/50 last:border-0"><td className="px-4 py-3">{label(a.account)}</td><td className="px-4 py-3 text-right">{money(a.debits)}</td><td className="px-4 py-3 text-right">{money(a.credits)}</td><td className="px-4 py-3 text-right font-semibold">{money(a.balance)}</td></tr>))}</tbody></table></div>
         </div>)}
@@ -49,15 +65,14 @@ export default function LedgerPanel() {
     <div className="space-y-6">
       <Integrity />
       <div className={card}>
-        <div className="flex flex-wrap items-center gap-2 border-b border-border/60 p-4 sm:p-5">
-          <Select value={account} onValueChange={reset(setAccount)}><SelectTrigger aria-label="Account" className="h-12 min-w-[180px] rounded-xl text-sm"><SelectValue /></SelectTrigger>
+        <div className="flex flex-wrap items-center gap-2 border-b border-border/60 p-4">
+          <Select value={account} onValueChange={reset(setAccount)}><SelectTrigger aria-label="Account" className="h-9 min-w-[180px] rounded-md text-sm"><SelectValue /></SelectTrigger>
             <SelectContent><SelectItem value="all">Account: All</SelectItem>{LEDGER_ACCOUNTS.map((a) => <SelectItem key={a} value={a}>{label(a)}</SelectItem>)}</SelectContent></Select>
-          <Select value={kind} onValueChange={reset(setKind)}><SelectTrigger aria-label="Kind" className="h-12 min-w-[170px] rounded-xl text-sm"><SelectValue /></SelectTrigger>
+          <Select value={kind} onValueChange={reset(setKind)}><SelectTrigger aria-label="Kind" className="h-9 min-w-[170px] rounded-md text-sm"><SelectValue /></SelectTrigger>
             <SelectContent><SelectItem value="all">Kind: All</SelectItem>{LEDGER_KINDS.map((k) => <SelectItem key={k} value={k}>{label(k)}</SelectItem>)}</SelectContent></Select>
-          <Select value={direction} onValueChange={reset(setDirection)}><SelectTrigger aria-label="Direction" className="h-12 min-w-[150px] rounded-xl text-sm"><SelectValue /></SelectTrigger>
+          <Select value={direction} onValueChange={reset(setDirection)}><SelectTrigger aria-label="Direction" className="h-9 min-w-[150px] rounded-md text-sm"><SelectValue /></SelectTrigger>
             <SelectContent><SelectItem value="all">Direction: All</SelectItem><SelectItem value="DEBIT">Debit</SelectItem><SelectItem value="CREDIT">Credit</SelectItem></SelectContent></Select>
           <DateRange from={from} to={to} onFrom={reset(setFrom)} onTo={reset(setTo)} />
-          {q.isFetching && <Loader2 className="ml-auto h-4 w-4 animate-spin text-muted-foreground" />}
         </div>
         <ListState q={q} rows={rows.length} noun="ledger entries">
           <div className="overflow-x-auto"><table className="w-full min-w-[860px] text-left text-sm">

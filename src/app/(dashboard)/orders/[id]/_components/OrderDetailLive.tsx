@@ -14,7 +14,7 @@ import { SectionTitle } from "../../../_market/parts";
 import { CANCELLABLE, METHOD_LABEL, addressLabel, dateTime, dayLabel, label } from "@/features/orders/adapter";
 import { useAddOrderNote, useAdminOrder, useCancelOrder } from "@/features/orders/hooks";
 
-const card = "overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs";
+const card = "overflow-hidden rounded-md border border-border/70 bg-card";
 const head = "border-b border-border/60 bg-muted/30 px-6 py-4";
 
 function CancelDialog({ number, pending, onCancel, onConfirm }: { number: string; pending: boolean; onCancel: () => void; onConfirm: (reason: string) => void }) {
@@ -26,15 +26,15 @@ function CancelDialog({ number, pending, onCancel, onConfirm }: { number: string
   };
   return (
     <Dialog open onOpenChange={(o) => !o && !pending && onCancel()}>
-      <DialogContent className="rounded-3xl sm:max-w-xl">
+      <DialogContent className="rounded-md sm:max-w-lg">
         <DialogHeader><DialogTitle>Force-cancel {number}?</DialogTitle><DialogDescription>Both the customer and the provider are notified with this reason.</DialogDescription></DialogHeader>
         <div className="space-y-2">
           <label htmlFor="cancel-reason" className="text-sm font-semibold">Reason</label>
           <Textarea id="cancel-reason" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} rows={5} placeholder="Why is this order being cancelled?" />
         </div>
         <DialogFooter className="gap-2 sm:gap-0">
-          <Button variant="outline" className="h-11 rounded-xl" disabled={pending} onClick={onCancel}>Keep order</Button>
-          <Button variant="destructive" className="h-11 gap-2 rounded-xl px-6" disabled={pending} onClick={submit}>{pending && <Loader2 className="h-4 w-4 animate-spin" />}Cancel order</Button>
+          <Button variant="outline" className="h-11 rounded-md" disabled={pending} onClick={onCancel}>Keep order</Button>
+          <Button variant="destructive" className="h-11 gap-2 rounded-md px-6" disabled={pending} onClick={submit}>{pending && <Loader2 className="h-4 w-4 animate-spin" />}Cancel order</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -54,14 +54,35 @@ export default function OrderDetailLive({ id }: { id: string }) {
   const [note, setNote] = useState("");
 
   const back = { href: "/orders", label: "Back to orders" };
-  if (q.isLoading) return <AdminPage><PageHeader title="Order" back={back} /><div className="flex items-center justify-center gap-3 py-24 text-muted-foreground"><Loader2 className="h-6 w-6 animate-spin" />Loading order…</div></AdminPage>;
+  if (q.isLoading) {
+    return (
+      <AdminPage>
+        <PageHeader title="Order" back={back} />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="h-24 animate-pulse rounded-md border border-border/80 bg-card" />
+          ))}
+        </div>
+        <div className="grid gap-6 lg:grid-cols-3">
+          <div className="space-y-6 lg:col-span-2">
+            <div className="h-56 animate-pulse rounded-md border border-border/80 bg-card" />
+            <div className="h-64 animate-pulse rounded-md border border-border/80 bg-card" />
+          </div>
+          <div className="space-y-6">
+            <div className="h-44 animate-pulse rounded-md border border-border/80 bg-card" />
+            <div className="h-44 animate-pulse rounded-md border border-border/80 bg-card" />
+          </div>
+        </div>
+      </AdminPage>
+    );
+  }
   if (q.isError || !q.data) {
     const missing = q.error instanceof ApiError && (q.error.status === 404 || q.error.status === 400);
     const denied = q.error instanceof ApiError && q.error.status === 403;
     return (
       <AdminPage><PageHeader title={missing ? "Order not found" : denied ? "No access" : "Could not load order"} back={back} />
         <EmptyState icon={missing ? ShoppingBag : Ban} title={missing ? "This order does not exist" : denied ? "You do not have permission to view orders" : "Something went wrong"} description={missing || denied ? undefined : q.error instanceof Error ? q.error.message : "Please try again."} />
-        {!missing && !denied && <div className="flex justify-center"><Button variant="outline" className="h-11 gap-2 rounded-xl" onClick={() => q.refetch()}><RefreshCw className="h-4 w-4" />Try again</Button></div>}
+        {!missing && !denied && <div className="flex justify-center"><Button variant="outline" className="h-11 gap-2 rounded-md" onClick={() => q.refetch()}><RefreshCw className="h-4 w-4" />Try again</Button></div>}
       </AdminPage>
     );
   }
@@ -74,15 +95,15 @@ export default function OrderDetailLive({ id }: { id: string }) {
   return (
     <AdminPage>
       <PageHeader title={o.number} back={back} description={`Placed ${dateTime(o.createdAt)}`}
-        actions={canCancel ? <Button variant="destructive" className="h-11 gap-2 rounded-xl px-5 font-semibold" onClick={() => setDialog(true)}><Ban className="h-4 w-4" />Force cancel</Button> : undefined} />
+        actions={canCancel ? <Button variant="destructive" className="h-11 gap-2 rounded-md px-5 font-semibold" onClick={() => setDialog(true)}><Ban className="h-4 w-4" />Force cancel</Button> : undefined} />
 
       <section className={card}>
         <div className="flex flex-col gap-6 p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex min-w-0 items-center gap-5">
             {o.service.image
               // eslint-disable-next-line @next/next/no-img-element
-              ? <img src={o.service.image} alt="" className="h-20 w-20 shrink-0 rounded-2xl object-cover sm:h-24 sm:w-24" />
-              : <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-muted text-muted-foreground sm:h-24 sm:w-24"><Package className="h-7 w-7" /></span>}
+              ? <img src={o.service.image} alt="" className="h-20 w-20 shrink-0 rounded-md object-cover sm:h-24 sm:w-24" />
+              : <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground sm:h-24 sm:w-24"><Package className="h-7 w-7" /></span>}
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2.5">
                 <StatusBadge status={o.status} /><StatusBadge status={o.paymentStatus} label={`Payment ${o.paymentStatus.toLowerCase()}`} />
@@ -94,7 +115,7 @@ export default function OrderDetailLive({ id }: { id: string }) {
               {o.service.category && <span className="ml-3 text-sm text-muted-foreground">{o.service.category.name}</span>}
             </div>
           </div>
-          <div className="rounded-2xl bg-muted/40 p-4 lg:w-48"><p className="text-xs text-muted-foreground">Order total</p><p className="mt-1 text-2xl font-extrabold">{money(o.total)}</p></div>
+          <div className="rounded-md bg-muted/40 p-4 lg:w-48"><p className="text-xs text-muted-foreground">Order total</p><p className="mt-1 text-2xl font-extrabold">{money(o.total)}</p></div>
         </div>
       </section>
 
@@ -146,7 +167,7 @@ export default function OrderDetailLive({ id }: { id: string }) {
           )}
 
           {(o.status === "CANCELLED" || o.cancelledAt) && (
-            <section className="overflow-hidden rounded-3xl border border-rose-500/30 bg-rose-500/5 shadow-2xs">
+            <section className="overflow-hidden rounded-md border border-rose-500/30 bg-rose-500/5">
               <div className="border-b border-rose-500/20 px-6 py-4"><SectionTitle icon={Ban} title="Cancellation" /></div>
               <div className="p-6">
                 <DetailList items={[
@@ -164,7 +185,7 @@ export default function OrderDetailLive({ id }: { id: string }) {
               <div className={head}><SectionTitle icon={Repeat} title="Reschedule history" description="A reschedule always needs provider approval" /></div>
               <ul className="space-y-3 p-6">
                 {o.reschedules.map((r) => (
-                  <li key={r.id} className="rounded-2xl bg-muted/50 px-4 py-3 text-sm">
+                  <li key={r.id} className="rounded-md bg-muted/50 px-4 py-3 text-sm">
                     <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-semibold">{dateTime(r.newScheduledAt)}{r.newSlot ? ` · ${r.newSlot}` : ""}</span><StatusBadge status={r.status} /></div>
                     {r.note && <p className="mt-1 whitespace-pre-wrap text-muted-foreground">Request: {r.note}</p>}
                     {r.decisionNote && <p className="mt-1 whitespace-pre-wrap text-muted-foreground">Decision: {r.decisionNote}</p>}
@@ -179,7 +200,7 @@ export default function OrderDetailLive({ id }: { id: string }) {
             <div className={head}><SectionTitle icon={NotebookPen} title="Internal note" description="Visible to admins only" /></div>
             <div className="space-y-4 p-6">
               <Textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} rows={4} aria-label="Internal note" placeholder="Add an internal note about this order…" />
-              <Button className="h-11 gap-2 rounded-xl px-5 font-semibold" disabled={!noteOk || addNote.isPending} onClick={submitNote}>
+              <Button className="h-11 gap-2 rounded-md px-5 font-semibold" disabled={!noteOk || addNote.isPending} onClick={submitNote}>
                 {addNote.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <NotebookPen className="h-4 w-4" />}Add note
               </Button>
             </div>
@@ -194,7 +215,7 @@ export default function OrderDetailLive({ id }: { id: string }) {
                     <span className={cn("absolute -left-[31px] top-1.5 h-3 w-3 rounded-full ring-4 ring-card", e.internal ? "bg-amber-500" : "bg-primary")} />
                     <p className="flex flex-wrap items-center gap-2 text-sm font-medium">{e.title ?? label(e.type)}
                       {e.internal && <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-semibold text-amber-700 dark:text-amber-400"><Lock className="h-3 w-3" />Internal</span>}</p>
-                    {e.note && <p className="mt-1 whitespace-pre-wrap rounded-xl bg-muted/50 px-3 py-2 text-sm text-muted-foreground">{e.note}</p>}
+                    {e.note && <p className="mt-1 whitespace-pre-wrap rounded-md bg-muted/50 px-3 py-2 text-sm text-muted-foreground">{e.note}</p>}
                     <p className="mt-0.5 text-xs text-muted-foreground">{dateTime(e.createdAt)} · {e.actor ? `${e.actor.name} (${label(e.actor.role)})` : "System"}</p>
                   </li>
                 ))}
@@ -208,13 +229,13 @@ export default function OrderDetailLive({ id }: { id: string }) {
             <div className={head}><SectionTitle icon={UserRound} title="Customer" /></div>
             <div className="space-y-4 p-6"><PersonCell name={o.customer.name} sub={o.customer.email} />
               {o.customer.phone && <p className="flex items-center gap-2 text-sm text-muted-foreground"><Phone className="h-4 w-4" />{o.customer.phone}</p>}
-              <Button asChild variant="outline" className="h-11 w-full rounded-xl font-semibold"><Link href={`/customers/${o.customer.id}`}>View customer</Link></Button></div>
+              <Button asChild variant="outline" className="h-11 w-full rounded-md font-semibold"><Link href={`/customers/${o.customer.id}`}>View customer</Link></Button></div>
           </section>
           <section className={card}>
             <div className={head}><SectionTitle icon={Store} title="Provider" /></div>
             <div className="space-y-4 p-6"><PersonCell name={o.provider.name} sub={o.provider.city ?? undefined} avatar={o.provider.logoUrl ?? undefined} />
               {o.provider.phone && <p className="flex items-center gap-2 text-sm text-muted-foreground"><Mail className="h-4 w-4" />{o.provider.phone}</p>}
-              <Button asChild variant="outline" className="h-11 w-full rounded-xl font-semibold"><Link href={`/providers/${o.provider.id}`}>View provider</Link></Button></div>
+              <Button asChild variant="outline" className="h-11 w-full rounded-md font-semibold"><Link href={`/providers/${o.provider.id}`}>View provider</Link></Button></div>
           </section>
           <section className={card}>
             <div className={head}><SectionTitle icon={ReceiptText} title="Price breakdown" /></div>

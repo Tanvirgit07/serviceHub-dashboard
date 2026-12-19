@@ -10,7 +10,7 @@ export function Pick({ value, onChange, options, className, label, placeholder }
 }) {
   return (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger aria-label={label} className={cn("h-12 w-full rounded-xl px-4 text-sm", className)}><SelectValue placeholder={placeholder} /></SelectTrigger>
+      <SelectTrigger aria-label={label} className={cn("h-9 w-full rounded-md px-3 text-sm", className)}><SelectValue placeholder={placeholder} /></SelectTrigger>
       <SelectContent>{options.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
     </Select>
   );
@@ -22,10 +22,10 @@ export function Pills<T extends string>({ items, value, onChange }: { items: { v
     <div className="flex items-center gap-1.5 overflow-x-auto" role="tablist">
       {items.map((t) => (
         <button key={t.value} type="button" role="tab" aria-selected={value === t.value} onClick={() => onChange(t.value)}
-          className={cn("inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-all",
-            value === t.value ? "border-primary bg-primary text-primary-foreground shadow-sm" : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground")}>
+          className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors",
+            value === t.value ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground")}>
           {t.label}
-          {t.count !== undefined && <span className={cn("rounded-full px-2 py-0.5 text-xs leading-none", value === t.value ? "bg-primary-foreground/20" : "bg-muted")}>{t.count}</span>}
+          {t.count !== undefined && <span className={cn("rounded px-1.5 py-0.5 text-[11px] leading-none", value === t.value ? "bg-primary-foreground/20" : "bg-muted")}>{t.count}</span>}
         </button>
       ))}
     </div>
@@ -34,5 +34,5 @@ export function Pills<T extends string>({ items, value, onChange }: { items: { v
 
 /** Soft card used as the toolbar container. */
 export function Toolbar({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("flex flex-col gap-3 rounded-3xl border border-border/70 bg-card p-4 shadow-2xs sm:p-5 lg:flex-row lg:items-center lg:justify-between", className)}>{children}</div>;
+  return <div className={cn("flex flex-col gap-3 rounded-md border border-border/80 bg-card p-4 lg:flex-row lg:items-center lg:justify-between", className)}>{children}</div>;
 }

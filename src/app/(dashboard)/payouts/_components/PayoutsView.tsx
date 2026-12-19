@@ -67,18 +67,18 @@ function PayoutsDummy() {
           <DataTable key={tab} rows={rows.filter((r) => r.status === tab)} columns={columns} pageSize={8} searchPlaceholder="Search payout, provider, reference…" selectable={tab === "REQUESTED"} onSelectionChange={setSelected}
             searchText={(r) => `${r.id} ${r.reference} ${getProvider(r.providerId)?.name}`} empty="No payouts in this tab"
             filters={[{ key: "method", label: "Method", get: (r) => r.method, options: ["Bank transfer", "bKash", "Nagad"].map((m) => ({ value: m, label: m })) }]}
-            toolbar={tab === "REQUESTED" && selected.length > 0 ? <Button className="h-10 rounded-xl" onClick={processBatch}><CheckCheck className="h-4 w-4" />Process {selected.length} selected</Button> : undefined} />
+            toolbar={tab === "REQUESTED" && selected.length > 0 ? <Button className="h-10 rounded-md" onClick={processBatch}><CheckCheck className="h-4 w-4" />Process {selected.length} selected</Button> : undefined} />
         </div>
         <Panel title="Payout schedule" description="When approved payouts are sent" className="h-fit">
           <div className="space-y-5">
             <div className="space-y-2"><label className="text-sm font-semibold">Frequency</label>
               <Select value={schedule} onValueChange={setSchedule}>
-                <SelectTrigger aria-label="Payout frequency" className="h-12 rounded-xl text-sm"><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Payout frequency" className="h-12 rounded-md text-sm"><SelectValue /></SelectTrigger>
                 <SelectContent><SelectItem value="daily">Daily</SelectItem><SelectItem value="weekly">Weekly (Sunday)</SelectItem><SelectItem value="biweekly">Every 2 weeks</SelectItem><SelectItem value="monthly">Monthly</SelectItem></SelectContent>
               </Select></div>
             <div className="space-y-2"><label className="text-sm font-semibold">Minimum payout ($)</label>
-              <Input type="number" value={minPayout} onChange={(e) => setMinPayout(e.target.value)} className="h-12 rounded-xl text-base" /></div>
-            <Button className="h-11 w-full rounded-xl" onClick={() => toast.success("Payout schedule saved")}>Save schedule</Button>
+              <Input type="number" value={minPayout} onChange={(e) => setMinPayout(e.target.value)} className="h-12 rounded-md text-base" /></div>
+            <Button className="h-11 w-full rounded-md" onClick={() => toast.success("Payout schedule saved")}>Save schedule</Button>
           </div>
         </Panel>
       </div>

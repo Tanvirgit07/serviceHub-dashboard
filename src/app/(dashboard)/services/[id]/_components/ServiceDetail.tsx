@@ -86,11 +86,11 @@ function ServiceDetailDummy({ id }: { id: string }) {
       </Link>
 
       {/* Hero: gallery (main image, thumbnails below) + service summary */}
-      <section className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs">
+      <section className="overflow-hidden rounded-md border border-border/70 bg-card">
         <div className="grid gap-8 p-5 sm:p-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
           {/* Gallery */}
           <div className="min-w-0 space-y-4">
-            <div className="group relative aspect-[16/10] overflow-hidden rounded-3xl bg-muted shadow-md">
+            <div className="group relative aspect-[16/10] overflow-hidden rounded-md bg-muted shadow-md">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img key={gallery} src={slides[gallery]} alt={service.title} className="h-full w-full object-cover animate-in fade-in duration-300" />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
@@ -107,7 +107,7 @@ function ServiceDetailDummy({ id }: { id: string }) {
             <div className="grid grid-cols-4 gap-3">
               {thumbs.map((t, i) => (
                 <button key={i} type="button" onClick={() => setGallery(i)} aria-label={`Show image ${i + 1}`} aria-current={gallery === i}
-                  className={cn("relative aspect-[4/3] overflow-hidden rounded-2xl border-2 transition-all", gallery === i ? "border-primary shadow-md ring-2 ring-primary/20" : "border-transparent opacity-70 hover:opacity-100")}>
+                  className={cn("relative aspect-[4/3] overflow-hidden rounded-md border-2 transition-all", gallery === i ? "border-primary shadow-md ring-2 ring-primary/20" : "border-transparent opacity-70 hover:opacity-100")}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={t} alt="" className="h-full w-full object-cover" />
                 </button>
@@ -129,37 +129,37 @@ function ServiceDetailDummy({ id }: { id: string }) {
               </div>
             </div>
 
-            <div className="rounded-2xl bg-primary/5 p-5 ring-1 ring-primary/15">
+            <div className="rounded-md bg-primary/5 p-5 ring-1 ring-primary/15">
               <p className="text-sm text-muted-foreground">Price per booking</p>
               <p className="mt-1 text-4xl font-extrabold tracking-tight text-primary">{money(service.price)}</p>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-2xl bg-muted/40 p-4"><p className="text-xs text-muted-foreground">Duration</p><p className="mt-1 flex items-center gap-1.5 text-base font-bold"><Clock className="h-4 w-4 text-primary" />{service.duration}</p></div>
-              <div className="rounded-2xl bg-muted/40 p-4"><p className="text-xs text-muted-foreground">Listed</p><p className="mt-1 text-base font-bold">{shortDate(service.createdAt)}</p></div>
-              <div className="col-span-2 rounded-2xl bg-muted/40 p-4"><p className="text-xs text-muted-foreground">Service ID</p><p className="mt-1 truncate text-base font-bold">{service.id}</p></div>
+              <div className="rounded-md bg-muted/40 p-4"><p className="text-xs text-muted-foreground">Duration</p><p className="mt-1 flex items-center gap-1.5 text-base font-bold"><Clock className="h-4 w-4 text-primary" />{service.duration}</p></div>
+              <div className="rounded-md bg-muted/40 p-4"><p className="text-xs text-muted-foreground">Listed</p><p className="mt-1 text-base font-bold">{shortDate(service.createdAt)}</p></div>
+              <div className="col-span-2 rounded-md bg-muted/40 p-4"><p className="text-xs text-muted-foreground">Service ID</p><p className="mt-1 truncate text-base font-bold">{service.id}</p></div>
             </div>
 
             {provider && (
-              <div className="rounded-2xl border border-border/70 p-4">
+              <div className="rounded-md border border-border/70 p-4">
                 <p className="mb-3 text-xs font-bold uppercase tracking-wider text-muted-foreground">Offered by</p>
                 <PersonCell name={business?.name ?? provider.name} sub={provider.name} avatar={provider.avatar} />
                 <div className="mt-3 flex flex-wrap gap-2">
-                  {business && <Button asChild variant="outline" size="sm" className="h-9 gap-2 rounded-xl"><Link href={`/businesses/${business.id}`}><Building2 className="h-4 w-4" />Business</Link></Button>}
-                  <Button asChild variant="outline" size="sm" className="h-9 gap-2 rounded-xl"><Link href={`/providers/${provider.id}`}><UserRound className="h-4 w-4" />Provider</Link></Button>
+                  {business && <Button asChild variant="outline" size="sm" className="h-9 gap-2 rounded-md"><Link href={`/businesses/${business.id}`}><Building2 className="h-4 w-4" />Business</Link></Button>}
+                  <Button asChild variant="outline" size="sm" className="h-9 gap-2 rounded-md"><Link href={`/providers/${provider.id}`}><UserRound className="h-4 w-4" />Provider</Link></Button>
                 </div>
               </div>
             )}
 
             {/* Actions */}
             <div className="mt-auto flex flex-wrap items-center gap-2.5 border-t border-border/60 pt-5">
-              {canApprove && <Button className="h-11 gap-2 rounded-xl px-5 font-semibold" onClick={() => setDialog("approve")}><CheckCircle2 className="h-4 w-4" />Approve</Button>}
-              {status === "SUSPENDED" && <Button className="h-11 gap-2 rounded-xl px-5 font-semibold" onClick={() => setDialog("reinstate")}><RotateCcw className="h-4 w-4" />Reinstate</Button>}
+              {canApprove && <Button className="h-11 gap-2 rounded-md px-5 font-semibold" onClick={() => setDialog("approve")}><CheckCircle2 className="h-4 w-4" />Approve</Button>}
+              {status === "SUSPENDED" && <Button className="h-11 gap-2 rounded-md px-5 font-semibold" onClick={() => setDialog("reinstate")}><RotateCcw className="h-4 w-4" />Reinstate</Button>}
               {status === "PUBLISHED" && <>
-                <Button variant={featured ? "default" : "outline"} className="h-11 gap-2 rounded-xl px-5 font-semibold" onClick={() => { setFeatured((f) => !f); toast.success(featured ? "Removed from featured" : "Service featured on the homepage"); }}><Sparkles className="h-4 w-4" />{featured ? "Featured" : "Feature"}</Button>
-                <Button variant="outline" className="h-11 gap-2 rounded-xl px-5 font-semibold" onClick={() => setDialog("unpublish")}><EyeOff className="h-4 w-4" />Unpublish</Button>
+                <Button variant={featured ? "default" : "outline"} className="h-11 gap-2 rounded-md px-5 font-semibold" onClick={() => { setFeatured((f) => !f); toast.success(featured ? "Removed from featured" : "Service featured on the homepage"); }}><Sparkles className="h-4 w-4" />{featured ? "Featured" : "Feature"}</Button>
+                <Button variant="outline" className="h-11 gap-2 rounded-md px-5 font-semibold" onClick={() => setDialog("unpublish")}><EyeOff className="h-4 w-4" />Unpublish</Button>
               </>}
-              {(status === "PUBLISHED" || status === "PENDING_APPROVAL") && <Button variant="outline" className="h-11 gap-2 rounded-xl border-rose-500/40 px-5 font-semibold text-rose-600 hover:bg-rose-500/10 hover:text-rose-600" onClick={() => setDialog("suspend")}><Ban className="h-4 w-4" />Suspend</Button>}
+              {(status === "PUBLISHED" || status === "PENDING_APPROVAL") && <Button variant="outline" className="h-11 gap-2 rounded-md border-rose-500/40 px-5 font-semibold text-rose-600 hover:bg-rose-500/10 hover:text-rose-600" onClick={() => setDialog("suspend")}><Ban className="h-4 w-4" />Suspend</Button>}
             </div>
           </div>
         </div>
@@ -174,17 +174,17 @@ function ServiceDetailDummy({ id }: { id: string }) {
 
       <div className="grid gap-6 xl:grid-cols-3">
         <div className="space-y-6 xl:col-span-2">
-          <section className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs">
+          <section className="overflow-hidden rounded-md border border-border/70 bg-card">
             <div className="border-b border-border/60 bg-muted/30 px-6 py-4"><SectionTitle icon={FileText} title="Description" description="What the provider promises customers" /></div>
             <div className="p-6">
               <RichText html={service.description} className="text-base leading-relaxed text-muted-foreground" />
-              {service.flagReason && status === "SUSPENDED" && <p className="mt-4 rounded-2xl border border-rose-500/20 bg-rose-500/5 px-4 py-3 text-sm text-rose-700 dark:text-rose-400"><span className="font-bold">Flagged: </span>{service.flagReason}</p>}
+              {service.flagReason && status === "SUSPENDED" && <p className="mt-4 rounded-md border border-rose-500/20 bg-rose-500/5 px-4 py-3 text-sm text-rose-700 dark:text-rose-400"><span className="font-bold">Flagged: </span>{service.flagReason}</p>}
             </div>
           </section>
 
           <Panel title="Performance" description="Orders per month (estimated)"><BarCompare data={trend} series={[{ key: "orders", label: "Orders" }]} height={260} /></Panel>
 
-          <section className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs">
+          <section className="overflow-hidden rounded-md border border-border/70 bg-card">
             <div className="border-b border-border/60 bg-muted/30 px-6 py-4"><SectionTitle icon={MessageSquareQuote} title="Recent reviews" description={`${service.reviews} total · ${service.rating.toFixed(1)} average`} /></div>
             <ul className="divide-y divide-border/60 px-6">
               {reviews.map((r, i) => (
@@ -204,22 +204,22 @@ function ServiceDetailDummy({ id }: { id: string }) {
             { label: "Recent orders", value: orders.length }, { label: "Category", value: service.category }, { label: "Subcategory", value: service.subcategory },
           ]} /></Panel>
 
-          <section className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs">
+          <section className="overflow-hidden rounded-md border border-border/70 bg-card">
             <div className="border-b border-border/60 bg-muted/30 px-6 py-4"><SectionTitle icon={NotebookPen} title="Admin notes" description="Visible to admins only" /></div>
             <div className="space-y-4 p-6">
               <RichTextEditor value={note} onChange={setNote} placeholder="Add an internal note about this service…" minHeight={120} />
-              <Button className="h-11 gap-2 rounded-xl px-5 font-semibold" disabled={isRichTextEmpty(note)} onClick={() => { setNotes((n) => [{ id: `n-${Date.now()}`, html: note, date: TODAY }, ...n]); setNote(""); toast.success("Note saved"); }}><NotebookPen className="h-4 w-4" />Add note</Button>
-              {notes.length > 0 && <ul className="space-y-3">{notes.map((n) => <li key={n.id} className="rounded-2xl bg-muted/50 px-4 py-3 text-sm"><RichText html={n.html} /><span className="mt-1.5 block text-xs text-muted-foreground">You · {shortDate(n.date)}</span></li>)}</ul>}
+              <Button className="h-11 gap-2 rounded-md px-5 font-semibold" disabled={isRichTextEmpty(note)} onClick={() => { setNotes((n) => [{ id: `n-${Date.now()}`, html: note, date: TODAY }, ...n]); setNote(""); toast.success("Note saved"); }}><NotebookPen className="h-4 w-4" />Add note</Button>
+              {notes.length > 0 && <ul className="space-y-3">{notes.map((n) => <li key={n.id} className="rounded-md bg-muted/50 px-4 py-3 text-sm"><RichText html={n.html} /><span className="mt-1.5 block text-xs text-muted-foreground">You · {shortDate(n.date)}</span></li>)}</ul>}
             </div>
           </section>
 
-          <section className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs">
+          <section className="overflow-hidden rounded-md border border-border/70 bg-card">
             <div className="border-b border-border/60 bg-muted/30 px-6 py-4"><SectionTitle icon={History} title="Moderation history" /></div>
             <ol className="relative m-6 space-y-5 border-l border-border pl-6">
               {events.map((e) => (
                 <li key={e.id} className="relative"><span className={cn("absolute -left-[31px] top-1.5 h-3 w-3 rounded-full ring-4 ring-card", TONE[e.tone])} />
                   <p className="text-sm font-semibold">{e.title}</p><p className="mt-0.5 inline-flex items-center gap-1 text-xs text-muted-foreground"><Clock className="h-3 w-3" />{shortDate(e.date)} · {e.by}</p>
-                  {e.note && <div className="mt-2 rounded-xl bg-muted/60 px-3 py-2 text-sm text-muted-foreground"><RichText html={e.note} /></div>}</li>
+                  {e.note && <div className="mt-2 rounded-md bg-muted/60 px-3 py-2 text-sm text-muted-foreground"><RichText html={e.note} /></div>}</li>
               ))}
             </ol>
           </section>

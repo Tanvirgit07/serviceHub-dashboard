@@ -53,7 +53,7 @@ function RuleDialog({ rule, onClose }: { rule: ApiCommissionRule | null; onClose
   const lbl = "text-sm font-semibold";
   return (
     <Dialog open onOpenChange={(o) => !o && !pending && onClose()}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto rounded-3xl sm:max-w-xl">
+      <DialogContent className="max-h-[92vh] overflow-y-auto rounded-md sm:max-w-lg">
         <DialogHeader><DialogTitle>{editing ? "Edit commission rule" : "New commission rule"}</DialogTitle>
           <DialogDescription>{editing ? "The provider and category of a rule cannot be changed — create a new rule instead." : "Pick a provider, a category, or both. A more specific rule wins over a broader one."}</DialogDescription></DialogHeader>
         <div className="space-y-4">
@@ -62,23 +62,23 @@ function RuleDialog({ rule, onClose }: { rule: ApiCommissionRule | null; onClose
               {editing ? <p className="flex h-12 items-center text-sm">{rule?.provider?.name ?? "Any provider"}</p> : <ProviderPicker value={provider} onChange={setProvider} placeholder="Any provider…" />}</div>
             <div className="space-y-2"><span className={lbl}>Category</span>
               {editing ? <p className="flex h-12 items-center text-sm">{rule?.category?.name ?? "Any category"}</p> : (
-                <Select value={categoryId} onValueChange={setCategoryId}><SelectTrigger aria-label="Category" className="h-12 rounded-xl text-sm"><SelectValue /></SelectTrigger>
+                <Select value={categoryId} onValueChange={setCategoryId}><SelectTrigger aria-label="Category" className="h-12 rounded-md text-sm"><SelectValue /></SelectTrigger>
                   <SelectContent><SelectItem value="none">Any category</SelectItem>{(cats.data ?? []).map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select>)}</div>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2"><label htmlFor="rule-rate" className={lbl}>Commission rate (%, 0–50)</label><Input id="rule-rate" type="number" min="0" max="50" step="0.01" value={rate} onChange={(e) => setRate(e.target.value)} className="h-12 rounded-xl" /></div>
+            <div className="space-y-2"><label htmlFor="rule-rate" className={lbl}>Commission rate (%, 0–50)</label><Input id="rule-rate" type="number" min="0" max="50" step="0.01" value={rate} onChange={(e) => setRate(e.target.value)} className="h-12 rounded-md" /></div>
             <div className="flex items-end gap-3 pb-3"><Switch checked={active} onCheckedChange={setActive} aria-label="Active" /><span className="text-sm font-medium">{active ? "Active" : "Inactive"}</span></div>
           </div>
-          <div className="space-y-2"><label htmlFor="rule-reason" className={lbl}>Reason <span className="font-normal text-muted-foreground">(optional)</span></label><Input id="rule-reason" value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Launch campaign" className="h-12 rounded-xl" /></div>
+          <div className="space-y-2"><label htmlFor="rule-reason" className={lbl}>Reason <span className="font-normal text-muted-foreground">(optional)</span></label><Input id="rule-reason" value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Launch campaign" className="h-12 rounded-md" /></div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2"><label htmlFor="rule-start" className={lbl}>Valid from <span className="font-normal text-muted-foreground">(optional)</span></label><Input id="rule-start" type="datetime-local" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} className="h-12 rounded-xl" /></div>
-            <div className="space-y-2"><label htmlFor="rule-end" className={lbl}>Valid until <span className="font-normal text-muted-foreground">(optional)</span></label><Input id="rule-end" type="datetime-local" value={endsAt} min={startsAt || undefined} onChange={(e) => setEndsAt(e.target.value)} className="h-12 rounded-xl" /></div>
+            <div className="space-y-2"><label htmlFor="rule-start" className={lbl}>Valid from <span className="font-normal text-muted-foreground">(optional)</span></label><Input id="rule-start" type="datetime-local" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} className="h-12 rounded-md" /></div>
+            <div className="space-y-2"><label htmlFor="rule-end" className={lbl}>Valid until <span className="font-normal text-muted-foreground">(optional)</span></label><Input id="rule-end" type="datetime-local" value={endsAt} min={startsAt || undefined} onChange={(e) => setEndsAt(e.target.value)} className="h-12 rounded-md" /></div>
           </div>
-          {error && <p role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">{error}</p>}
+          {error && <p role="alert" className="rounded-md border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">{error}</p>}
         </div>
         <DialogFooter className="gap-2 sm:gap-0">
-          <Button variant="outline" className="h-11 rounded-xl" disabled={pending} onClick={onClose}>Cancel</Button>
-          <Button className="h-11 gap-2 rounded-xl px-6" disabled={pending} onClick={submit}>{pending && <Loader2 className="h-4 w-4 animate-spin" />}{editing ? "Save changes" : "Create rule"}</Button>
+          <Button variant="outline" className="h-11 rounded-md" disabled={pending} onClick={onClose}>Cancel</Button>
+          <Button className="h-11 gap-2 rounded-md px-6" disabled={pending} onClick={submit}>{pending && <Loader2 className="h-4 w-4 animate-spin" />}{editing ? "Save changes" : "Create rule"}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -90,12 +90,12 @@ function DeleteDialog({ rule, onClose }: { rule: ApiCommissionRule; onClose: () 
   const [error, setError] = useState<string | null>(null);
   return (
     <Dialog open onOpenChange={(o) => !o && !del.isPending && onClose()}>
-      <DialogContent className="rounded-3xl sm:max-w-md">
+      <DialogContent className="rounded-md sm:max-w-lg">
         <DialogHeader><DialogTitle>Delete this rule?</DialogTitle><DialogDescription>{rule.rate}% for {[rule.provider?.name, rule.category?.name].filter(Boolean).join(" · ")}. Orders from now on fall back to the next matching rule or the platform default.</DialogDescription></DialogHeader>
-        {error && <p role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">{error}</p>}
+        {error && <p role="alert" className="rounded-md border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">{error}</p>}
         <DialogFooter className="gap-2 sm:gap-0">
-          <Button variant="outline" className="h-11 rounded-xl" disabled={del.isPending} onClick={onClose}>Keep rule</Button>
-          <Button variant="destructive" className="h-11 gap-2 rounded-xl px-6" disabled={del.isPending} onClick={() => del.mutate(rule.id, { onSuccess: onClose, onError: (e) => setError(loadMessage(e)) })}>{del.isPending && <Loader2 className="h-4 w-4 animate-spin" />}Delete</Button>
+          <Button variant="outline" className="h-11 rounded-md" disabled={del.isPending} onClick={onClose}>Keep rule</Button>
+          <Button variant="destructive" className="h-11 gap-2 rounded-md px-6" disabled={del.isPending} onClick={() => del.mutate(rule.id, { onSuccess: onClose, onError: (e) => setError(loadMessage(e)) })}>{del.isPending && <Loader2 className="h-4 w-4 animate-spin" />}Delete</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -125,19 +125,18 @@ function Rules() {
         <StatCard label="Rules" value={q.data?.meta?.total ?? 0} icon={TrendingUp} tone="violet" hint="provider+category ▶ provider ▶ category ▶ category rate ▶ default" />
       </div>
       <div className={card}>
-        <div className="flex flex-col gap-3 border-b border-border/60 p-4 sm:p-5 lg:flex-row lg:items-center">
+        <div className="flex flex-col gap-3 border-b border-border/60 p-4 lg:flex-row lg:items-center">
           <div className="relative w-full lg:max-w-xs">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={search} onChange={(e) => reset(setSearch)(e.target.value)} placeholder="Search reason, provider, category…" aria-label="Search" className="h-12 rounded-xl bg-muted/30 pl-11 text-sm" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input value={search} onChange={(e) => reset(setSearch)(e.target.value)} placeholder="Search reason, provider, category…" aria-label="Search" className="h-9 rounded-md bg-muted/30 pl-9 text-sm" />
           </div>
           <div className="flex flex-1 flex-wrap items-center gap-2">
             <ProviderPicker value={provider} onChange={reset(setProvider)} />
-            <Select value={categoryId} onValueChange={reset(setCategoryId)}><SelectTrigger aria-label="Category" className="h-12 min-w-[160px] rounded-xl text-sm"><SelectValue /></SelectTrigger>
+            <Select value={categoryId} onValueChange={reset(setCategoryId)}><SelectTrigger aria-label="Category" className="h-9 min-w-[160px] rounded-md text-sm"><SelectValue /></SelectTrigger>
               <SelectContent><SelectItem value="all">Category: All</SelectItem>{(cats.data ?? []).map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select>
-            <Select value={active} onValueChange={reset(setActive)}><SelectTrigger aria-label="Active" className="h-12 min-w-[140px] rounded-xl text-sm"><SelectValue /></SelectTrigger>
+            <Select value={active} onValueChange={reset(setActive)}><SelectTrigger aria-label="Active" className="h-9 min-w-[140px] rounded-md text-sm"><SelectValue /></SelectTrigger>
               <SelectContent><SelectItem value="all">Status: All</SelectItem><SelectItem value="true">Active</SelectItem><SelectItem value="false">Inactive</SelectItem></SelectContent></Select>
-            {q.isFetching && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
-            <Button className="ml-auto h-12 gap-2 rounded-xl" onClick={() => setEditing("new")}><Plus className="h-4 w-4" />New rule</Button>
+            <Button className="ml-auto h-9 gap-1.5 rounded-md px-4 text-xs font-semibold" onClick={() => setEditing("new")}><Plus className="h-4 w-4" />New rule</Button>
           </div>
         </div>
         <ListState q={q} rows={rows.length} noun="commission rules">
@@ -174,14 +173,25 @@ function Report() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
         <span>Period</span>
-        <Input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} aria-label="Report from" className="h-12 w-[150px] rounded-xl text-sm" />
+        <Input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} aria-label="Report from" className="h-9 w-[150px] rounded-md text-sm" />
         <span>to</span>
-        <Input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} aria-label="Report to" className="h-12 w-[150px] rounded-xl text-sm" />
-        {(from || to) && <Button variant="ghost" onClick={() => { setFrom(""); setTo(""); }}>Clear</Button>}
-        {q.isFetching && <Loader2 className="h-4 w-4 animate-spin" />}
+        <Input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} aria-label="Report to" className="h-9 w-[150px] rounded-md text-sm" />
+        {(from || to) && <Button variant="ghost" size="sm" className="h-9 rounded-md" onClick={() => { setFrom(""); setTo(""); }}>Clear</Button>}
         {bad && <span className="text-rose-600">Start date must be before the end date.</span>}
       </div>
-      {q.isLoading || !d ? <div className="flex items-center justify-center gap-3 py-24 text-muted-foreground"><Loader2 className="h-6 w-6 animate-spin" />Loading report…</div> : (
+      {q.isLoading || (q.isFetching && q.isPlaceholderData) || !d ? (
+        <div className="space-y-6">
+          <div className="grid gap-4 sm:grid-cols-3">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="h-28 animate-pulse rounded-md border border-border/80 bg-card" />
+            ))}
+          </div>
+          <div className="grid gap-6 lg:grid-cols-3">
+            <div className="h-72 animate-pulse rounded-md border border-border/80 bg-card lg:col-span-2" />
+            <div className="h-72 animate-pulse rounded-md border border-border/80 bg-card" />
+          </div>
+        </div>
+      ) : (
         <>
           <div className="grid gap-4 sm:grid-cols-3">
             <StatCard label="Commission earned" value={money(d.totals.revenue)} icon={Wallet} tone="emerald" hint="from paid orders" />

@@ -29,14 +29,14 @@ function ProviderFilter({ value, onChange }: { value: { id: string; name: string
   const term = useDebounced(text);
   const q = useProviderOptions(term);
   if (value) {
-    return <span className="inline-flex h-12 items-center gap-2 rounded-xl border border-border bg-muted/30 px-4 text-sm font-medium">{value.name}<button type="button" aria-label="Clear provider" onClick={() => onChange(null)}><X className="h-4 w-4 text-muted-foreground" /></button></span>;
+    return <span className="inline-flex h-12 items-center gap-2 rounded-md border border-border bg-muted/30 px-4 text-sm font-medium">{value.name}<button type="button" aria-label="Clear provider" onClick={() => onChange(null)}><X className="h-4 w-4 text-muted-foreground" /></button></span>;
   }
   return (
     <div className="relative">
       <Input value={text} onChange={(e) => { setText(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)}
-        placeholder="Provider…" aria-label="Filter by provider" className="h-12 w-[200px] rounded-xl text-sm" />
+        placeholder="Provider…" aria-label="Filter by provider" className="h-12 w-[200px] rounded-md text-sm" />
       {open && (
-        <ul className="absolute z-20 mt-1 max-h-64 w-72 overflow-y-auto rounded-xl border border-border bg-popover p-1 shadow-lg">
+        <ul className="absolute z-20 mt-1 max-h-64 w-72 overflow-y-auto rounded-md border border-border bg-popover p-1 shadow-lg">
           {q.isLoading && <li className="px-3 py-2 text-sm text-muted-foreground">Searching…</li>}
           {q.data?.length === 0 && <li className="px-3 py-2 text-sm text-muted-foreground">No providers found</li>}
           {q.data?.map((p) => (
@@ -91,16 +91,16 @@ export default function OrdersLive() {
       </div>
       <FilterPills<Tab> value={tab} onChange={reset(setTab)} items={[{ value: "ALL", label: "All", count: total }, ...STATUSES.map((s) => ({ value: s as Tab, label: label(s), count: n(s) }))]} />
 
-      <div className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-2xs">
+      <div className="overflow-hidden rounded-md border border-border/70 bg-card">
         <div className="flex flex-col gap-3 border-b border-border/60 p-4 sm:p-5">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
             <div className="relative w-full lg:max-w-sm">
               <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input value={search} onChange={(e) => reset(setSearch)(e.target.value)} placeholder="Search order no., customer, provider, service…" aria-label="Search" className="h-12 rounded-xl bg-muted/30 pl-11 pr-4 text-sm" />
+              <Input value={search} onChange={(e) => reset(setSearch)(e.target.value)} placeholder="Search order no., customer, provider, service…" aria-label="Search" className="h-12 rounded-md bg-muted/30 pl-11 pr-4 text-sm" />
             </div>
             <div className="flex flex-1 flex-wrap items-center gap-2">
               <Select value={payment} onValueChange={reset(setPayment)}>
-                <SelectTrigger aria-label="Payment status" className="h-12 min-w-[160px] rounded-xl text-sm"><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Payment status" className="h-12 min-w-[160px] rounded-md text-sm"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Payment: All</SelectItem>
                   {PAYMENT_STATUSES.map((s) => <SelectItem key={s} value={s}>{label(s)}</SelectItem>)}
@@ -108,9 +108,9 @@ export default function OrdersLive() {
               </Select>
               <ProviderFilter value={provider} onChange={reset(setProvider)} />
               <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                <Input type="date" value={from} max={to || undefined} onChange={(e) => reset(setFrom)(e.target.value)} aria-label="Scheduled from" className="h-12 w-[150px] rounded-xl text-sm" />
+                <Input type="date" value={from} max={to || undefined} onChange={(e) => reset(setFrom)(e.target.value)} aria-label="Scheduled from" className="h-12 w-[150px] rounded-md text-sm" />
                 <span>to</span>
-                <Input type="date" value={to} min={from || undefined} onChange={(e) => reset(setTo)(e.target.value)} aria-label="Scheduled to" className="h-12 w-[150px] rounded-xl text-sm" />
+                <Input type="date" value={to} min={from || undefined} onChange={(e) => reset(setTo)(e.target.value)} aria-label="Scheduled to" className="h-12 w-[150px] rounded-md text-sm" />
               </div>
               {q.isFetching && <Loader2 className="ml-auto h-4 w-4 animate-spin text-muted-foreground" />}
             </div>
@@ -118,11 +118,15 @@ export default function OrdersLive() {
         </div>
 
         {q.isLoading ? (
-          <div className="flex items-center justify-center gap-3 py-24 text-muted-foreground"><Loader2 className="h-6 w-6 animate-spin" />Loading orders…</div>
+          <div className="space-y-3 p-5">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="h-12 animate-pulse rounded-md bg-muted" />
+            ))}
+          </div>
         ) : q.isError ? (
           <div className="space-y-4 p-6">
             <EmptyState icon={Ban} title="Could not load orders" description={q.error instanceof Error ? q.error.message : "Please try again."} />
-            <div className="flex justify-center"><Button variant="outline" className="h-11 gap-2 rounded-xl" onClick={() => q.refetch()}><RefreshCw className="h-4 w-4" />Try again</Button></div>
+            <div className="flex justify-center"><Button variant="outline" className="h-11 gap-2 rounded-md" onClick={() => q.refetch()}><RefreshCw className="h-4 w-4" />Try again</Button></div>
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -158,12 +162,37 @@ export default function OrdersLive() {
           </div>
         )}
 
-        <div className="flex flex-col items-center justify-between gap-2 border-t border-border/60 px-5 py-4 text-sm text-muted-foreground sm:flex-row">
+        <div className="flex flex-col items-center justify-between gap-3 border-t border-border/60 px-5 py-3.5 text-xs text-muted-foreground sm:flex-row">
           <span>{!meta || meta.total === 0 ? "0 results" : `Showing ${(meta.page - 1) * meta.limit + 1}–${Math.min(meta.page * meta.limit, meta.total)} of ${meta.total}`}</span>
           <div className="flex items-center gap-1.5">
-            <Button variant="outline" size="icon" className="h-9 w-9 rounded-xl" disabled={page <= 1} onClick={() => setPage(page - 1)} aria-label="Previous page"><ChevronLeft className="h-4 w-4" /></Button>
-            <span className="px-2 font-medium text-foreground">{page} / {pages}</span>
-            <Button variant="outline" size="icon" className="h-9 w-9 rounded-xl" disabled={page >= pages} onClick={() => setPage(page + 1)} aria-label="Next page"><ChevronRight className="h-4 w-4" /></Button>
+            <Button variant="outline" size="icon" className="h-9 w-9 rounded-sm" disabled={page <= 1} onClick={() => setPage(page - 1)} aria-label="Previous page"><ChevronLeft className="h-4 w-4" /></Button>
+            {Array.from({ length: pages }, (_, i) => i + 1)
+              .filter((p) => p === 1 || p === pages || Math.abs(p - page) <= 1)
+              .reduce<(number | "...")[]>((acc, p, idx, arr) => {
+                if (idx > 0 && p - arr[idx - 1]! > 1) acc.push("...");
+                acc.push(p);
+                return acc;
+              }, [])
+              .map((item, idx) =>
+                item === "..." ? (
+                  <span key={`dots-${idx}`} className="flex h-9 w-9 items-center justify-center text-xs text-muted-foreground">…</span>
+                ) : (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => setPage(item)}
+                    className={cn(
+                      "flex h-9 w-9 items-center justify-center rounded-sm text-xs font-semibold transition-colors",
+                      item === page
+                        ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900"
+                        : "border border-border/80 bg-background text-muted-foreground hover:bg-muted hover:text-foreground",
+                    )}
+                  >
+                    {item}
+                  </button>
+                ),
+              )}
+            <Button variant="outline" size="icon" className="h-9 w-9 rounded-sm" disabled={page >= pages} onClick={() => setPage(page + 1)} aria-label="Next page"><ChevronRight className="h-4 w-4" /></Button>
           </div>
         </div>
       </div>

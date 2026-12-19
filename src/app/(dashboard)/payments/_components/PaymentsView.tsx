@@ -65,7 +65,7 @@ function PaymentsDummy() {
 
   return (
     <AdminPage>
-      <PageHeader title="Payments" description="Every transaction on the platform — track status, fees and gateway references." actions={<Button variant="outline" className="h-11 rounded-xl" onClick={exportCsv}><Download className="h-4 w-4" />Export CSV</Button>} />
+      <PageHeader title="Payments" description="Every transaction on the platform — track status, fees and gateway references." actions={<Button variant="outline" className="h-11 rounded-md" onClick={exportCsv}><Download className="h-4 w-4" />Export CSV</Button>} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Total volume (paid)" value={money(volume)} delta={9.4} hint="vs last month" icon={Wallet} />
@@ -87,7 +87,7 @@ function PaymentsDummy() {
         ]} />
 
       <Dialog open={!!open} onOpenChange={(o) => !o && setOpen(null)}>
-        <DialogContent className="max-w-xl rounded-3xl p-0 overflow-hidden gap-0">
+        <DialogContent className="sm:max-w-lg rounded-md p-0 overflow-hidden gap-0">
           {open && (
             <>
               <DialogHeader className="border-b border-border/60 bg-muted/30 px-6 py-5"><DialogTitle className="flex items-center gap-3 text-xl font-bold">{open.id}<StatusBadge status={open.status} /></DialogTitle><DialogDescription>Reference {open.reference}</DialogDescription></DialogHeader>
@@ -105,11 +105,11 @@ function PaymentsDummy() {
               </div>
               <DialogFooter className="gap-2 border-t border-border/60 bg-muted/30 px-6 py-4 sm:justify-between">
                 <div className="flex gap-2">
-                  {open.status === "FAILED" && <Button className="h-10 rounded-xl" onClick={() => set(open.id, "PENDING", "Payment retry queued")}>Retry payment</Button>}
-                  {open.status === "PENDING" && <Button className="h-10 rounded-xl" onClick={() => set(open.id, "PAID", "Marked as paid")}>Mark as paid</Button>}
-                  {open.status === "PAID" && <Button variant="destructive" className="h-10 rounded-xl" onClick={() => setRefunding(open)}>Refund</Button>}
+                  {open.status === "FAILED" && <Button className="h-10 rounded-md" onClick={() => set(open.id, "PENDING", "Payment retry queued")}>Retry payment</Button>}
+                  {open.status === "PENDING" && <Button className="h-10 rounded-md" onClick={() => set(open.id, "PAID", "Marked as paid")}>Mark as paid</Button>}
+                  {open.status === "PAID" && <Button variant="destructive" className="h-10 rounded-md" onClick={() => setRefunding(open)}>Refund</Button>}
                 </div>
-                <Button variant="outline" className="h-10 rounded-xl" onClick={() => setOpen(null)}>Close</Button>
+                <Button variant="outline" className="h-10 rounded-md" onClick={() => setOpen(null)}>Close</Button>
               </DialogFooter>
             </>
           )}

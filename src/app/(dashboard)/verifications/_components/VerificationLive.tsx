@@ -45,12 +45,25 @@ export default function VerificationLive() {
   const resubmissions = (pendingQ.data?.rows ?? []).filter((r) => r.attempt > 1).length;
 
   const header = <PageHeader title="Verification requests" description="Review business documents and decide who can sell on the marketplace." />;
-  if (q.isLoading && !q.data) return <AdminPage>{header}<div className="flex items-center justify-center gap-3 py-24 text-muted-foreground"><Loader2 className="h-6 w-6 animate-spin" />Loading requests…</div></AdminPage>;
+  if (q.isLoading && !q.data) {
+    return (
+      <AdminPage>
+        {header}
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="h-28 animate-pulse rounded-md border border-border/80 bg-card" />
+          ))}
+        </div>
+        <div className="h-14 animate-pulse rounded-md border border-border/80 bg-card" />
+        <div className="h-80 animate-pulse rounded-md border border-border/80 bg-card" />
+      </AdminPage>
+    );
+  }
   if (q.isError) {
     return (
       <AdminPage>{header}
         <EmptyState icon={Ban} title="Could not load verification requests" description={q.error instanceof Error ? q.error.message : "Please try again."} />
-        <div className="flex justify-center"><Button variant="outline" className="h-11 gap-2 rounded-xl" onClick={() => q.refetch()}><RefreshCw className="h-4 w-4" />Try again</Button></div>
+        <div className="flex justify-center"><Button variant="outline" className="h-11 gap-2 rounded-md" onClick={() => q.refetch()}><RefreshCw className="h-4 w-4" />Try again</Button></div>
       </AdminPage>
     );
   }
@@ -95,13 +108,13 @@ export default function VerificationLive() {
         <StatCard label="Resubmissions" value={resubmissions} icon={RefreshCcw} tone="violet" />
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 rounded-3xl border border-border/70 bg-card p-4 shadow-2xs">
+      <div className="flex flex-wrap items-center gap-1.5 rounded-md border border-border/80 bg-card p-3.5">
         {tabs.map(([value, label, Icon]) => (
           <button key={value} type="button" onClick={() => { setTab(value); setSelected([]); setTableKey((k) => k + 1); }}
-            className={cn("inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-semibold transition-all",
-              tab === value ? "border-primary bg-primary text-primary-foreground shadow-sm" : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground")}>
-            <Icon className="h-4 w-4" />{label}
-            <span className={cn("rounded-full px-2 py-0.5 text-xs leading-none", tab === value ? "bg-primary-foreground/20" : "bg-muted")}>{countOf(value)}</span>
+            className={cn("inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors",
+              tab === value ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground")}>
+            <Icon className="h-3.5 w-3.5" />{label}
+            <span className={cn("rounded px-1.5 py-0.5 text-[11px] leading-none tabular-nums", tab === value ? "bg-primary-foreground/20" : "bg-muted")}>{countOf(value)}</span>
           </button>
         ))}
       </div>
@@ -109,10 +122,10 @@ export default function VerificationLive() {
       <DataTable key={`${tab}-${tableKey}`} rows={rows} columns={columns} selectable={tab === "PENDING"} onSelectionChange={setSelected}
         searchPlaceholder="Search business or owner…" searchText={(r) => `${r.businessName} ${r.owner.name} ${r.category?.name ?? ""}`}
         onRowClick={(r) => setOpenId(r.id)} empty="Nothing in this queue"
-        toolbar={tab === "PENDING" && selected.length > 0 ? <Button className="h-12 gap-2 rounded-xl px-5" disabled={bulkBusy} onClick={bulkApprove}>{bulkBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}Approve selected ({selected.length})</Button> : null} />
+        toolbar={tab === "PENDING" && selected.length > 0 ? <Button className="h-9 gap-1.5 rounded-md px-4 text-xs font-semibold" disabled={bulkBusy} onClick={bulkApprove}>{bulkBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ShieldCheck className="h-3.5 w-3.5" />}Approve selected ({selected.length})</Button> : null} />
 
       <Dialog open={!!current && !action} onOpenChange={(o) => !o && close()}>
-        <DialogContent className="max-h-[92vh] overflow-y-auto rounded-3xl sm:max-w-3xl">
+        <DialogContent className="max-h-[92vh] overflow-y-auto rounded-md sm:max-w-2xl">
           {current && (<>
             <DialogHeader>
               <DialogTitle className="flex flex-wrap items-center gap-2">{current.businessName}<StatusBadge status={toUiStatus(current.status)} />{current.status === "PENDING" && <SlaBadge days={daysSince(current.submittedAt)} />}</DialogTitle>
@@ -123,7 +136,7 @@ export default function VerificationLive() {
               { label: "Address", value: current.address }, { label: "Phone", value: current.phone },
             ]} />
             {current.lastDecision && !isRichTextEmpty(current.lastDecision.note) && (
-              <div className="rounded-2xl bg-muted/60 px-4 py-3 text-sm text-muted-foreground"><p className="mb-1 text-xs font-bold uppercase tracking-wide text-foreground">Last decision · {current.lastDecision.title}</p><RichText html={current.lastDecision.note} /></div>
+              <div className="rounded-md bg-muted/60 px-4 py-3 text-sm text-muted-foreground"><p className="mb-1 text-xs font-bold uppercase tracking-wide text-foreground">Last decision · {current.lastDecision.title}</p><RichText html={current.lastDecision.note} /></div>
             )}
 
             <div>
@@ -131,8 +144,8 @@ export default function VerificationLive() {
               {current.documents.length === 0 ? <p className="text-sm text-muted-foreground">No documents uploaded — the business cannot be verified yet.</p> : (
                 <ul className="space-y-2">
                   {current.documents.map((d) => (
-                    <li key={d.id} className="flex items-center gap-4 rounded-2xl border border-border/70 p-4">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><FileText className="h-5 w-5" /></span>
+                    <li key={d.id} className="flex items-center gap-4 rounded-md border border-border/70 p-4">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary"><FileText className="h-5 w-5" /></span>
                       <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{DOC_LABEL[d.type] ?? d.type}</p><p className="truncate text-xs text-muted-foreground">{d.fileName} · {formatBytes(d.size)}</p></div>
                       <StatusBadge status={d.status} />
                     </li>
@@ -143,8 +156,8 @@ export default function VerificationLive() {
             </div>
 
             <DialogFooter className="gap-2 sm:justify-between">
-              <Button variant="outline" asChild className="h-11 rounded-xl"><Link href={`/businesses/${current.id}`}>Open business</Link></Button>
-              {current.status === "PENDING" && <div className="flex flex-wrap gap-2"><Button variant="destructive" className="h-11 rounded-xl" onClick={() => setAction("reject")}>Reject</Button><Button className="h-11 rounded-xl px-6" onClick={() => setAction("verify")}>Approve</Button></div>}
+              <Button variant="outline" asChild className="h-11 rounded-md"><Link href={`/businesses/${current.id}`}>Open business</Link></Button>
+              {current.status === "PENDING" && <div className="flex flex-wrap gap-2"><Button variant="destructive" className="h-11 rounded-md" onClick={() => setAction("reject")}>Reject</Button><Button className="h-11 rounded-md px-6" onClick={() => setAction("verify")}>Approve</Button></div>}
             </DialogFooter>
           </>)}
         </DialogContent>

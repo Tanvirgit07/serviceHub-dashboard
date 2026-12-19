@@ -16,7 +16,7 @@ import { TODAY, getOrder } from "@/data/adminData";
 import { PriorityPill } from "../../_components/SupportInbox";
 import { cn } from "@/lib/utils";
 
-const selCls = "h-12 w-full rounded-xl text-sm";
+const selCls = "h-12 w-full rounded-md text-sm";
 const toHtml = (text: string) => (text.trim().startsWith("<") ? text : `<p>${text.replace(/\n+/g, "</p><p>")}</p>`);
 
 export default function TicketDetail({ id }: { id: string }) {
@@ -42,7 +42,7 @@ export default function TicketDetail({ id }: { id: string }) {
         <div className="space-y-6 lg:col-span-2">
           <Panel title="Conversation">
             <div className="space-y-3">{t.thread.map((m) => (
-              <div key={m.id} className={cn("max-w-[85%] rounded-3xl px-5 py-4 text-sm", m.from === "agent" ? "ml-auto rounded-br-lg bg-primary text-primary-foreground" : "rounded-bl-lg bg-muted")}>
+              <div key={m.id} className={cn("max-w-[85%] rounded-md px-5 py-4 text-sm", m.from === "agent" ? "ml-auto rounded-br-lg bg-primary text-primary-foreground" : "rounded-bl-lg bg-muted")}>
                 <p className={cn("mb-1.5 text-xs font-bold uppercase tracking-wide", m.from === "agent" ? "text-primary-foreground/70" : "text-muted-foreground")}>{m.author}</p><RichText html={m.text} className="leading-relaxed [&_a]:text-inherit" />
                 <p className={cn("mt-2 text-xs", m.from === "agent" ? "text-primary-foreground/60" : "text-muted-foreground")}>{m.time}</p></div>))}</div>
             {t.status !== "CLOSED" ? (
@@ -52,11 +52,11 @@ export default function TicketDetail({ id }: { id: string }) {
                   <SelectContent>{CANNED_REPLIES.map((c) => <SelectItem key={c.label} value={c.label}>{c.label}</SelectItem>)}</SelectContent>
                 </Select>
                 <RichTextEditor value={reply} onChange={setReply} placeholder="Write a reply to the requester…" minHeight={130} />
-                <div className="flex justify-end pt-1"><Button onClick={send} className="h-11 gap-2 rounded-xl px-6"><Send className="h-4 w-4" />Send reply</Button></div>
+                <div className="flex justify-end pt-1"><Button onClick={send} className="h-11 gap-2 rounded-md px-6"><Send className="h-4 w-4" />Send reply</Button></div>
               </div>) : (
               <div className="mt-5 flex items-center gap-2 border-t border-border/70 pt-4 text-sm text-muted-foreground">Satisfaction:{t.csat ? <span className="inline-flex">{[1, 2, 3, 4, 5].map((i) => <Star key={i} className={`h-4 w-4 ${i <= (t.csat ?? 0) ? "fill-amber-400 text-amber-400" : "text-muted-foreground/30"}`} />)}</span> : "not rated"}</div>)}
           </Panel>
-          <Panel title="Internal notes" description="Only visible to admins"><RichTextEditor value={t.notes} onChange={(html) => setT((x) => ({ ...x, notes: html }))} placeholder="Private notes…" minHeight={130} /><Button variant="outline" className="mt-4 h-11 rounded-xl" onClick={() => toast.success("Notes saved")}>Save notes</Button></Panel>
+          <Panel title="Internal notes" description="Only visible to admins"><RichTextEditor value={t.notes} onChange={(html) => setT((x) => ({ ...x, notes: html }))} placeholder="Private notes…" minHeight={130} /><Button variant="outline" className="mt-4 h-11 rounded-md" onClick={() => toast.success("Notes saved")}>Save notes</Button></Panel>
         </div>
 
         <div className="space-y-6">

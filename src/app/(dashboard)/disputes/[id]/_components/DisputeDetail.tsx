@@ -70,14 +70,14 @@ export default function DisputeDetail({ id }: { id: string }) {
         <div className="space-y-6 lg:col-span-2">
           <Panel title="Claim" description={`Amount in dispute: ${money(d.amount)}`}>
             <RichText html={d.description} className="text-base leading-relaxed" />
-            <div className="mt-4 flex flex-wrap gap-2">{d.evidence.map((f) => <span key={f} className="inline-flex items-center gap-2 rounded-xl border border-border bg-muted/50 px-3.5 py-2 text-sm font-medium"><FileText className="h-4 w-4 text-primary" />{f}</span>)}</div>
-            {d.resolution && <div className="mt-4 rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-4 text-sm"><span className="font-semibold text-emerald-700">Resolution: </span>{d.resolution}</div>}
+            <div className="mt-4 flex flex-wrap gap-2">{d.evidence.map((f) => <span key={f} className="inline-flex items-center gap-2 rounded-md border border-border bg-muted/50 px-3.5 py-2 text-sm font-medium"><FileText className="h-4 w-4 text-primary" />{f}</span>)}</div>
+            {d.resolution && <div className="mt-4 rounded-md border border-emerald-500/20 bg-emerald-500/5 p-4 text-sm"><span className="font-semibold text-emerald-700">Resolution: </span>{d.resolution}</div>}
           </Panel>
 
           <Panel title="Conversation & evidence" description="Messages between all parties">
             <div className="space-y-3">
               {d.thread.map((m) => (
-                <div key={m.id} className={cn("max-w-[85%] rounded-3xl px-5 py-4 text-sm", m.from === "admin" ? "ml-auto rounded-br-lg bg-primary text-primary-foreground" : "rounded-bl-lg bg-muted")}>
+                <div key={m.id} className={cn("max-w-[85%] rounded-md px-5 py-4 text-sm", m.from === "admin" ? "ml-auto rounded-br-lg bg-primary text-primary-foreground" : "rounded-bl-lg bg-muted")}>
                   <p className={cn("mb-1.5 text-xs font-bold uppercase tracking-wide", m.from === "admin" ? "text-primary-foreground/70" : "text-muted-foreground")}>{m.from === "admin" ? `Admin → ${m.to}` : m.from}</p>
                   <RichText html={m.text} className="leading-relaxed [&_a]:text-inherit" />
                   <p className={cn("mt-2 text-xs", m.from === "admin" ? "text-primary-foreground/60" : "text-muted-foreground")}>{m.time}</p>
@@ -87,18 +87,18 @@ export default function DisputeDetail({ id }: { id: string }) {
               <div className="mt-5 space-y-2 border-t border-border/70 pt-4">
                 <Tabs value={to} onChange={(v) => setTo(v as "customer" | "provider")} items={[{ value: "customer", label: "Message customer" }, { value: "provider", label: "Message provider" }]} />
                 <RichTextEditor value={msg} onChange={setMsg} placeholder={`Write to the ${to}…`} minHeight={110} />
-                <div className="flex justify-end pt-1"><Button onClick={send} className="h-11 gap-2 rounded-xl px-6"><Send className="h-4 w-4" />Send message</Button></div>
+                <div className="flex justify-end pt-1"><Button onClick={send} className="h-11 gap-2 rounded-md px-6"><Send className="h-4 w-4" />Send message</Button></div>
               </div>)}
           </Panel>
 
           <Panel title="Internal notes" description="Only visible to admins"><RichTextEditor value={d.notes} onChange={(html) => setD((x) => ({ ...x, notes: html }))} placeholder="Add private notes about this case…" minHeight={130} />
-            <Button variant="outline" className="mt-4 h-11 rounded-xl" onClick={() => toast.success("Notes saved")}>Save notes</Button></Panel>
+            <Button variant="outline" className="mt-4 h-11 rounded-md" onClick={() => toast.success("Notes saved")}>Save notes</Button></Panel>
         </div>
 
         <div className="space-y-6">
           {!closed && (
             <Panel title="Resolve">
-              <div className="space-y-2">{ACTIONS.map((a) => <Button key={a.key} variant={a.key === "escalate" || a.key === "close" ? "outline" : "secondary"} className="h-auto w-full justify-start rounded-2xl px-4 py-3 text-left" onClick={() => { setAct(a.key); setAmount(String(Math.round(d.amount * 50) / 100)); }}><span><span className="block text-sm font-semibold">{a.label}</span><span className="block text-xs font-normal text-muted-foreground">{a.desc}</span></span></Button>)}</div>
+              <div className="space-y-2">{ACTIONS.map((a) => <Button key={a.key} variant={a.key === "escalate" || a.key === "close" ? "outline" : "secondary"} className="h-auto w-full justify-start rounded-md px-4 py-3 text-left" onClick={() => { setAct(a.key); setAmount(String(Math.round(d.amount * 50) / 100)); }}><span><span className="block text-sm font-semibold">{a.label}</span><span className="block text-xs font-normal text-muted-foreground">{a.desc}</span></span></Button>)}</div>
             </Panel>)}
           <Panel title="Parties">
             <div className="space-y-4">
@@ -112,11 +112,11 @@ export default function DisputeDetail({ id }: { id: string }) {
       </div>
 
       <Dialog open={!!act} onOpenChange={(o) => !o && setAct(null)}>
-        <DialogContent className="max-h-[92vh] overflow-y-auto rounded-3xl sm:max-w-xl">
+        <DialogContent className="max-h-[92vh] overflow-y-auto rounded-md sm:max-w-lg">
           <DialogHeader><DialogTitle>{ACTIONS.find((a) => a.key === act)?.label}</DialogTitle><DialogDescription>{ACTIONS.find((a) => a.key === act)?.desc}</DialogDescription></DialogHeader>
-          {act === "refund_partial" && <div className="space-y-2"><label className="text-sm font-semibold">Refund amount (max {money(d.amount)})</label><Input className="h-12 rounded-xl text-base" type="number" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} /></div>}
+          {act === "refund_partial" && <div className="space-y-2"><label className="text-sm font-semibold">Refund amount (max {money(d.amount)})</label><Input className="h-12 rounded-md text-base" type="number" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} /></div>}
           <div className="space-y-2"><label className="text-sm font-semibold">Reason / decision note</label><RichTextEditor value={reason} onChange={setReason} placeholder="Explain your decision…" minHeight={130} /></div>
-          <DialogFooter><Button variant="outline" className="h-11 rounded-xl" onClick={() => setAct(null)}>Cancel</Button><Button className="h-11 rounded-xl px-6" onClick={apply}>Confirm</Button></DialogFooter>
+          <DialogFooter><Button variant="outline" className="h-11 rounded-md" onClick={() => setAct(null)}>Cancel</Button><Button className="h-11 rounded-md px-6" onClick={apply}>Confirm</Button></DialogFooter>
         </DialogContent>
       </Dialog>
     </AdminPage>

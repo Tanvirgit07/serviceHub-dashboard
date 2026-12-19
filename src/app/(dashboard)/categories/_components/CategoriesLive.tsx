@@ -54,7 +54,7 @@ function RequestsPanel({ rows }: { rows: ApiCategoryRequest[] }) {
               <div className="flex min-w-0 items-start gap-3">
                 {r.image && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={r.image} alt={r.name} className="h-14 w-20 shrink-0 rounded-xl border border-border object-cover" />
+                  <img src={r.image} alt={r.name} className="h-14 w-20 shrink-0 rounded-md border border-border object-cover" />
                 )}
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
@@ -87,11 +87,11 @@ function RequestsPanel({ rows }: { rows: ApiCategoryRequest[] }) {
                 </div>
               </div>
               <div className="flex shrink-0 flex-wrap gap-2">
-                <Button variant="outline" className="h-10 gap-1.5 rounded-xl" onClick={() => openDetails(r)}>
+                <Button variant="outline" className="h-10 gap-1.5 rounded-md" onClick={() => openDetails(r)}>
                   <Eye className="h-4 w-4" />View Details
                 </Button>
-                <Button variant="outline" className="h-10 rounded-xl" disabled={review.isPending} onClick={() => { setRejecting(r); setNote(""); }}>Reject</Button>
-                <Button className="h-10 gap-1.5 rounded-xl" disabled={review.isPending} onClick={() => review.mutate({ id: r.id, decision: "approve" })}><Check className="h-4 w-4" />Approve</Button>
+                <Button variant="outline" className="h-10 rounded-md" disabled={review.isPending} onClick={() => { setRejecting(r); setNote(""); }}>Reject</Button>
+                <Button className="h-10 gap-1.5 rounded-md" disabled={review.isPending} onClick={() => review.mutate({ id: r.id, decision: "approve" })}><Check className="h-4 w-4" />Approve</Button>
               </div>
             </li>
           );
@@ -99,7 +99,7 @@ function RequestsPanel({ rows }: { rows: ApiCategoryRequest[] }) {
       </ul>
 
       <Dialog open={!!inspecting} onOpenChange={(o) => !o && setInspecting(null)}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto rounded-3xl p-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden sm:max-w-3xl">
+        <DialogContent className="max-h-[90vh] overflow-y-auto rounded-md p-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden sm:max-w-2xl">
           {inspecting && (
             <>
               <div className="relative h-52 w-full overflow-hidden bg-muted">
@@ -134,7 +134,7 @@ function RequestsPanel({ rows }: { rows: ApiCategoryRequest[] }) {
 
               <div className="space-y-5 p-6">
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-1.5 rounded-2xl border border-border/70 bg-muted/20 p-4">
+                  <div className="space-y-1.5 rounded-md border border-border/70 bg-muted/20 p-4">
                     <Label htmlFor="req-edit-name" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                       {inspecting.targetCategory ? "Service type name" : "Category name"}
                     </Label>
@@ -143,12 +143,12 @@ function RequestsPanel({ rows }: { rows: ApiCategoryRequest[] }) {
                       value={editedName}
                       maxLength={60}
                       onChange={(e) => setEditedName(e.target.value)}
-                      className="h-10 rounded-xl bg-background text-sm font-semibold"
+                      className="h-10 rounded-md bg-background text-sm font-semibold"
                     />
                     <p className="text-[11px] text-muted-foreground">You can fix spelling before approving.</p>
                   </div>
 
-                  <div className="space-y-1.5 rounded-2xl border border-border/70 bg-muted/20 p-4">
+                  <div className="space-y-1.5 rounded-md border border-border/70 bg-muted/20 p-4">
                     <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Provider reason / description</Label>
                     {inspecting.reason && !isRichTextEmpty(inspecting.reason)
                       ? <RichText html={inspecting.reason} className="text-sm leading-relaxed text-foreground/90" />
@@ -164,14 +164,14 @@ function RequestsPanel({ rows }: { rows: ApiCategoryRequest[] }) {
                       </Label>
                     </div>
                     {inspectingItems.length === 0 ? (
-                      <p className="rounded-2xl border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
+                      <p className="rounded-md border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
                         No service types were included with this request.
                       </p>
                     ) : (
                       <div className="grid gap-3 sm:grid-cols-2">
                         {inspectingItems.map((sub, i) => (
-                          <div key={`${sub.name}-${i}`} className="flex items-start gap-3 rounded-2xl border border-border/70 bg-card p-3.5 shadow-2xs">
-                            <div className="relative flex h-14 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-muted/40">
+                          <div key={`${sub.name}-${i}`} className="flex items-start gap-3 rounded-md border border-border/70 bg-card p-3.5">
+                            <div className="relative flex h-14 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-muted/40">
                               {sub.image ? (
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img src={sub.image} alt={sub.name} className="h-full w-full object-cover" />
@@ -200,10 +200,10 @@ function RequestsPanel({ rows }: { rows: ApiCategoryRequest[] }) {
                 )}
 
                 <DialogFooter className="gap-2 border-t border-border/60 pt-4 sm:gap-2">
-                  <Button variant="outline" className="h-11 rounded-xl" onClick={() => setInspecting(null)}>Close</Button>
+                  <Button variant="outline" className="h-11 rounded-md" onClick={() => setInspecting(null)}>Close</Button>
                   <Button
                     variant="outline"
-                    className="h-11 rounded-xl text-rose-600 hover:bg-rose-500/10 hover:text-rose-600"
+                    className="h-11 rounded-md text-rose-600 hover:bg-rose-500/10 hover:text-rose-600"
                     disabled={review.isPending}
                     onClick={() => {
                       const target = inspecting;
@@ -215,7 +215,7 @@ function RequestsPanel({ rows }: { rows: ApiCategoryRequest[] }) {
                     Reject
                   </Button>
                   <Button
-                    className="h-11 gap-1.5 rounded-xl px-6"
+                    className="h-11 gap-1.5 rounded-md px-6"
                     disabled={review.isPending || editedName.trim().length < 2}
                     onClick={() => {
                       const trimmed = editedName.trim();
@@ -236,12 +236,12 @@ function RequestsPanel({ rows }: { rows: ApiCategoryRequest[] }) {
       </Dialog>
 
       <Dialog open={!!rejecting} onOpenChange={(o) => !o && setRejecting(null)}>
-        <DialogContent className="rounded-3xl sm:max-w-md">
+        <DialogContent className="rounded-md sm:max-w-lg">
           <DialogHeader><DialogTitle>Reject “{rejecting?.name}”?</DialogTitle><DialogDescription>Tell the provider why — they will see this note.</DialogDescription></DialogHeader>
-          <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Already covered by Cleaning" aria-label="Reason" className="h-12 rounded-xl text-sm" maxLength={1000} />
+          <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Already covered by Cleaning" aria-label="Reason" className="h-12 rounded-md text-sm" maxLength={1000} />
           <DialogFooter className="gap-2 sm:gap-0">
-            <Button variant="outline" className="h-11 rounded-xl" onClick={() => setRejecting(null)}>Cancel</Button>
-            <Button variant="destructive" className="h-11 rounded-xl" disabled={!note.trim() || review.isPending} onClick={() => rejecting && review.mutate({ id: rejecting.id, decision: "reject", note: note.trim() }, { onSuccess: () => setRejecting(null) })}>Reject request</Button>
+            <Button variant="outline" className="h-11 rounded-md" onClick={() => setRejecting(null)}>Cancel</Button>
+            <Button variant="destructive" className="h-11 rounded-md" disabled={!note.trim() || review.isPending} onClick={() => rejecting && review.mutate({ id: rejecting.id, decision: "reject", note: note.trim() }, { onSuccess: () => setRejecting(null) })}>Reject request</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -287,12 +287,35 @@ export default function CategoriesLive() {
   }, [cats, query, filter]);
 
   const header = <PageHeader title="Categories" description="Organise the marketplace taxonomy and set per-category commission." />;
-  if (q.isLoading) return <AdminPage>{header}<div className="flex items-center justify-center gap-3 py-24 text-muted-foreground"><Loader2 className="h-6 w-6 animate-spin" />Loading categories…</div></AdminPage>;
+  if (q.isLoading) {
+    return (
+      <AdminPage>
+        {header}
+        <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="h-28 animate-pulse rounded-md border border-border/80 bg-card" />
+          ))}
+        </div>
+        <div className="h-14 animate-pulse rounded-md border border-border/80 bg-card" />
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="overflow-hidden rounded-md border border-border/80 bg-card">
+              <div className="h-32 w-full animate-pulse bg-muted" />
+              <div className="space-y-3 p-4">
+                <div className="h-4 w-3/4 animate-pulse rounded bg-muted" />
+                <div className="h-9 w-full animate-pulse rounded-md bg-muted" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </AdminPage>
+    );
+  }
   if (q.isError) {
     return (
       <AdminPage>{header}
         <EmptyState icon={Ban} title="Could not load categories" description={q.error instanceof Error ? q.error.message : "Please try again."} />
-        <div className="flex justify-center"><Button variant="outline" className="h-11 gap-2 rounded-xl" onClick={() => q.refetch()}><RefreshCw className="h-4 w-4" />Try again</Button></div>
+        <div className="flex justify-center"><Button variant="outline" className="h-11 gap-2 rounded-md" onClick={() => q.refetch()}><RefreshCw className="h-4 w-4" />Try again</Button></div>
       </AdminPage>
     );
   }
@@ -345,7 +368,7 @@ export default function CategoriesLive() {
   return (
     <AdminPage>
       <PageHeader title="Categories" description="Organise the marketplace taxonomy and set per-category commission."
-        actions={<Button className="h-11 gap-2 rounded-xl px-5 font-semibold" onClick={() => setDraft(EMPTY)}><Plus className="h-4 w-4" />New category</Button>} />
+        actions={<Button className="h-11 gap-2 rounded-md px-5 font-semibold" onClick={() => setDraft(EMPTY)}><Plus className="h-4 w-4" />New category</Button>} />
 
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <StatCard label="Categories" value={cats.length} icon={Layers} />
@@ -356,83 +379,89 @@ export default function CategoriesLive() {
 
       {requests.data && requests.data.length > 0 && <RequestsPanel rows={requests.data} />}
 
-      <div className="flex flex-col gap-3 rounded-3xl border border-border/70 bg-card p-4 shadow-2xs sm:p-5 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 rounded-md border border-border/70 bg-card p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
         <div className="relative lg:w-96">
           <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search categories or subcategories…" aria-label="Search categories" className="h-12 rounded-xl bg-muted/30 pl-11 pr-11 text-sm" />
+          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search categories or subcategories…" aria-label="Search categories" className="h-12 rounded-md bg-muted/30 pl-11 pr-11 text-sm" />
           {query && <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"><X className="h-4 w-4" /></button>}
         </div>
         <FilterPills<Filter> value={filter} onChange={setFilter} items={[{ value: "all", label: "All", count: counts.all }, { value: "on", label: "Active", count: counts.on }, { value: "off", label: "Disabled", count: counts.off }]} />
       </div>
 
       {visible.length === 0 ? <EmptyState icon={cats.length === 0 ? Inbox : Layers} title={cats.length === 0 ? "No categories yet" : "No categories found"} description={cats.length === 0 ? "Create the first category to get started." : "Try another search, or create a new category."} /> : (
-        <ul className="grid gap-5 xl:grid-cols-2">
+        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {visible.map((c) => {
             const idx = cats.findIndex((x) => x.id === c.id);
             return (
-              <li key={c.id} className={cn("overflow-hidden rounded-3xl border bg-card shadow-2xs transition-all hover:-translate-y-0.5 hover:shadow-lg", c.status === "ACTIVE" ? "border-border/70" : "border-dashed border-border")}>
-                <div className="relative h-44 overflow-hidden bg-muted/60">
-                  {c.image ? (
-                    <>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={c.image} alt={c.name} className={cn("h-full w-full object-cover transition-transform duration-700 hover:scale-105", c.status !== "ACTIVE" && "grayscale")} />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
-                    </>
-                  ) : (
-                    <>
-                      <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 pb-8 text-muted-foreground">
-                        <ImageIcon className="h-7 w-7 opacity-60" />
-                        <span className="text-xs font-medium">No image</span>
-                      </div>
-                      <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/70 to-transparent" />
-                    </>
-                  )}
-                  <span className={cn("absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold backdrop-blur", c.status === "ACTIVE" ? "bg-emerald-500/90 text-white" : "bg-background/90 text-muted-foreground")}>
-                    <span className={cn("h-1.5 w-1.5 rounded-full", c.status === "ACTIVE" ? "bg-white" : "bg-muted-foreground")} />{c.status === "ACTIVE" ? "Active" : "Disabled"}
-                  </span>
-                  <span className="absolute right-4 top-4 rounded-full bg-background/90 px-3 py-1 text-xs font-bold text-foreground backdrop-blur">{rateLabel(c)} commission</span>
-                  <div className="absolute inset-x-5 bottom-4 flex items-end justify-between gap-3 text-white">
-                    <div className="min-w-0"><h3 className="truncate text-2xl font-extrabold tracking-tight">{c.name}</h3><p className="mt-0.5 text-sm text-white/80">{c.subCategories.length} subcategories</p></div>
-                    <Switch checked={c.status === "ACTIVE"} disabled={setStatus.isPending} onCheckedChange={() => toggle(c)} aria-label={`Toggle ${c.name}`} />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-3 divide-x divide-border/60 border-b border-border/60 bg-muted/20 text-center">
-                  <div className="py-3.5"><p className="text-xl font-extrabold">{c.servicesCount}</p><p className="text-xs text-muted-foreground">Services</p></div>
-                  <div className="py-3.5"><p className="text-xl font-extrabold">{c.subCategories.length}</p><p className="text-xs text-muted-foreground">Subcategories</p></div>
-                  <div className="py-3.5"><p className="text-xl font-extrabold">{rate(c) ?? "—"}{rate(c) !== undefined && "%"}</p><p className="text-xs text-muted-foreground">Commission</p></div>
-                </div>
-
-                <div className="space-y-5 p-5">
-                  {c.description && !isRichTextEmpty(c.description) ? <RichText html={c.description} className="text-sm leading-relaxed text-muted-foreground" /> : <p className="text-sm text-muted-foreground">No description yet.</p>}
-
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    {c.subCategories.map((s) => editSub?.id === s.id ? (
-                      <span key={s.id} className="inline-flex items-center gap-1">
-                        <Input autoFocus value={editSub.value} onChange={(e) => setEditSub({ ...editSub, value: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter") saveSub(); if (e.key === "Escape") setEditSub(null); }} className="h-10 w-40 rounded-xl text-sm" />
-                        <Button size="icon" variant="ghost" className="h-9 w-9" onClick={saveSub} aria-label="Save"><Check className="h-4 w-4" /></Button>
-                      </span>
+              <li key={c.id} className={cn("flex flex-col justify-between overflow-hidden rounded-md border bg-card transition-colors hover:border-border", c.status === "ACTIVE" ? "border-border/80" : "border-dashed border-border")}>
+                <div>
+                  <div className="relative h-32 overflow-hidden bg-muted/60">
+                    {c.image ? (
+                      <>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={c.image} alt={c.name} className={cn("h-full w-full object-cover", c.status !== "ACTIVE" && "grayscale")} />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+                      </>
                     ) : (
-                      <span key={s.id} className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/40 py-1.5 pl-3.5 pr-2 text-sm font-medium">
-                        <button onClick={() => setEditSub({ cat: c.id, id: s.id, value: s.name })} className="hover:text-primary" title="Rename">{s.name}</button>
-                        <button onClick={() => removeSub.mutate({ id: c.id, subId: s.id })} aria-label={`Remove ${s.name}`} className="rounded-full p-1 text-muted-foreground hover:bg-rose-500/10 hover:text-rose-600"><X className="h-3.5 w-3.5" /></button>
-                      </span>
-                    ))}
-                  </div>
-
-                  <div className="flex gap-2">
-                    <Input value={newSub[c.id] ?? ""} onChange={(e) => setNewSub((n) => ({ ...n, [c.id]: e.target.value }))} onKeyDown={(e) => e.key === "Enter" && submitSub(c)} placeholder="Add subcategory…" aria-label={`Add subcategory to ${c.name}`} className="h-11 rounded-xl text-sm" maxLength={60} />
-                    <Button size="icon" variant="outline" className="h-11 w-11 shrink-0 rounded-xl" disabled={addSub.isPending} onClick={() => submitSub(c)} aria-label="Add subcategory"><Plus className="h-4 w-4" /></Button>
-                  </div>
-
-                  <div className="flex items-center justify-between border-t border-border/60 pt-4">
-                    <div className="flex gap-1.5">
-                      <Button variant="outline" size="icon" className="h-10 w-10 rounded-xl" disabled={idx === 0 || reorder.isPending} onClick={() => move(c.id, -1)} aria-label="Move up"><ArrowUp className="h-4 w-4" /></Button>
-                      <Button variant="outline" size="icon" className="h-10 w-10 rounded-xl" disabled={idx === cats.length - 1 || reorder.isPending} onClick={() => move(c.id, 1)} aria-label="Move down"><ArrowDown className="h-4 w-4" /></Button>
+                      <>
+                        <div className="flex h-full w-full flex-col items-center justify-center gap-1 pb-6 text-muted-foreground">
+                          <ImageIcon className="h-6 w-6 opacity-60" />
+                          <span className="text-[11px] font-medium">No image</span>
+                        </div>
+                        <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/65 to-transparent" />
+                      </>
+                    )}
+                    <span className={cn("absolute left-3 top-3 inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-[11px] font-semibold backdrop-blur", c.status === "ACTIVE" ? "bg-emerald-500/90 text-white" : "bg-background/90 text-muted-foreground")}>
+                      <span className={cn("h-1.5 w-1.5 rounded-full", c.status === "ACTIVE" ? "bg-white" : "bg-muted-foreground")} />{c.status === "ACTIVE" ? "Active" : "Disabled"}
+                    </span>
+                    <span className="absolute right-3 top-3 rounded bg-background/90 px-2 py-0.5 text-[11px] font-semibold text-foreground backdrop-blur">{rateLabel(c)}</span>
+                    <div className="absolute inset-x-4 bottom-3 flex items-end justify-between gap-2 text-white">
+                      <div className="min-w-0"><h3 className="truncate text-base font-bold tracking-tight">{c.name}</h3><p className="text-xs text-white/80">{c.subCategories.length} subcategories</p></div>
+                      <Switch checked={c.status === "ACTIVE"} disabled={setStatus.isPending} onCheckedChange={() => toggle(c)} aria-label={`Toggle ${c.name}`} />
                     </div>
-                    <div className="flex gap-2">
-                      <Button variant="outline" className="h-10 gap-2 rounded-xl" onClick={() => setDraft({ id: c.id, name: c.name, description: c.description, commissionRate: c.commissionRate === null ? "" : String(c.commissionRate), image: c.image, subCategories: [] })}><Pencil className="h-4 w-4" />Edit</Button>
-                      <Button variant="outline" className="h-10 gap-2 rounded-xl text-rose-600 hover:bg-rose-500/10 hover:text-rose-600" onClick={() => setRemove(c)}><Trash2 className="h-4 w-4" />Delete</Button>
+                  </div>
+
+                  <div className="grid grid-cols-3 divide-x divide-border/60 border-b border-border/60 bg-muted/20 text-center">
+                    <div className="py-2.5"><p className="text-base font-bold tabular-nums">{c.servicesCount}</p><p className="text-[11px] text-muted-foreground">Services</p></div>
+                    <div className="py-2.5"><p className="text-base font-bold tabular-nums">{c.subCategories.length}</p><p className="text-[11px] text-muted-foreground">Subcategories</p></div>
+                    <div className="py-2.5"><p className="text-base font-bold tabular-nums">{rate(c) ?? "—"}{rate(c) !== undefined && "%"}</p><p className="text-[11px] text-muted-foreground">Commission</p></div>
+                  </div>
+                </div>
+
+                <div className="flex flex-1 flex-col justify-between space-y-3.5 p-4">
+                  <div className="space-y-3">
+                    {c.description && !isRichTextEmpty(c.description) ? <div className="line-clamp-2 text-xs leading-relaxed text-muted-foreground"><RichText html={c.description} className="text-xs leading-relaxed text-muted-foreground [&_p]:m-0" /></div> : <p className="text-xs text-muted-foreground">No description yet.</p>}
+
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {c.subCategories.map((s) => editSub?.id === s.id ? (
+                        <span key={s.id} className="inline-flex items-center gap-1">
+                          <Input autoFocus value={editSub.value} onChange={(e) => setEditSub({ ...editSub, value: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter") saveSub(); if (e.key === "Escape") setEditSub(null); }} className="h-8 w-36 rounded-md text-xs" />
+                          <Button size="icon" variant="ghost" className="h-8 w-8" onClick={saveSub} aria-label="Save"><Check className="h-3.5 w-3.5" /></Button>
+                        </span>
+                      ) : (
+                        <span key={s.id} className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/40 py-1 pl-2.5 pr-1 text-xs font-medium">
+                          <button onClick={() => setEditSub({ cat: c.id, id: s.id, value: s.name })} className="hover:text-primary" title="Rename">{s.name}</button>
+                          <button onClick={() => removeSub.mutate({ id: c.id, subId: s.id })} aria-label={`Remove ${s.name}`} className="rounded p-0.5 text-muted-foreground hover:bg-rose-500/10 hover:text-rose-600"><X className="h-3 w-3" /></button>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2">
+                      <Input value={newSub[c.id] ?? ""} onChange={(e) => setNewSub((n) => ({ ...n, [c.id]: e.target.value }))} onKeyDown={(e) => e.key === "Enter" && submitSub(c)} placeholder="Add subcategory…" aria-label={`Add subcategory to ${c.name}`} className="h-9 rounded-md text-xs" maxLength={60} />
+                      <Button size="icon" variant="outline" className="h-9 w-9 shrink-0 rounded-md" disabled={addSub.isPending} onClick={() => submitSub(c)} aria-label="Add subcategory"><Plus className="h-4 w-4" /></Button>
+                    </div>
+
+                    <div className="flex items-center justify-between border-t border-border/60 pt-3">
+                      <div className="flex gap-1.5">
+                        <Button variant="outline" size="icon" className="h-8 w-8 rounded-md" disabled={idx === 0 || reorder.isPending} onClick={() => move(c.id, -1)} aria-label="Move up"><ArrowUp className="h-3.5 w-3.5" /></Button>
+                        <Button variant="outline" size="icon" className="h-8 w-8 rounded-md" disabled={idx === cats.length - 1 || reorder.isPending} onClick={() => move(c.id, 1)} aria-label="Move down"><ArrowDown className="h-3.5 w-3.5" /></Button>
+                      </div>
+                      <div className="flex gap-1.5">
+                        <Button variant="outline" size="sm" className="h-8 gap-1.5 rounded-md px-3 text-xs" onClick={() => setDraft({ id: c.id, name: c.name, description: c.description, commissionRate: c.commissionRate === null ? "" : String(c.commissionRate), image: c.image, subCategories: [] })}><Pencil className="h-3.5 w-3.5" />Edit</Button>
+                        <Button variant="outline" size="sm" className="h-8 gap-1.5 rounded-md px-3 text-xs text-rose-600 hover:bg-rose-500/10 hover:text-rose-600" onClick={() => setRemove(c)}><Trash2 className="h-3.5 w-3.5" />Delete</Button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -443,15 +472,15 @@ export default function CategoriesLive() {
       )}
 
       <Dialog open={!!draft} onOpenChange={(o) => !o && !saving && setDraft(null)}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto rounded-3xl sm:max-w-2xl">
+        <DialogContent className="max-h-[90vh] overflow-y-auto rounded-md sm:max-w-lg">
           <DialogHeader><DialogTitle className="text-lg font-bold">{draft?.id ? "Edit category" : "New category"}</DialogTitle><DialogDescription>Customers see the photo, name and description when browsing.</DialogDescription></DialogHeader>
           {draft && <div className="space-y-5">
             <div className="space-y-2"><Label className="text-sm font-semibold">Cover photo</Label>
               <ImagePicker value={draft.image} onChange={(image) => setDraft((d) => (d ? { ...d, image } : d))} onUpload={async (f) => (await categoriesApi.uploadImage(f)).url} /></div>
             <div className="grid gap-5 sm:grid-cols-[1fr_200px]">
-              <div className="space-y-2"><Label htmlFor="cn" className="text-sm font-semibold">Name</Label><Input id="cn" value={draft.name} maxLength={60} onChange={(e) => setDraft({ ...draft, name: e.target.value })} className="h-12 rounded-xl text-sm" /></div>
+              <div className="space-y-2"><Label htmlFor="cn" className="text-sm font-semibold">Name</Label><Input id="cn" value={draft.name} maxLength={60} onChange={(e) => setDraft({ ...draft, name: e.target.value })} className="h-12 rounded-md text-sm" /></div>
               <div className="space-y-2"><Label htmlFor="cr" className="text-sm font-semibold">Commission rate (%)</Label>
-                <Input id="cr" type="number" min={0} max={50} step="0.5" value={draft.commissionRate} placeholder={defaultRate === undefined ? "Default" : `Default (${defaultRate})`} onChange={(e) => setDraft({ ...draft, commissionRate: e.target.value })} className="h-12 rounded-xl text-sm" />
+                <Input id="cr" type="number" min={0} max={50} step="0.5" value={draft.commissionRate} placeholder={defaultRate === undefined ? "Default" : `Default (${defaultRate})`} onChange={(e) => setDraft({ ...draft, commissionRate: e.target.value })} className="h-12 rounded-md text-sm" />
                 <p className="text-xs text-muted-foreground">Leave empty to use the platform default.</p></div>
             </div>
             {!draft.id && (
@@ -476,7 +505,7 @@ export default function CategoriesLive() {
                       value={sub.name}
                       onChange={(e) => setDraft((d) => (d ? { ...d, subCategories: d.subCategories.map((x, idx) => (idx === i ? { name: e.target.value } : x)) } : d))}
                       placeholder={`Service type ${i + 1}`}
-                      className="h-11 rounded-xl text-sm"
+                      className="h-11 rounded-md text-sm"
                     />
                   ))}
                 </div>
@@ -485,7 +514,7 @@ export default function CategoriesLive() {
             <div className="space-y-2"><Label className="text-sm font-semibold">Description</Label>
               <RichTextEditor value={draft.description} onChange={(v) => setDraft((d) => (d ? { ...d, description: v } : d))} placeholder="Describe what services belong in this category…" minHeight={160} /></div>
           </div>}
-          <DialogFooter className="gap-2 sm:gap-0"><Button variant="outline" className="h-11 rounded-xl" disabled={saving} onClick={() => setDraft(null)}>Cancel</Button><Button className="h-11 gap-2 rounded-xl px-6" disabled={saving} onClick={save}>{saving && <Loader2 className="h-4 w-4 animate-spin" />}{draft?.id ? "Save changes" : "Create category"}</Button></DialogFooter>
+          <DialogFooter className="gap-2 sm:gap-0"><Button variant="outline" className="h-11 rounded-md" disabled={saving} onClick={() => setDraft(null)}>Cancel</Button><Button className="h-11 gap-2 rounded-md px-6" disabled={saving} onClick={save}>{saving && <Loader2 className="h-4 w-4 animate-spin" />}{draft?.id ? "Save changes" : "Create category"}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 

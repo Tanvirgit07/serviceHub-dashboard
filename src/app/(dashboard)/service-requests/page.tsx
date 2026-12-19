@@ -61,9 +61,10 @@ export default function AdminServiceRequestsPage() {
         </div>
 
         {q.isLoading ? (
-          <div className="flex items-center justify-center py-12 text-muted-foreground">
-            <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-            Loading…
+          <div className="space-y-3 py-2">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="h-12 animate-pulse rounded-md bg-muted" />
+            ))}
           </div>
         ) : rows.length === 0 ? (
           <p className="py-10 text-center text-sm text-muted-foreground">No service requests found.</p>
