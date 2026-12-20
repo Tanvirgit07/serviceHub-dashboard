@@ -249,7 +249,7 @@ function Header() {
         )}
       </div>
 
-      <div ref={menuRef} className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+      <div ref={menuRef} className="flex shrink-0 items-center gap-2 sm:gap-3">
         <Button asChild variant="outline" size="sm" className="hidden h-9 gap-1.5 rounded-xl border-border/80 text-xs sm:inline-flex">
           <a href={process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"} target="_blank" rel="noopener noreferrer">Website <ExternalLink className="h-3 w-3 text-muted-foreground" /></a>
         </Button>

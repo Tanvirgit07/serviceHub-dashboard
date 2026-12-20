@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MessageCircle } from "lucide-react";
+import { Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAdminTickets } from "@/features/support/hooks";
@@ -33,7 +33,7 @@ export default function SupportMessagesBellLive() {
         aria-label={awaiting ? `Support messages, ${awaiting} awaiting reply` : "Support messages"}
         className="relative h-9 w-9 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
       >
-        <MessageCircle className="h-[18px] w-[18px]" />
+        <Mail className="h-[18px] w-[18px]" />
         {awaiting > 0 && (
           <span className="absolute -right-0.5 -top-0.5 flex min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold leading-4 text-primary-foreground">
             {awaiting > 9 ? "9+" : awaiting}
