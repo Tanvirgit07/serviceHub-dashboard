@@ -17,6 +17,8 @@ import { NAV, isActivePath, pageTitleFor } from "./nav";
 import { USE_BACKEND_NOTIFICATIONS } from "@/lib/backend";
 import RealtimeProvider from "@/features/notifications/RealtimeProvider";
 import NotificationBellLive from "./NotificationBellLive";
+import SupportMessagesBellLive from "./SupportMessagesBellLive";
+import { useAdminTickets } from "@/features/support/hooks";
 
 /* -------------------------------------------------------------------------- */
 /* Sidebar state (collapse + mobile drawer), shared with the header            */
@@ -37,6 +39,8 @@ function initials(name?: string | null) {
 
 function SidebarNav({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
   const pathname = usePathname() || "/";
+  const supportQ = useAdminTickets({ page: 1, status: "OPEN", limit: 1 });
+  const awaitingSupport = supportQ.data?.meta.counts?.awaiting ?? 0;
   // every group with sub-pages starts expanded; the user can still collapse any of them
   const [open, setOpen] = useState<Record<string, boolean>>(() => Object.fromEntries(NAV.filter((g) => g.children).map((g) => [g.title, true])));
 
@@ -81,8 +85,13 @@ function SidebarNav({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?
                   const active = isActivePath(pathname, c.href);
                   return (
                     <Link key={c.href} href={c.href} onClick={onNavigate}
-                      className={cn("flex h-9 items-center rounded-sm px-3 text-sm transition-colors", active ? "bg-primary font-semibold text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
-                      {c.title}
+                      className={cn("flex h-9 items-center justify-between rounded-sm px-3 text-sm transition-colors", active ? "bg-primary font-semibold text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
+                      <span className="truncate">{c.title}</span>
+                      {c.href === "/support" && awaitingSupport > 0 && (
+                        <span className={cn("rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none", active ? "bg-primary-foreground/20 text-primary-foreground" : "bg-primary/10 text-primary")}>
+                          {awaitingSupport}
+                        </span>
+                      )}
                     </Link>
                   );
                 })}
@@ -245,7 +254,8 @@ function Header() {
           <a href={process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"} target="_blank" rel="noopener noreferrer">Website <ExternalLink className="h-3 w-3 text-muted-foreground" /></a>
         </Button>
 
-        {/* Notifications */}
+        {/* Support Messages & Notifications */}
+        <SupportMessagesBellLive />
         {USE_BACKEND_NOTIFICATIONS ? (
           <NotificationBellLive open={menu === "notif"} onToggle={() => setMenu(menu === "notif" ? null : "notif")} onClose={() => setMenu(null)} />
         ) : (
