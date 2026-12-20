@@ -472,49 +472,66 @@ export default function CategoriesLive() {
       )}
 
       <Dialog open={!!draft} onOpenChange={(o) => !o && !saving && setDraft(null)}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto rounded-md sm:max-w-lg">
-          <DialogHeader><DialogTitle className="text-lg font-bold">{draft?.id ? "Edit category" : "New category"}</DialogTitle><DialogDescription>Customers see the photo, name and description when browsing.</DialogDescription></DialogHeader>
-          {draft && <div className="space-y-5">
-            <div className="space-y-2"><Label className="text-sm font-semibold">Cover photo</Label>
-              <ImagePicker value={draft.image} onChange={(image) => setDraft((d) => (d ? { ...d, image } : d))} onUpload={async (f) => (await categoriesApi.uploadImage(f)).url} /></div>
-            <div className="grid gap-5 sm:grid-cols-[1fr_200px]">
-              <div className="space-y-2"><Label htmlFor="cn" className="text-sm font-semibold">Name</Label><Input id="cn" value={draft.name} maxLength={60} onChange={(e) => setDraft({ ...draft, name: e.target.value })} className="h-12 rounded-md text-sm" /></div>
-              <div className="space-y-2"><Label htmlFor="cr" className="text-sm font-semibold">Commission rate (%)</Label>
-                <Input id="cr" type="number" min={0} max={50} step="0.5" value={draft.commissionRate} placeholder={defaultRate === undefined ? "Default" : `Default (${defaultRate})`} onChange={(e) => setDraft({ ...draft, commissionRate: e.target.value })} className="h-12 rounded-md text-sm" />
-                <p className="text-xs text-muted-foreground">Leave empty to use the platform default.</p></div>
-            </div>
-            {!draft.id && (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label className="text-sm font-semibold">Service types (optional)</Label>
-                  {draft.subCategories.length < 10 && (
-                    <button
-                      type="button"
-                      onClick={() => setDraft((d) => (d ? { ...d, subCategories: [...d.subCategories, { name: "" }] } : d))}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
-                    >
-                      <Plus className="h-3.5 w-3.5" />Add more
-                    </button>
-                  )}
+        <DialogContent className="max-h-[90vh] overflow-y-auto rounded-md p-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden sm:max-w-2xl">
+          <DialogHeader className="border-b border-border/60 bg-muted/20 px-6 py-4 text-left">
+            <DialogTitle className="text-lg font-bold tracking-tight">{draft?.id ? "Edit category" : "New category"}</DialogTitle>
+            <DialogDescription className="text-xs sm:text-sm">Customers see the photo, name and description when browsing.</DialogDescription>
+          </DialogHeader>
+          {draft && (
+            <div className="space-y-5 px-6 py-5">
+              <div className="space-y-2 rounded-md border border-border/70 bg-muted/15 p-4">
+                <Label className="text-sm font-semibold">Cover photo</Label>
+                <ImagePicker value={draft.image} onChange={(image) => setDraft((d) => (d ? { ...d, image } : d))} onUpload={async (f) => (await categoriesApi.uploadImage(f)).url} />
+              </div>
+              <div className="grid gap-4 sm:grid-cols-[1fr_210px]">
+                <div className="space-y-1.5">
+                  <Label htmlFor="cn" className="text-sm font-semibold">Name</Label>
+                  <Input id="cn" value={draft.name} maxLength={60} onChange={(e) => setDraft({ ...draft, name: e.target.value })} className="h-10 rounded-md text-sm" />
                 </div>
-                <div className="grid gap-2 sm:grid-cols-3">
-                  {draft.subCategories.map((sub, i) => (
-                    <Input
-                      key={i}
-                      maxLength={60}
-                      value={sub.name}
-                      onChange={(e) => setDraft((d) => (d ? { ...d, subCategories: d.subCategories.map((x, idx) => (idx === i ? { name: e.target.value } : x)) } : d))}
-                      placeholder={`Service type ${i + 1}`}
-                      className="h-11 rounded-md text-sm"
-                    />
-                  ))}
+                <div className="space-y-1.5">
+                  <Label htmlFor="cr" className="text-sm font-semibold">Commission rate (%)</Label>
+                  <Input id="cr" type="number" min={0} max={50} step="0.5" value={draft.commissionRate} placeholder={defaultRate === undefined ? "Default" : `Default (${defaultRate})`} onChange={(e) => setDraft({ ...draft, commissionRate: e.target.value })} className="h-10 rounded-md text-sm" />
+                  <p className="text-[11px] text-muted-foreground">Leave empty to use platform default.</p>
                 </div>
               </div>
-            )}
-            <div className="space-y-2"><Label className="text-sm font-semibold">Description</Label>
-              <RichTextEditor value={draft.description} onChange={(v) => setDraft((d) => (d ? { ...d, description: v } : d))} placeholder="Describe what services belong in this category…" minHeight={160} /></div>
-          </div>}
-          <DialogFooter className="gap-2 sm:gap-0"><Button variant="outline" className="h-11 rounded-md" disabled={saving} onClick={() => setDraft(null)}>Cancel</Button><Button className="h-11 gap-2 rounded-md px-6" disabled={saving} onClick={save}>{saving && <Loader2 className="h-4 w-4 animate-spin" />}{draft?.id ? "Save changes" : "Create category"}</Button></DialogFooter>
+              {!draft.id && (
+                <div className="space-y-2.5 rounded-md border border-border/70 bg-muted/15 p-4">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-sm font-semibold">Service types (optional)</Label>
+                    {draft.subCategories.length < 10 && (
+                      <button
+                        type="button"
+                        onClick={() => setDraft((d) => (d ? { ...d, subCategories: [...d.subCategories, { name: "" }] } : d))}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                      >
+                        <Plus className="h-3.5 w-3.5" />Add more
+                      </button>
+                    )}
+                  </div>
+                  <div className="grid gap-2 sm:grid-cols-3">
+                    {draft.subCategories.map((sub, i) => (
+                      <Input
+                        key={i}
+                        maxLength={60}
+                        value={sub.name}
+                        onChange={(e) => setDraft((d) => (d ? { ...d, subCategories: d.subCategories.map((x, idx) => (idx === i ? { name: e.target.value } : x)) } : d))}
+                        placeholder={`Service type ${i + 1}`}
+                        className="h-10 rounded-md text-sm"
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+              <div className="space-y-1.5">
+                <Label className="text-sm font-semibold">Description</Label>
+                <RichTextEditor value={draft.description} onChange={(v) => setDraft((d) => (d ? { ...d, description: v } : d))} placeholder="Describe what services belong in this category…" minHeight={150} />
+              </div>
+            </div>
+          )}
+          <DialogFooter className="gap-2 border-t border-border/60 bg-muted/20 px-6 py-3.5">
+            <Button variant="outline" className="h-9 rounded-md px-4 text-sm" disabled={saving} onClick={() => setDraft(null)}>Cancel</Button>
+            <Button className="h-9 gap-2 rounded-md px-5 text-sm font-semibold" disabled={saving} onClick={save}>{saving && <Loader2 className="h-4 w-4 animate-spin" />}{draft?.id ? "Save changes" : "Create category"}</Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 

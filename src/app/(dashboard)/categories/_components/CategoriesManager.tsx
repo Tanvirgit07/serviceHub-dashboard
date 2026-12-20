@@ -180,17 +180,25 @@ function CategoriesDummy() {
       )}
 
       <Dialog open={!!draft} onOpenChange={(o) => !o && setDraft(null)}>
-        <DialogContent className="rounded-md sm:sm:max-w-lg">
-          <DialogHeader><DialogTitle className="text-lg font-bold">{draft?.id ? "Edit category" : "New category"}</DialogTitle><DialogDescription>Customers see the name and description when browsing.</DialogDescription></DialogHeader>
-          {draft && <div className="space-y-5">
-            <div className="grid gap-5 sm:grid-cols-[1fr_200px]">
-              <div className="space-y-2"><Label htmlFor="cn" className="text-sm font-semibold">Name</Label><Input id="cn" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} className="h-12 rounded-md text-sm" /></div>
-              <div className="space-y-2"><Label htmlFor="cr" className="text-sm font-semibold">Commission rate (%)</Label><Input id="cr" type="number" min={0} max={50} value={draft.commissionRate} onChange={(e) => setDraft({ ...draft, commissionRate: e.target.value })} className="h-12 rounded-md text-sm" /></div>
+        <DialogContent className="max-h-[90vh] overflow-y-auto rounded-md p-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden sm:max-w-2xl">
+          <DialogHeader className="border-b border-border/60 bg-muted/20 px-6 py-4 text-left">
+            <DialogTitle className="text-lg font-bold tracking-tight">{draft?.id ? "Edit category" : "New category"}</DialogTitle>
+            <DialogDescription className="text-xs sm:text-sm">Customers see the name and description when browsing.</DialogDescription>
+          </DialogHeader>
+          {draft && (
+            <div className="space-y-5 px-6 py-5">
+              <div className="grid gap-4 sm:grid-cols-[1fr_210px]">
+                <div className="space-y-1.5"><Label htmlFor="cn" className="text-sm font-semibold">Name</Label><Input id="cn" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} className="h-10 rounded-md text-sm" /></div>
+                <div className="space-y-1.5"><Label htmlFor="cr" className="text-sm font-semibold">Commission rate (%)</Label><Input id="cr" type="number" min={0} max={50} value={draft.commissionRate} onChange={(e) => setDraft({ ...draft, commissionRate: e.target.value })} className="h-10 rounded-md text-sm" /></div>
+              </div>
+              <div className="space-y-1.5"><Label className="text-sm font-semibold">Description</Label>
+                <RichTextEditor value={draft.description} onChange={(v) => setDraft((d) => (d ? { ...d, description: v } : d))} placeholder="Describe what services belong in this category…" minHeight={150} /></div>
             </div>
-            <div className="space-y-2"><Label className="text-sm font-semibold">Description</Label>
-              <RichTextEditor value={draft.description} onChange={(v) => setDraft((d) => (d ? { ...d, description: v } : d))} placeholder="Describe what services belong in this category…" minHeight={160} /></div>
-          </div>}
-          <DialogFooter className="gap-2 sm:gap-0"><Button variant="outline" className="h-11 rounded-md" onClick={() => setDraft(null)}>Cancel</Button><Button className="h-11 rounded-md px-6" onClick={save}>{draft?.id ? "Save changes" : "Create category"}</Button></DialogFooter>
+          )}
+          <DialogFooter className="gap-2 border-t border-border/60 bg-muted/20 px-6 py-3.5">
+            <Button variant="outline" className="h-9 rounded-md px-4 text-sm" onClick={() => setDraft(null)}>Cancel</Button>
+            <Button className="h-9 rounded-md px-5 text-sm font-semibold" onClick={save}>{draft?.id ? "Save changes" : "Create category"}</Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 
