@@ -1,18 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Loader2, Paperclip, Send, Star } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import RichTextEditor from "@/components/admin/RichTextEditor";
 import RichText from "@/components/admin/RichText";
-import { isRichTextEmpty } from "@/lib/richText";
+import { stripHtml } from "@/lib/richText";
 import { AdminPage, DetailList, EmptyState, PageHeader, Panel, StatusBadge } from "@/components/admin/ui";
 import { cn } from "@/lib/utils";
 import { PriorityPill } from "../../_components/SupportLive";
 import { useAdminTicket, useAssignableAdmins, useCannedReplies, useTicketActions } from "@/features/support/hooks";
+import { markTicketSeen } from "@/features/support/seenTickets";
 import { timeAgo } from "@/features/notifications/meta";
 
 const when = (iso: string) => new Date(iso).toLocaleString("en-US", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
@@ -28,6 +29,10 @@ export default function TicketDetailLive({ id }: { id: string }) {
   const [text, setText] = useState("");
   const [mode, setMode] = useState<"reply" | "note">("reply");
   const t = q.data;
+
+  useEffect(() => {
+    if (t?.id && t.lastMessageAt) markTicketSeen(t.id, t.lastMessageAt);
+  }, [t?.id, t?.lastMessageAt]);
 
   if (q.isLoading) {
     return (
@@ -50,8 +55,9 @@ export default function TicketDetailLive({ id }: { id: string }) {
 
   const closed = t.status === "CLOSED";
   const send = (status?: "RESOLVED") => {
-    if (isRichTextEmpty(text)) return toast.error("Write something first");
-    act.reply.mutate({ id: t.id, body: text, internal: mode === "note", status }, { onSuccess: () => { setText(""); toast.success(mode === "note" ? "Internal note added" : status ? "Reply sent and ticket resolved" : "Reply sent"); } });
+    const trimmed = text.trim();
+    if (!trimmed) return toast.error("Write something first");
+    act.reply.mutate({ id: t.id, body: trimmed, internal: mode === "note", status }, { onSuccess: () => { setText(""); toast.success(mode === "note" ? "Internal note added" : status ? "Reply sent and ticket resolved" : "Reply sent"); } });
   };
 
   return (
@@ -88,12 +94,18 @@ export default function TicketDetailLive({ id }: { id: string }) {
               </div>}>
               <div className="space-y-4">
                 {mode === "reply" && (canned.data?.length ?? 0) > 0 && (
-                  <Select value="" onValueChange={(v) => { const c = canned.data?.find((x) => x.id === v); if (c) setText((p) => (isRichTextEmpty(p) ? c.body : p + c.body)); }}>
+                  <Select value="" onValueChange={(v) => { const c = canned.data?.find((x) => x.id === v); if (c) { const plain = stripHtml(c.body); setText((p) => (p.trim() ? `${p}\n${plain}` : plain)); } }}>
                     <SelectTrigger aria-label="Canned replies" className={selCls}><SelectValue placeholder="Insert a canned reply…" /></SelectTrigger>
                     <SelectContent>{canned.data!.map((c) => <SelectItem key={c.id} value={c.id}>{c.label}</SelectItem>)}</SelectContent>
                   </Select>
                 )}
-                <RichTextEditor value={text} onChange={setText} placeholder={mode === "note" ? "Only staff can read this…" : "Write your reply…"} minHeight={140} />
+                <Textarea
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                  placeholder={mode === "note" ? "Only staff can read this…" : "Write your reply…"}
+                  rows={5}
+                  className="min-h-[120px] rounded-md text-sm"
+                />
                 <div className="flex flex-wrap justify-end gap-2">
                   {mode === "reply" && <Button variant="outline" className="h-11 rounded-md" disabled={act.reply.isPending} onClick={() => send("RESOLVED")}>Send &amp; resolve</Button>}
                   <Button className="h-11 gap-2 rounded-md px-6" disabled={act.reply.isPending} onClick={() => send()}>{act.reply.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}{mode === "note" ? "Add note" : "Send reply"}</Button>

@@ -7,15 +7,30 @@ import { Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAdminTickets } from "@/features/support/hooks";
+import { isTicketSeen, markTicketSeen, readSeenTickets } from "@/features/support/seenTickets";
 
 /** Admin header message/support box: shows awaiting-staff ticket count & quick jump to support threads. */
 export default function SupportMessagesBellLive() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [seen, setSeen] = useState<Record<string, string>>({});
   const ref = useRef<HTMLDivElement>(null);
-  const q = useAdminTickets({ page: 1, status: "OPEN", limit: 6 });
-  const items = q.data?.data ?? [];
-  const awaiting = q.data?.meta.counts?.awaiting ?? items.filter((t) => t.awaitingStaff).length;
+  const q = useAdminTickets({ page: 1, status: "OPEN", limit: 12 });
+  const allOpen = q.data?.data ?? [];
+  const items = allOpen.slice(0, 6);
+
+  useEffect(() => {
+    const sync = () => setSeen(readSeenTickets());
+    sync();
+    window.addEventListener("sh:ticket-seen", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("sh:ticket-seen", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
+  const awaiting = allOpen.filter((t) => t.awaitingStaff && !isTicketSeen(seen, t.id, t.lastMessageAt)).length;
 
   useEffect(() => {
     const onDown = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
@@ -62,14 +77,16 @@ export default function SupportMessagesBellLive() {
             ) : items.length === 0 ? (
               <p className="p-6 text-center text-xs text-muted-foreground">No open support messages.</p>
             ) : (
-              items.map((t) => (
+              items.map((t) => {
+                const unread = t.awaitingStaff && !isTicketSeen(seen, t.id, t.lastMessageAt);
+                return (
                 <button
                   key={t.id}
                   type="button"
-                  onClick={() => { setOpen(false); router.push(`/support/${t.id}`); }}
+                  onClick={() => { markTicketSeen(t.id, t.lastMessageAt); setOpen(false); router.push(`/support/${t.id}`); }}
                   className={cn(
                     "flex w-full items-start gap-2.5 rounded-lg p-2.5 text-left text-xs transition-colors",
-                    t.awaitingStaff ? "bg-muted/30 font-medium hover:bg-muted/60" : "text-muted-foreground hover:bg-muted/40"
+                    unread ? "bg-muted/30 font-medium hover:bg-muted/60" : "text-muted-foreground hover:bg-muted/40"
                   )}
                 >
                   <span className="min-w-0 flex-1">
@@ -78,9 +95,10 @@ export default function SupportMessagesBellLive() {
                       {t.requester.name} · {t.number}
                     </span>
                   </span>
-                  {t.awaitingStaff && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary" />}
+                  {unread && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary" />}
                 </button>
-              ))
+                );
+              })
             )}
           </div>
           <div className="mt-2 border-t border-border/60 pt-2 text-center">

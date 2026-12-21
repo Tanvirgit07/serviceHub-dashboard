@@ -19,6 +19,7 @@ import RealtimeProvider from "@/features/notifications/RealtimeProvider";
 import NotificationBellLive from "./NotificationBellLive";
 import SupportMessagesBellLive from "./SupportMessagesBellLive";
 import { useAdminTickets } from "@/features/support/hooks";
+import { isTicketSeen, readSeenTickets } from "@/features/support/seenTickets";
 
 /* -------------------------------------------------------------------------- */
 /* Sidebar state (collapse + mobile drawer), shared with the header            */
@@ -39,8 +40,19 @@ function initials(name?: string | null) {
 
 function SidebarNav({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
   const pathname = usePathname() || "/";
-  const supportQ = useAdminTickets({ page: 1, status: "OPEN", limit: 1 });
-  const awaitingSupport = supportQ.data?.meta.counts?.awaiting ?? 0;
+  const supportQ = useAdminTickets({ page: 1, status: "OPEN", limit: 12 });
+  const [seenTickets, setSeenTickets] = useState<Record<string, string>>({});
+  useEffect(() => {
+    const sync = () => setSeenTickets(readSeenTickets());
+    sync();
+    window.addEventListener("sh:ticket-seen", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("sh:ticket-seen", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+  const awaitingSupport = (supportQ.data?.data ?? []).filter((t) => t.awaitingStaff && !isTicketSeen(seenTickets, t.id, t.lastMessageAt)).length;
   // every group with sub-pages starts expanded; the user can still collapse any of them
   const [open, setOpen] = useState<Record<string, boolean>>(() => Object.fromEntries(NAV.filter((g) => g.children).map((g) => [g.title, true])));
 
@@ -251,7 +263,7 @@ function Header() {
 
       <div ref={menuRef} className="flex shrink-0 items-center gap-2 sm:gap-3">
         <Button asChild variant="outline" size="sm" className="hidden h-9 gap-1.5 rounded-xl border-border/80 text-xs sm:inline-flex">
-          <a href={process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"} target="_blank" rel="noopener noreferrer">Website <ExternalLink className="h-3 w-3 text-muted-foreground" /></a>
+          <a href={process.env.NEXT_PUBLIC_SITE_URL || "https://service-hub-frontend-mu.vercel.app"} target="_blank" rel="noopener noreferrer">Website <ExternalLink className="h-3 w-3 text-muted-foreground" /></a>
         </Button>
 
         {/* Support Messages & Notifications */}

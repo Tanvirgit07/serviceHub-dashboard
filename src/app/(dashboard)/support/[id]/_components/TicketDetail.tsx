@@ -5,10 +5,9 @@ import Link from "next/link";
 import { Send, Star } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import RichTextEditor from "@/components/admin/RichTextEditor";
 import RichText from "@/components/admin/RichText";
-import { isRichTextEmpty } from "@/lib/richText";
 import { AdminPage, DetailList, Panel, PageHeader, StatusBadge, shortDate } from "@/components/admin/ui";
 import { CANNED_REPLIES, getTicket, type Ticket, type TicketPriority, type TicketStatus } from "@/data/supportData";
 import { ADMIN_AGENTS } from "@/data/a3Rng";
@@ -27,9 +26,10 @@ export default function TicketDetail({ id }: { id: string }) {
 
   const patch = (p: Partial<Ticket>, msg: string) => { setT((x) => ({ ...x, ...p, updatedAt: TODAY })); toast.success(msg); };
   const send = () => {
-    if (isRichTextEmpty(reply)) return;
+    const trimmed = reply.trim();
+    if (!trimmed) return;
     setT((x) => ({ ...x, status: x.status === "OPEN" ? "IN_REVIEW" : x.status, assignee: x.assignee ?? ADMIN_AGENTS[0], updatedAt: TODAY,
-      thread: [...x.thread, { id: `tm${Date.now()}`, from: "agent", author: x.assignee ?? ADMIN_AGENTS[0], text: reply, time: `${TODAY} ${new Date().toTimeString().slice(0, 5)}` }] }));
+      thread: [...x.thread, { id: `tm${Date.now()}`, from: "agent", author: x.assignee ?? ADMIN_AGENTS[0], text: toHtml(trimmed), time: `${TODAY} ${new Date().toTimeString().slice(0, 5)}` }] }));
     toast.success("Reply sent"); setReply("");
   };
 
@@ -47,16 +47,16 @@ export default function TicketDetail({ id }: { id: string }) {
                 <p className={cn("mt-2 text-xs", m.from === "agent" ? "text-primary-foreground/60" : "text-muted-foreground")}>{m.time}</p></div>))}</div>
             {t.status !== "CLOSED" ? (
               <div className="mt-5 space-y-2 border-t border-border/70 pt-4">
-                <Select value={canned} onValueChange={(v) => { const c = CANNED_REPLIES.find((x) => x.label === v); if (c) setReply(toHtml(c.text)); setCanned(""); }}>
+                <Select value={canned} onValueChange={(v) => { const c = CANNED_REPLIES.find((x) => x.label === v); if (c) setReply(c.text); setCanned(""); }}>
                   <SelectTrigger aria-label="Canned replies" className={selCls}><SelectValue placeholder="Insert a canned reply…" /></SelectTrigger>
                   <SelectContent>{CANNED_REPLIES.map((c) => <SelectItem key={c.label} value={c.label}>{c.label}</SelectItem>)}</SelectContent>
                 </Select>
-                <RichTextEditor value={reply} onChange={setReply} placeholder="Write a reply to the requester…" minHeight={130} />
+                <Textarea value={reply} onChange={(e) => setReply(e.target.value)} placeholder="Write a reply to the requester…" rows={5} className="min-h-[120px] rounded-md text-sm" />
                 <div className="flex justify-end pt-1"><Button onClick={send} className="h-11 gap-2 rounded-md px-6"><Send className="h-4 w-4" />Send reply</Button></div>
               </div>) : (
               <div className="mt-5 flex items-center gap-2 border-t border-border/70 pt-4 text-sm text-muted-foreground">Satisfaction:{t.csat ? <span className="inline-flex">{[1, 2, 3, 4, 5].map((i) => <Star key={i} className={`h-4 w-4 ${i <= (t.csat ?? 0) ? "fill-amber-400 text-amber-400" : "text-muted-foreground/30"}`} />)}</span> : "not rated"}</div>)}
           </Panel>
-          <Panel title="Internal notes" description="Only visible to admins"><RichTextEditor value={t.notes} onChange={(html) => setT((x) => ({ ...x, notes: html }))} placeholder="Private notes…" minHeight={130} /><Button variant="outline" className="mt-4 h-11 rounded-md" onClick={() => toast.success("Notes saved")}>Save notes</Button></Panel>
+          <Panel title="Internal notes" description="Only visible to admins"><Textarea value={t.notes} onChange={(e) => setT((x) => ({ ...x, notes: e.target.value }))} placeholder="Private notes…" rows={4} className="min-h-[110px] rounded-md text-sm" /><Button variant="outline" className="mt-4 h-11 rounded-md" onClick={() => toast.success("Notes saved")}>Save notes</Button></Panel>
         </div>
 
         <div className="space-y-6">
